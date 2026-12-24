@@ -37,6 +37,7 @@ export interface SessionOptions {
 }
 
 const START_TIMEOUT = 60_000;
+const LAST_OUTPUT_DELAY = 300;
 
 export class DebugSession {
   readonly client: DapClient;
@@ -108,9 +109,13 @@ export class DebugSession {
     if (this.over) return;
     this.over = true;
     this.options.events.ended?.(this.exitCode);
-    // Ask the adapter to leave; it is killed shortly after if it does not.
-    void this.disconnect().catch(() => {});
-    setTimeout(() => this.client.close(), 500);
+    // The program's last output may still be on its way: gdb forwards it from a thread of its
+    // own and drops it when told to quit. So the adapter is asked to leave a moment later, and
+    // killed if it does not.
+    setTimeout(() => {
+      void this.disconnect().catch(() => {});
+      setTimeout(() => this.client.close(), 500);
+    }, LAST_OUTPUT_DELAY);
   }
 
   /**

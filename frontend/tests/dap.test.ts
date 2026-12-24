@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { serverPort, type LaunchConfig } from '../src/dap/adapters';
 import { DebugSession, type SessionEvents } from '../src/dap/session';
 import type { BreakpointSpec, Capabilities } from '../src/dap/types';
@@ -203,7 +203,8 @@ describe.each(CASES)('$name', (adapter) => {
       await run.session.continue();
       expect(await run.next()).toBeUndefined();
       expect(run.exit()).toBe(0);
-      expect(run.output()).toContain('total 3');
+      // Output can follow the end of the session.
+      await vi.waitFor(() => expect(run.output()).toContain('total 3'), 3000);
     }, 60_000);
 
     it('honours a condition', async () => {
