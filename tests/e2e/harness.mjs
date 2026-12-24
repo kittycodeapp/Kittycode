@@ -113,9 +113,11 @@ export async function launch({ port = 4444 } = {}) {
   await createProject(project);
   await mkdir(output, { recursive: true });
 
+  // Its own process group, so that the driver, the web driver and the app can all be stopped.
   const server = spawn('tauri-driver', ['--port', String(port), '--native-port', String(port + 1)], {
     env: { ...process.env, PURRSMITH_HOME: home },
     stdio: ['ignore', 'inherit', 'inherit'],
+    detached: true,
   });
   const driver = new Driver(`http://127.0.0.1:${port}`);
   const end = Date.now() + 15000;
@@ -134,8 +136,14 @@ export async function launch({ port = 4444 } = {}) {
     project,
     home,
     async close() {
-      await driver.stop().catch(() => {});
-      server.kill();
+      // A window that asks about unsaved files must not keep the test run alive.
+      const patience = new Promise((resolve) => setTimeout(resolve, 5000).unref());
+      await Promise.race([driver.stop().catch(() => {}), patience]);
+      try {
+        process.kill(-server.pid, 'SIGKILL');
+      } catch {
+        // Already gone.
+      }
       await rm(work, { recursive: true, force: true });
     },
   };
