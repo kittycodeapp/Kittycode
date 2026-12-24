@@ -1,5 +1,6 @@
 /** Debugging in the real app. Needs lldb-dap and debugpy. */
 import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import { launch, output } from './harness.mjs';
@@ -51,6 +52,24 @@ const variable = (name, value) =>
          && row.querySelector('.variable-value')?.textContent.includes(arguments[1]))`,
     { args: [name, value], what: `${name} = ${value}`, ...long },
   );
+
+const selectConfiguration = async (name) => {
+  await driver.waitFor(
+    `return [...document.querySelectorAll('.debug-launcher option')]
+       .some((o) => o.value === arguments[0])`,
+    { args: [name] },
+  );
+  await driver.execute(
+    `const select = document.querySelector('.debug-launcher select');
+     const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+     set.call(select, arguments[0]);
+     select.dispatchEvent(new Event('change', { bubbles: true }));`,
+    name,
+  );
+};
+
+const notDebugging = () =>
+  driver.waitFor(`return !document.querySelector('.status-bar.debugging')`);
 
 const pausedAt = (file, line) => has('.debug-view .frame.selected', `${file}:${line}`);
 
@@ -129,16 +148,7 @@ describe('debugging', { concurrency: false }, () => {
     await driver.waitForSelector('.breakpoint.condition');
 
     await driver.press(Key.Control, Key.Shift, 'd');
-    await driver.waitFor(
-      `return [...document.querySelectorAll('.debug-launcher option')]
-         .some((o) => o.value === 'Debug current Python file')`,
-    );
-    await driver.execute(
-      `const select = document.querySelector('.debug-launcher select');
-       const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-       set.call(select, 'Debug current Python file');
-       select.dispatchEvent(new Event('change', { bubbles: true }));`,
-    );
+    await selectConfiguration('Debug current Python file');
     await driver.press(Key.F5);
     await pausedAt('stats.py', 4);
     await variable('value', '4');
@@ -147,5 +157,40 @@ describe('debugging', { concurrency: false }, () => {
     await driver.press(Key.Shift, Key.F5);
     await driver.waitFor(`return !document.querySelector('.status-bar.debugging')`);
     assert.ok(await driver.execute(`return !!document.querySelector('.breakpoint.condition')`));
+  });
+
+  it('can be stopped while the build is still running', long, async () => {
+    const config = (name, extra) => ({
+      name,
+      type: 'debugpy',
+      request: 'launch',
+      program: '${workspaceFolder}/scripts/stats.py',
+      ...extra,
+    });
+    await mkdir(join(app.project, '.purrsmith'), { recursive: true });
+    await writeFile(
+      join(app.project, '.purrsmith/launch.json'),
+      JSON.stringify({
+        configurations: [
+          config('Slow build', { preLaunchCommand: 'sleep 60' }),
+          config('Uses a task', { preLaunchTask: 'build' }),
+        ],
+      }),
+    );
+    for (let round = 0; round < 2; round++) {
+      await driver.press(Key.F5);
+      await driver.waitForSelector('.status-bar.debugging');
+      await has('.panel', 'sleep');
+      await driver.press(Key.Shift, Key.F5);
+      await notDebugging();
+    }
+    await driver.press(Key.Control, Key.Shift, 'y');
+    await has('.debug-output', 'Starting was cancelled.');
+
+    await driver.press(Key.Control, Key.Shift, 'd');
+    await selectConfiguration('Uses a task');
+    await driver.press(Key.F5);
+    await has('.toast', 'preLaunchTask');
+    await notDebugging();
   });
 });

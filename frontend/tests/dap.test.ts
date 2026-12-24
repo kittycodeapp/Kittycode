@@ -1,13 +1,15 @@
 /** The debug session against the real debug adapters installed on this machine. */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { LaunchConfig } from '../src/dap/adapters';
+import { serverPort, type LaunchConfig } from '../src/dap/adapters';
 import { DebugSession, type SessionEvents } from '../src/dap/session';
 import type { BreakpointSpec, Capabilities } from '../src/dap/types';
-import { processTransport } from './helpers/process-transport';
+import type { Transport } from '../src/transport/transport';
+import { processTransport, socketTransport } from './helpers/process-transport';
 
 const works = (command: string, args: string[]) => {
   try {
@@ -226,5 +228,103 @@ describe.each(CASES)('$name', (adapter) => {
         await run.session.stop();
       }
     }, 60_000);
+  });
+});
+
+describe('attaching', () => {
+  const freePort = () =>
+    new Promise<number>((resolve) => {
+      const server = createServer().listen(0, '127.0.0.1', () => {
+        const { port } = server.address() as AddressInfo;
+        server.close(() => resolve(port));
+      });
+    });
+  const alive = async (target: ChildProcess) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    expect(target.exitCode).toBeNull();
+    expect(target.signalCode).toBeNull();
+  };
+  const attach = (
+    transport: Transport,
+    config: Omit<LaunchConfig, 'name' | 'request'>,
+    events: SessionEvents = {},
+    breakpoints = new Map<string, BreakpointSpec[]>(),
+  ) =>
+    new DebugSession(transport, {
+      config: { name: 'attach', request: 'attach', ...config } as LaunchConfig,
+      cwd: tmpdir(),
+      stopOnEntry: false,
+      exceptionFilters: () => [],
+      breakpoints: () => breakpoints,
+      events,
+    });
+
+  it.skipIf(!works('python3', ['-c', 'import debugpy']))(
+    'connects to debugpy and leaves the program running when stopped',
+    async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'purrsmith-attach-'));
+      const path = join(dir, 'server.py');
+      writeFileSync(
+        path,
+        'import time\nprint("ready", flush=True)\nfor i in range(600):\n    time.sleep(0.05)\n',
+      );
+      const port = await freePort();
+      const target = spawn('python3', ['-m', 'debugpy', '--listen', `127.0.0.1:${port}`, path]);
+      try {
+        await new Promise((resolve) => target.stdout.once('data', resolve));
+        let stopped = () => {};
+        const hit = new Promise<void>((resolve) => (stopped = resolve));
+        const config = { type: 'debugpy', connect: { host: '127.0.0.1', port } };
+        expect(serverPort('debugpy', { ...config, name: 'a', request: 'attach' })).toBe(port);
+        const session = attach(
+          socketTransport(port),
+          config,
+          { stopped: () => stopped() },
+          new Map([[path, [{ line: 4, enabled: true }]]]),
+        );
+        await session.start();
+        await hit;
+        await session.stop();
+        await alive(target);
+      } finally {
+        target.kill('SIGKILL');
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    60_000,
+  );
+
+  it.each([
+    ['lldb', lldb, [] as string[]],
+    ['gdb', works('gdb', ['--version']) ? 'gdb' : undefined, ['--interpreter=dap']],
+  ])(
+    '%s attaches by process id and leaves the program running when stopped',
+    async (type, command, args) => {
+      if (!command) return;
+      const target = spawn('sleep', ['60']);
+      try {
+        const session = attach(processTransport(command, args, tmpdir()), {
+          type,
+          pid: target.pid,
+        });
+        await session.start();
+        await session.stop();
+        await alive(target);
+      } finally {
+        target.kill('SIGKILL');
+      }
+    },
+    60_000,
+  );
+
+  it('refuses to connect to another computer', () => {
+    expect(() =>
+      serverPort('debugpy', {
+        name: 'a',
+        type: 'debugpy',
+        request: 'attach',
+        connect: { host: '10.0.0.5', port: 5678 },
+      }),
+    ).toThrow('this computer');
   });
 });

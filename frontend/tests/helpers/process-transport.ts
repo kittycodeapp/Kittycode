@@ -1,12 +1,13 @@
-/** `Content-Length` framing over a child process, as the Rust backend does it in the app. */
+/** `Content-Length` framing, as the Rust backend does it in the app. */
 import { spawn } from 'node:child_process';
+import { connect } from 'node:net';
+import type { Readable, Writable } from 'node:stream';
 import type { Transport } from '../../src/transport/transport';
 
-export function processTransport(command: string, args: string[], cwd: string): Transport {
-  const child = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
+function framed(input: Readable, output: Writable) {
   let buffer = Buffer.alloc(0);
   let listener: (message: string) => void = () => {};
-  child.stdout.on('data', (data: Buffer) => {
+  input.on('data', (data: Buffer) => {
     buffer = Buffer.concat([buffer, data]);
     for (;;) {
       const header = buffer.indexOf('\r\n\r\n');
@@ -19,20 +20,41 @@ export function processTransport(command: string, args: string[], cwd: string): 
       listener(message);
     }
   });
-  child.stderr.resume();
   return {
-    send(message) {
-      child.stdin.write(`Content-Length: ${Buffer.byteLength(message)}\r\n\r\n${message}`);
+    send(message: string) {
+      output.write(`Content-Length: ${Buffer.byteLength(message)}\r\n\r\n${message}`);
     },
-    onMessage(next) {
+    onMessage(next: (message: string) => void) {
       listener = next;
     },
+  };
+}
+
+export function processTransport(command: string, args: string[], cwd: string): Transport {
+  const child = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
+  child.stderr.resume();
+  return {
+    ...framed(child.stdout, child.stdin),
     onClose(next) {
       child.on('exit', (code) => next(`the process exited with code ${code}`));
       child.on('error', (error) => next(error.message));
     },
     close() {
       child.kill();
+    },
+  };
+}
+
+export function socketTransport(port: number): Transport {
+  const socket = connect(port, '127.0.0.1');
+  return {
+    ...framed(socket, socket),
+    onClose(next) {
+      socket.on('close', () => next('the connection was closed'));
+      socket.on('error', (error) => next(error.message));
+    },
+    close() {
+      socket.destroy();
     },
   };
 }

@@ -109,7 +109,7 @@ export class DebugSession {
     this.over = true;
     this.options.events.ended?.(this.exitCode);
     // Ask the adapter to leave; it is killed shortly after if it does not.
-    void this.client.request('disconnect', { terminateDebuggee: true }).catch(() => {});
+    void this.disconnect().catch(() => {});
     setTimeout(() => this.client.close(), 500);
   }
 
@@ -281,12 +281,17 @@ export class DebugSession {
     if (threadId !== undefined) await this.client.request('pause', { threadId });
   }
 
-  /** Ends the debuggee and the adapter. */
+  /** A program that was started is ended; one that was attached to keeps running. */
+  private disconnect() {
+    return this.client.request('disconnect', {
+      terminateDebuggee: this.options.config.request === 'launch',
+    });
+  }
+
+  /** Ends the session and the adapter. */
   async stop(): Promise<void> {
     const timeout = new Promise((resolve) => setTimeout(resolve, 2000));
-    const goodbye = this.client
-      .request('disconnect', { terminateDebuggee: true })
-      .catch(() => {});
+    const goodbye = this.disconnect().catch(() => {});
     await Promise.race([goodbye, timeout]);
     this.end();
     this.client.close();

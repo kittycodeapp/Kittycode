@@ -34,6 +34,24 @@ export const adapterFor = (type: string): AdapterId | undefined => ALIASES[type]
 /** Keys the IDE uses itself and does not forward to the adapter. */
 const OWN_KEYS = new Set(['name', 'type', 'request', 'preLaunchCommand', 'preLaunchTask']);
 
+/**
+ * The local port to connect to when the program serves the protocol itself, as with
+ * `python -m debugpy --listen`. `null` when an adapter has to be started.
+ */
+export function serverPort(adapter: AdapterId, config: LaunchConfig): number | null {
+  if (adapter !== 'debugpy' || config.request !== 'attach' || config.processId !== undefined)
+    return null;
+  const target = config.connect as { host?: string; port?: number | string } | undefined;
+  const port = Number(target?.port ?? config.port);
+  if (!port) return null;
+  const host = target?.host ?? (config.host as string | undefined) ?? '127.0.0.1';
+  if (host !== '127.0.0.1' && host !== 'localhost')
+    throw new Error(
+      'Only a program on this computer can be attached to. Forward its port to localhost first.',
+    );
+  return port;
+}
+
 /** The arguments of the `launch` or `attach` request in the adapter's own dialect. */
 export function launchArguments(
   adapter: AdapterId,
@@ -43,7 +61,17 @@ export function launchArguments(
   const given = Object.fromEntries(
     Object.entries(config).filter(([key]) => !OWN_KEYS.has(key)),
   );
-  if (config.request === 'attach') return given;
+  if (config.request === 'attach') {
+    // Where to connect is for the IDE; the server at the other end must not see it.
+    if (serverPort(adapter, config) !== null) {
+      delete given.connect;
+      delete given.host;
+      delete given.port;
+    }
+    // debugpy drops an empty argument object on its way to the program, which then fails.
+    if (adapter === 'debugpy') given.justMyCode ??= true;
+    return given;
+  }
   const stopOnEntry = config.stopOnEntry ?? defaults.stopOnEntry;
   const args: Record<string, unknown> = {
     ...given,

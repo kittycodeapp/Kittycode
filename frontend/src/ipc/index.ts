@@ -137,7 +137,9 @@ export interface LaunchSpec {
   args: string[];
   cwd?: string;
   env?: Record<string, string>;
-  transport?: 'stdio' | 'tcp';
+  transport?: 'stdio' | 'tcp' | 'connect';
+  /** For `connect`: the local port a server is already listening on. */
+  port?: number;
 }
 export type ProcessEvent =
   | { type: 'message'; data: string }

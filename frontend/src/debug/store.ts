@@ -1,7 +1,7 @@
 /** Debugging state shared by the views and the editor, and the actions that drive it. */
 import * as monaco from 'monaco-editor';
 import { create } from 'zustand';
-import { adapterFor, type AdapterId, type LaunchConfig } from '../dap/adapters';
+import { adapterFor, serverPort, type AdapterId, type LaunchConfig } from '../dap/adapters';
 import { DebugSession } from '../dap/session';
 import type {
   BreakpointSpec,
@@ -23,9 +23,16 @@ import { setting } from '../settings/store';
 import { showView } from '../state/layout';
 import { log } from '../state/output';
 import { notify, reportError } from '../state/ui';
-import { requestTrust, useWorkspace, workspaceClosing, workspaceOpened } from '../state/workspace';
-import { newTerminal } from '../terminal/store';
+import {
+  requestTrust,
+  trustChanged,
+  useWorkspace,
+  workspaceClosing,
+  workspaceOpened,
+} from '../state/workspace';
+import { closeSession, newTerminal } from '../terminal/store';
 import { startProcess } from '../transport/process';
+import type { Transport } from '../transport/transport';
 import { defaultConfigurations, parseLaunchFile, substitute, LAUNCH_TEMPLATE } from './config';
 
 export type DebugStatus = 'inactive' | 'starting' | 'running' | 'stopped';
@@ -306,11 +313,33 @@ async function findAdapter(config: LaunchConfig, explicit: boolean): Promise<[De
   throw new Error(`${wanted.name} is not installed. ${wanted.installHint}`);
 }
 
+/** Identifies the current start attempt. Stopping and starting make older ones obsolete. */
+let attempt = 0;
+/** The last build: its terminal is replaced by the next one. */
+let build: { terminal: string | null; cancel: () => void } | null = null;
+
 /** Runs a build command in a terminal and waits for it to finish. */
 async function runBeforeLaunch(command: string, cwd: string): Promise<void> {
+  if (build?.terminal) closeSession(build.terminal);
+  const own = { terminal: null as string | null, cancel: () => {} };
+  build = own;
   const code = await new Promise<number | null>((resolve, reject) => {
-    newTerminal({ command, cwd, title: command.split(' ')[0], onExit: resolve }).catch(reject);
+    let cancelled = false;
+    own.cancel = () => {
+      cancelled = true;
+      if (own.terminal) closeSession(own.terminal);
+      resolve(null);
+    };
+    newTerminal({ command, cwd, title: command.split(' ')[0], onExit: resolve })
+      .then((terminal) => {
+        own.terminal = terminal.id;
+        // Stopped while the terminal was still opening.
+        if (cancelled) closeSession(terminal.id);
+      })
+      .catch(reject);
   });
+  // A finished build stays visible when debugging is stopped later.
+  own.cancel = () => {};
   if (code !== 0) throw new Error(`"${command}" failed. See the terminal for details.`);
 }
 
@@ -332,75 +361,98 @@ export async function startDebugging(config?: LaunchConfig): Promise<void> {
     return;
   }
   lastConfig = chosen;
+  const own = ++attempt;
+  const cancelled = () => own !== attempt;
   useDebug.setState({ status: 'starting', ...resetExecution(), filters: [] });
   if (setting.boolean('debug.openViewOnStart')) showView('debug');
   try {
+    if (chosen.preLaunchTask !== undefined)
+      throw new Error(
+        '"preLaunchTask" is not supported yet. Use "preLaunchCommand" with the shell command.',
+      );
     // The debugger should run what is on screen.
     for (const doc of allDocuments())
       if (doc.path && isDirty(doc.key) && !(await saveDoc(doc)))
         return finish('Starting was cancelled.');
     const context = { workspaceFolder: root, file: activeFilePath() };
-    const [adapter, type] = await findAdapter(chosen, state.configFile !== null);
+    const id = adapterFor(chosen.type);
+    const port = id ? serverPort(id, substitute(chosen, context)) : null;
+    // A program that serves the protocol itself needs no adapter.
+    const [adapter, type] =
+      port === null ? await findAdapter(chosen, state.configFile !== null) : [null, chosen.type];
     const resolved = substitute({ ...chosen, type }, context);
+    if (cancelled()) return;
     if (resolved.preLaunchCommand) await runBeforeLaunch(resolved.preLaunchCommand, root);
-    if (useDebug.getState().status !== 'starting') return;
+    if (cancelled()) return;
 
     showView('debugConsole');
-    addConsole('console', `Starting "${chosen.name}" with ${adapter.name}\n`);
+    addConsole('console', `Starting "${chosen.name}"${adapter ? ` with ${adapter.name}` : ''}\n`);
     const cwd = resolved.cwd ?? root;
     const transport = await startProcess(
-      {
-        command: adapter.command!,
-        args: adapter.args,
-        cwd,
-        transport: adapter.transport as 'stdio' | 'tcp',
-      },
+      adapter
+        ? {
+            command: adapter.command!,
+            args: adapter.args,
+            cwd,
+            transport: adapter.transport as 'stdio' | 'tcp',
+          }
+        : { command: '', args: [], transport: 'connect', port: port! },
       (line) => log('Debug adapter', line),
     );
-    const current: DebugSession = new DebugSession(transport, {
-      config: resolved,
-      cwd,
-      stopOnEntry: setting.boolean('debug.stopOnEntry'),
-      exceptionFilters: (caps: Capabilities): string[] => chosenFilters(current.adapter, caps),
-      breakpoints: byFile,
-      events: {
-        stopped: ({ reason, description, text, threadId }) => {
-          if (session !== current) return;
-          void showStop(threadId, description ?? reason, text).catch(reportError);
-        },
-        continued: () => {
-          if (session !== current) return;
-          useDebug.setState({ status: 'running', ...resetExecution() });
-        },
-        output: (event) => {
-          const kind = event.category === 'stderr' ? 'stderr' : event.category === 'stdout' ? 'stdout' : 'console';
-          addConsole(kind, event.output);
-        },
-        breakpointChanged: applyStates,
-        ended: (code) => {
-          if (session !== current) return;
-          finish(code === null ? 'Debugging ended.' : `The program exited with code ${code}.`);
-        },
-      },
-    });
-    session = current;
-    if (setting.boolean('advanced.logProtocol'))
-      current.client.trace = (direction, message) =>
-        log('Debug protocol', `${direction} ${message.slice(0, 2000)}`);
-    await current.start();
-    if (session !== current) return;
-    useDebug.setState((s) => ({
-      status: s.status === 'starting' ? 'running' : s.status,
-      filters: current.capabilities.exceptionBreakpointFilters ?? [],
-    }));
-    // States of the breakpoints set during startup.
-    for (const path of byFile().keys()) await syncFile(path);
+    if (cancelled()) return transport.close();
+    await runSession(transport, resolved, cwd);
   } catch (error) {
-    session?.client.close();
+    if (cancelled()) return;
+    closeAdapter();
     finish();
     addConsole('error', `${errorMessage(error)}\n`);
     reportError(error, 'Debugging did not start');
   }
+}
+
+async function runSession(transport: Transport, config: LaunchConfig, cwd: string): Promise<void> {
+  const current: DebugSession = new DebugSession(transport, {
+    config,
+    cwd,
+    stopOnEntry: setting.boolean('debug.stopOnEntry'),
+    exceptionFilters: (caps: Capabilities): string[] => chosenFilters(current.adapter, caps),
+    breakpoints: byFile,
+    events: {
+      stopped: ({ reason, description, text, threadId }) => {
+        if (session !== current) return;
+        void showStop(threadId, description ?? reason, text).catch(reportError);
+      },
+      continued: () => {
+        if (session !== current) return;
+        useDebug.setState({ status: 'running', ...resetExecution() });
+      },
+      output: ({ category, output }) => {
+        const kind = category === 'stderr' || category === 'stdout' ? category : 'console';
+        addConsole(kind, output);
+      },
+      breakpointChanged: applyStates,
+      ended: (code) => {
+        if (session !== current) return;
+        finish(code === null ? 'Debugging ended.' : `The program exited with code ${code}.`);
+      },
+    },
+  });
+  session = current;
+  if (setting.boolean('advanced.logProtocol'))
+    current.client.trace = (direction, message) =>
+      log('Debug protocol', `${direction} ${message.slice(0, 2000)}`);
+  await current.start();
+  if (session !== current) return;
+  useDebug.setState((s) => ({
+    status: s.status === 'starting' ? 'running' : s.status,
+    filters: current.capabilities.exceptionBreakpointFilters ?? [],
+  }));
+  // States of the breakpoints set during startup.
+  for (const path of byFile().keys()) await syncFile(path);
+}
+
+function closeAdapter(): void {
+  session?.client.close();
 }
 
 function finish(message?: string): void {
@@ -415,6 +467,9 @@ function finish(message?: string): void {
 }
 
 export async function stopDebugging(): Promise<void> {
+  // Whatever is still starting up stops here.
+  attempt++;
+  build?.cancel();
   const current = session;
   if (!current) {
     // Cancels a start that is still building.
@@ -557,6 +612,9 @@ export function currentFrameLocation(): { uri: string; line: number; top: boolea
 
 export async function initDebugger(): Promise<void> {
   workspaceClosing.on(() => void stopDebugging().catch(reportError));
+  trustChanged.on((trusted) => {
+    if (!trusted) void stopDebugging().catch(reportError);
+  });
   workspaceOpened.on(() => {
     void restore()
       .then(loadConfigurations)

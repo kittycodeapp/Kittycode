@@ -19,6 +19,9 @@ pub enum Transport {
     Stdio,
     /// The adapter listens on a local port. `{port}` in the arguments is replaced by it.
     Tcp,
+    /// Nothing is started: connect to a server that already listens on `port` of this
+    /// machine, such as a program waiting for a debugger.
+    Connect,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -33,6 +36,9 @@ pub struct LaunchSpec {
     pub env: HashMap<String, String>,
     #[serde(default)]
     pub transport: Transport,
+    /// Only for [`Transport::Connect`]. The host is always the loopback address.
+    #[serde(default)]
+    pub port: Option<u16>,
 }
 
 #[derive(Debug)]
@@ -103,6 +109,43 @@ async fn connect(port: u16) -> Result<TcpStream, ConnectionError> {
     Err(ConnectionError::Connect(last))
 }
 
+fn write_queue(mut writer: Writer) -> mpsc::UnboundedSender<String> {
+    let (outgoing, mut queue) = mpsc::unbounded_channel::<String>();
+    tokio::spawn(async move {
+        while let Some(message) = queue.recv().await {
+            if write_message(&mut writer, &message).await.is_err() {
+                break;
+            }
+        }
+    });
+    outgoing
+}
+
+/// A connection to a server that this program did not start and will not stop.
+async fn attach(port: u16, sink: Sink) -> Result<Connection, ConnectionError> {
+    let (read, write) = connect(port).await?.into_split();
+    let outgoing = write_queue(Box::new(write));
+    let (stop, stopped) = oneshot::channel::<()>();
+    tokio::spawn(async move {
+        let mut reader = BufReader::new(read);
+        let messages = sink.clone();
+        let pump = async move {
+            while let Ok(Some(message)) = read_message(&mut reader).await {
+                messages(Event::Message(message));
+            }
+        };
+        tokio::select! {
+            () = pump => {}
+            _ = stopped => {}
+        }
+        sink(Event::Closed(None));
+    });
+    Ok(Connection {
+        outgoing,
+        _stop: stop,
+    })
+}
+
 /// Starts the process described by `spec`. Must be called inside a Tokio runtime.
 pub async fn launch(
     spec: LaunchSpec,
@@ -112,6 +155,12 @@ pub async fn launch(
     let port = match spec.transport {
         Transport::Tcp => Some(free_port().await?),
         Transport::Stdio => None,
+        Transport::Connect => {
+            let port = spec
+                .port
+                .ok_or_else(|| ConnectionError::Connect("no port was given".into()))?;
+            return attach(port, sink).await;
+        }
     };
     let args: Vec<String> = match port {
         Some(port) => spec
@@ -144,7 +193,7 @@ pub async fn launch(
     };
     forward_lines(stderr, sink.clone());
 
-    let (mut reader, mut writer): (Reader, Writer) = match port {
+    let (mut reader, writer): (Reader, Writer) = match port {
         Some(port) => {
             forward_lines(stdout, sink.clone());
             let (read, write) = connect(port).await?.into_split();
@@ -153,16 +202,8 @@ pub async fn launch(
         None => (Box::new(BufReader::new(stdout)), Box::new(stdin)),
     };
 
-    let (outgoing, mut queue) = mpsc::unbounded_channel::<String>();
+    let outgoing = write_queue(writer);
     let (stop, stopped) = oneshot::channel::<()>();
-
-    tokio::spawn(async move {
-        while let Some(message) = queue.recv().await {
-            if write_message(&mut writer, &message).await.is_err() {
-                break;
-            }
-        }
-    });
 
     tokio::spawn(async move {
         let messages = sink.clone();
