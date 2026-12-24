@@ -59,7 +59,11 @@ export async function discard(entries: GitEntry[]): Promise<void> {
   )
     return;
   await run('Discard', async () => {
-    if (tracked.length) await api.git.discard(repo(), tracked.map((e) => e.path));
+    if (tracked.length)
+      await api.git.discard(
+        repo(),
+        tracked.map((e) => e.path),
+      );
     for (const entry of untracked) await api.trash(absolutePath(entry));
   });
 }

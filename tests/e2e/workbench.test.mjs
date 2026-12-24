@@ -95,7 +95,9 @@ describe('workbench', { concurrency: false }, () => {
     await driver.press(Key.Control, 'p');
     await driver.waitForSelector('.palette');
     await driver.type('app.ts');
-    await driver.waitFor(`return document.querySelector('.palette-row')?.textContent.includes('app.ts')`);
+    await driver.waitFor(
+      `return document.querySelector('.palette-row')?.textContent.includes('app.ts')`,
+    );
     await driver.press(Key.Enter);
     await driver.waitFor(
       `return document.querySelector('.monaco-editor')?.textContent.includes('greet')`,
@@ -130,10 +132,14 @@ describe('workbench', { concurrency: false }, () => {
   it('runs commands in the integrated terminal', async () => {
     await driver.press(Key.Control, '`');
     await driver.waitForSelector('.terminal-pane .xterm');
-    await driver.waitFor(`return document.querySelector('.xterm-rows')?.textContent.trim().length > 0`);
+    await driver.waitFor(
+      `return document.querySelector('.xterm-rows')?.textContent.trim().length > 0`,
+    );
     await driver.type('echo purr$((40+2)) > answer.txt; cat answer.txt');
     await driver.press(Key.Enter);
-    await driver.waitFor(`return document.querySelector('.xterm-rows').textContent.includes('purr42')`);
+    await driver.waitFor(
+      `return document.querySelector('.xterm-rows').textContent.includes('purr42')`,
+    );
     assert.equal(await readProject('answer.txt'), 'purr42\n');
   });
 
@@ -142,7 +148,9 @@ describe('workbench', { concurrency: false }, () => {
     await driver.waitForSelector('.palette');
     await driver.type('color theme');
     await driver.press(Key.Enter);
-    await driver.waitFor(`return document.querySelector('.palette .field')?.placeholder.includes('theme')`);
+    await driver.waitFor(
+      `return document.querySelector('.palette .field')?.placeholder.includes('theme')`,
+    );
     await driver.type('white');
     await driver.press(Key.Enter);
     await driver.waitFor(`return document.documentElement.dataset.theme === 'white'`);
@@ -171,6 +179,9 @@ describe('workbench', { concurrency: false }, () => {
     // press and logs when the web view refuses it or the next event cancels it. Driven by
     // WebDriver this happens depending on timing; nothing else is allowed.
     const clipboardNoise = /NotAllowedError: The request is not allowed|^Canceled: Canceled$/;
-    assert.deepEqual(errors.filter((error) => !clipboardNoise.test(error)), []);
+    assert.deepEqual(
+      errors.filter((error) => !clipboardNoise.test(error)),
+      [],
+    );
   });
 });

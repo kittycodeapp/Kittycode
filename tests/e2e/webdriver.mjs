@@ -41,7 +41,9 @@ export class Driver {
     });
     const { value } = await response.json();
     if (!response.ok)
-      throw new Error(`${method} ${path}: ${value?.error ?? response.status} ${value?.message ?? ''}`);
+      throw new Error(
+        `${method} ${path}: ${value?.error ?? response.status} ${value?.message ?? ''}`,
+      );
     return value;
   }
 

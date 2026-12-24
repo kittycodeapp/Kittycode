@@ -17,7 +17,12 @@ import type {
 } from './types';
 
 export interface SessionEvents {
-  stopped?: (info: { threadId: number; reason: string; description?: string; text?: string }) => void;
+  stopped?: (info: {
+    threadId: number;
+    reason: string;
+    description?: string;
+    text?: string;
+  }) => void;
   continued?: () => void;
   output?: (event: OutputEvent) => void;
   /** An adapter changed its mind about a breakpoint, e.g. after loading a library. */
@@ -200,19 +205,16 @@ export class DebugSession {
         });
       else sent.push(b);
     }
-    const result = await this.client.request<{ breakpoints: BreakpointState[] }>(
-      'setBreakpoints',
-      {
-        source: { path, name: path.slice(path.lastIndexOf('/') + 1) },
-        breakpoints: sent.map(({ line, condition, hitCondition, logMessage }) => ({
-          line,
-          condition,
-          hitCondition,
-          logMessage,
-        })),
-        sourceModified: false,
-      },
-    );
+    const result = await this.client.request<{ breakpoints: BreakpointState[] }>('setBreakpoints', {
+      source: { path, name: path.slice(path.lastIndexOf('/') + 1) },
+      breakpoints: sent.map(({ line, condition, hitCondition, logMessage }) => ({
+        line,
+        condition,
+        hitCondition,
+        logMessage,
+      })),
+      sourceModified: false,
+    });
     for (const [id, where] of this.placed) if (where.path === path) this.placed.delete(id);
     sent.forEach((b, i) => {
       const state = result.breakpoints[i] ?? { verified: false };

@@ -15,7 +15,8 @@ export async function ensurePreviewModels(uris: monaco.Uri[]): Promise<void> {
   for (const uri of uris)
     if (uri.scheme === 'file' && !monaco.editor.getModel(uri)) missing.set(uri.toString(), uri);
   if (!missing.size) return;
-  for (const model of owned) if (!model.isDisposed() && !model.isAttachedToEditor()) model.dispose();
+  for (const model of owned)
+    if (!model.isDisposed() && !model.isAttachedToEditor()) model.dispose();
   owned = owned.filter((model) => !model.isDisposed());
   for (const uri of [...missing.values()].slice(0, LIMIT)) {
     try {

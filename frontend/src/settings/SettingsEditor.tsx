@@ -146,7 +146,9 @@ export function SettingsEditor() {
   const needle = query.trim().toLowerCase();
   const matches = (d: SettingDefinition) =>
     `${d.title} ${d.key} ${d.description ?? ''} ${d.category}`.toLowerCase().includes(needle);
-  const shown = needle ? CATEGORIES.filter((c) => all.some((d) => d.category === c && matches(d))) : [category];
+  const shown = needle
+    ? CATEGORIES.filter((c) => all.some((d) => d.category === c && matches(d)))
+    : [category];
 
   return (
     <div className="page settings-page">
@@ -184,11 +186,11 @@ export function SettingsEditor() {
             <section key={c}>
               <h2>{c}</h2>
               <Extra category={c} />
-              {all.filter(
-                (d) => d.category === c && d.key !== 'workbench.colorTheme' && matches(d),
-              ).map((d) => (
-                <Row key={d.key} definition={d} />
-              ))}
+              {all
+                .filter((d) => d.category === c && d.key !== 'workbench.colorTheme' && matches(d))
+                .map((d) => (
+                  <Row key={d.key} definition={d} />
+                ))}
             </section>
           ))}
           {!shown.length && <p className="empty">No setting matches “{query}”.</p>}

@@ -12,7 +12,9 @@ function framed(input: Readable, output: Writable) {
     for (;;) {
       const header = buffer.indexOf('\r\n\r\n');
       if (header < 0) return;
-      const length = Number(/Content-Length: (\d+)/i.exec(buffer.subarray(0, header).toString())![1]);
+      const length = Number(
+        /Content-Length: (\d+)/i.exec(buffer.subarray(0, header).toString())![1],
+      );
       const end = header + 4 + length;
       if (buffer.length < end) return;
       const message = buffer.subarray(header + 4, end).toString('utf8');

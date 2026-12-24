@@ -185,8 +185,16 @@ function EditorGroup({ groupId }: { groupId: string }) {
             ))}
           </div>
           <div className="view-actions">
-            <IconButton icon={Columns2} label="Split right" onClick={() => splitGroup('row', groupId)} />
-            <IconButton icon={Rows2} label="Split down" onClick={() => splitGroup('column', groupId)} />
+            <IconButton
+              icon={Columns2}
+              label="Split right"
+              onClick={() => splitGroup('row', groupId)}
+            />
+            <IconButton
+              icon={Rows2}
+              label="Split down"
+              onClick={() => splitGroup('column', groupId)}
+            />
           </div>
         </div>
       )}
@@ -231,7 +239,12 @@ function Split({ node }: { node: Extract<LayoutNode, { type: 'split' }> }) {
                 sizes[index] = pair - sizes[index - 1]!;
                 setSplitSizes(node.id, sizes);
               }}
-              onReset={() => setSplitSizes(node.id, node.sizes.map(() => 1))}
+              onReset={() =>
+                setSplitSizes(
+                  node.id,
+                  node.sizes.map(() => 1),
+                )
+              }
             />
           )}
           <Node node={child} />

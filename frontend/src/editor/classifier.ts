@@ -17,10 +17,7 @@ export const CATEGORY_SCOPES: [SyntaxKey, string[]][] = [
     'keyword',
     ['keyword', 'storage', 'storage.type', 'storage.modifier', 'variable.language', 'markup.quote'],
   ],
-  [
-    'operator',
-    ['keyword.operator', 'punctuation.accessor', 'storage.type.function.arrow'],
-  ],
+  ['operator', ['keyword.operator', 'punctuation.accessor', 'storage.type.function.arrow']],
   ['number', ['constant.numeric', 'constant.numeric keyword.other.unit']],
   [
     'constant',

@@ -64,8 +64,7 @@ export function toMarker(diagnostic: Diagnostic, source: string): monaco.editor.
     ...fromRange(diagnostic.range),
     severity: SEVERITY[(diagnostic.severity ?? 1) - 1]!,
     // Protocol 3.18 also allows markup here.
-    message:
-      typeof diagnostic.message === 'string' ? diagnostic.message : diagnostic.message.value,
+    message: typeof diagnostic.message === 'string' ? diagnostic.message : diagnostic.message.value,
     source: diagnostic.source ?? source,
     code: diagnostic.code === undefined ? undefined : String(diagnostic.code),
     tags: diagnostic.tags?.map((tag) =>
@@ -136,7 +135,10 @@ export function toCompletion(
         : undefined,
     additionalTextEdits: item.additionalTextEdits?.map(fromTextEdit),
     commitCharacters: item.commitCharacters,
-    tags: item.deprecated || item.tags?.includes(1) ? [monaco.languages.CompletionItemTag.Deprecated] : [],
+    tags:
+      item.deprecated || item.tags?.includes(1)
+        ? [monaco.languages.CompletionItemTag.Deprecated]
+        : [],
     range,
   };
 }

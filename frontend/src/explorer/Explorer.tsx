@@ -93,7 +93,13 @@ function useDecorations() {
   }, [status, top]);
 }
 
-function NameInput({ initial, onDone }: { initial: string; onDone: (name: string | null) => void }) {
+function NameInput({
+  initial,
+  onDone,
+}: {
+  initial: string;
+  onDone: (name: string | null) => void;
+}) {
   const [value, setValue] = useState(initial);
   const done = useRef(false);
   const problem = value && value !== initial ? invalidName(value) : null;
@@ -174,7 +180,10 @@ function menuFor(row: Row, roots: string[]): MenuItem[] {
   items.push({ label: '', separator: true });
   if (!row.root) {
     items.push(
-      { label: 'Cut', run: () => useExplorer.setState({ clipboard: { path: row.path, cut: true } }) },
+      {
+        label: 'Cut',
+        run: () => useExplorer.setState({ clipboard: { path: row.path, cut: true } }),
+      },
       {
         label: 'Copy',
         run: () => useExplorer.setState({ clipboard: { path: row.path, cut: false } }),
@@ -188,7 +197,10 @@ function menuFor(row: Row, roots: string[]): MenuItem[] {
       label: 'Copy Relative Path',
       run: () => void writeText(relativeTo(row.path, roots)).catch(reportError),
     },
-    { label: 'Reveal in File Manager', run: () => void revealItemInDir(row.path).catch(reportError) },
+    {
+      label: 'Reveal in File Manager',
+      run: () => void revealItemInDir(row.path).catch(reportError),
+    },
   );
   if (!row.dir)
     items.push({
@@ -223,9 +235,7 @@ function TreeRow({
   const roots = useWorkspace((s) => s.roots);
   const selected = useExplorer((s) => s.selected === row.path);
   const open = useExplorer((s) => !!s.expanded[row.path]);
-  const renaming = useExplorer(
-    (s) => s.editing?.type === 'rename' && s.editing.path === row.path,
-  );
+  const renaming = useExplorer((s) => s.editing?.type === 'rename' && s.editing.path === row.path);
   const cut = useExplorer((s) => s.clipboard?.cut && s.clipboard.path === row.path);
   const folder = row.dir ? row.path : dirname(row.path);
   const drop = useDrop({
@@ -313,8 +323,7 @@ function onKeyDown(event: React.KeyboardEvent, rows: Row[]) {
         return true;
       case 'ArrowLeft':
         if (row?.dir && expanded[row.path]) void setExpanded(row.path, false);
-        else if (row && !row.root)
-          useExplorer.setState({ selected: dirname(row.path) });
+        else if (row && !row.root) useExplorer.setState({ selected: dirname(row.path) });
         return true;
       case 'Enter':
       case 'F2':

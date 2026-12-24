@@ -28,7 +28,8 @@ function Query() {
     timer.current = setTimeout(() => void runSearch(), delay);
   };
   const onKeyDown = (e: React.KeyboardEvent) => e.key === 'Enter' && change({}, 0);
-  const toggle = (key: 'caseSensitive' | 'wholeWord' | 'regex') => change({ [key]: !state[key] }, 0);
+  const toggle = (key: 'caseSensitive' | 'wholeWord' | 'regex') =>
+    change({ [key]: !state[key] }, 0);
 
   return (
     <div className="search-query">
@@ -88,7 +89,11 @@ function Query() {
           onClick={() => toggle('regex')}
         />
         <span className="spacer" />
-        <button className="text-button" aria-expanded={details} onClick={() => setDetails(!details)}>
+        <button
+          className="text-button"
+          aria-expanded={details}
+          onClick={() => setDetails(!details)}
+        >
           Files…
         </button>
       </div>
@@ -139,9 +144,7 @@ export function SearchView() {
     () =>
       results.flatMap((file): Row[] => [
         { file },
-        ...(collapsed[file.path]
-          ? []
-          : file.matches.map((match) => ({ path: file.path, match }))),
+        ...(collapsed[file.path] ? [] : file.matches.map((match) => ({ path: file.path, match }))),
       ]),
     [results, collapsed],
   );

@@ -58,9 +58,7 @@ export function launchArguments(
   config: LaunchConfig,
   defaults: { stopOnEntry: boolean; cwd: string },
 ): Record<string, unknown> {
-  const given = Object.fromEntries(
-    Object.entries(config).filter(([key]) => !OWN_KEYS.has(key)),
-  );
+  const given = Object.fromEntries(Object.entries(config).filter(([key]) => !OWN_KEYS.has(key)));
   if (config.request === 'attach') {
     // Where to connect is for the IDE; the server at the other end must not see it.
     if (serverPort(adapter, config) !== null) {

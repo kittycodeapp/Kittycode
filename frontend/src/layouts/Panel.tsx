@@ -8,7 +8,10 @@ import { VIEW_META } from './views';
 
 function PanelTab({ id, active }: { id: ViewId; active: boolean }) {
   const count = useProblemCount();
-  const drop = useDrop({ accepts: ['view'], drop: (drag) => moveView(drag.data.view as ViewId, 'panel', id) });
+  const drop = useDrop({
+    accepts: ['view'],
+    drop: (drag) => moveView(drag.data.view as ViewId, 'panel', id),
+  });
   return (
     <button
       ref={drop}
@@ -18,9 +21,7 @@ function PanelTab({ id, active }: { id: ViewId; active: boolean }) {
       onPointerDown={(e) =>
         beginDrag(e, { kind: 'view', label: VIEW_META[id].title, data: { view: id } })
       }
-      onClick={() =>
-        useLayout.setState((s) => ({ active: { ...s.active, panel: id } }))
-      }
+      onClick={() => useLayout.setState((s) => ({ active: { ...s.active, panel: id } }))}
     >
       {VIEW_META[id].title}
       {id === 'problems' && count.errors + count.warnings > 0 && (
@@ -35,14 +36,19 @@ export function Panel() {
   const active = useLayout((state) => state.active.panel);
   const maximized = useLayout((state) => state.maximized);
   const { component: View, actions: Actions, title } = VIEWS[active] ?? VIEWS.terminal!;
-  const drop = useDrop({ accepts: ['view'], drop: (drag) => moveView(drag.data.view as ViewId, 'panel') });
+  const drop = useDrop({
+    accepts: ['view'],
+    drop: (drag) => moveView(drag.data.view as ViewId, 'panel'),
+  });
   return (
     <section className="panel" aria-label={title}>
       <header className="panel-header">
         <div className="panel-tabs" role="tablist" ref={drop}>
-          {views.filter((id) => VIEWS[id]).map((id) => (
-            <PanelTab key={id} id={id} active={id === active} />
-          ))}
+          {views
+            .filter((id) => VIEWS[id])
+            .map((id) => (
+              <PanelTab key={id} id={id} active={id === active} />
+            ))}
         </div>
         <div className="view-actions">
           {Actions && <Actions />}

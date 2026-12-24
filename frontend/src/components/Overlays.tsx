@@ -44,7 +44,13 @@ function ContextMenu() {
   };
 
   return (
-    <div ref={ref} className="context-menu popup" style={position} role="menu" onKeyDown={onKeyDown}>
+    <div
+      ref={ref}
+      className="context-menu popup"
+      style={position}
+      role="menu"
+      onKeyDown={onKeyDown}
+    >
       {menu.items.map((item, index) =>
         item.separator ? (
           <hr key={index} />
@@ -82,6 +88,7 @@ function DialogBox({ dialog }: { dialog: Dialog }) {
       input.current.setSelectionRange(0, dot > 0 ? dot : value.length);
     } else box.current?.querySelector<HTMLButtonElement>('button.primary, button')?.focus();
     // Only when the dialog opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const finish = (button: string | null) => {
@@ -90,7 +97,10 @@ function DialogBox({ dialog }: { dialog: Dialog }) {
   };
 
   return (
-    <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && finish(null)}>
+    <div
+      className="modal-backdrop"
+      onPointerDown={(e) => e.target === e.currentTarget && finish(null)}
+    >
       <div
         ref={box}
         className="dialog popup"

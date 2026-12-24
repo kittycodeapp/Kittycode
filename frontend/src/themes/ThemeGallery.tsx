@@ -21,10 +21,26 @@ function Preview({ theme }: { theme: Theme }) {
         <i style={{ background: c.textMuted }} />
       </span>
       <span style={{ background: c.editor }} className="preview-code">
-        {line([[s.keyword, 16], [s.function, 24]])}
-        {line([[s.variable, 14], [s.operator, 4], [s.string, 30]], 10)}
+        {line([
+          [s.keyword, 16],
+          [s.function, 24],
+        ])}
+        {line(
+          [
+            [s.variable, 14],
+            [s.operator, 4],
+            [s.string, 30],
+          ],
+          10,
+        )}
         {line([[s.comment, 46]], 10)}
-        {line([[s.type, 20], [s.number, 10]], 10)}
+        {line(
+          [
+            [s.type, 20],
+            [s.number, 10],
+          ],
+          10,
+        )}
       </span>
       <span style={{ background: c.statusBar }} className="preview-status" />
     </span>

@@ -58,14 +58,11 @@ const definitionFor = (languageId: string) =>
   useLanguageServers.getState().servers.find((s) => s.languages.includes(languageId));
 
 export function serverForDocument(doc: Doc): DetectedServer | undefined {
-  return doc.path
-    ? definitionFor(lspLanguageId(doc.path, doc.model.getLanguageId()))
-    : undefined;
+  return doc.path ? definitionFor(lspLanguageId(doc.path, doc.model.getLanguageId())) : undefined;
 }
 
 /** Monaco's language id of a server language, e.g. TSX files are `typescript`. */
-const monacoLanguage = (id: string) =>
-  id.replace(/react$/, '').replace('shellscript', 'shell');
+const monacoLanguage = (id: string) => id.replace(/react$/, '').replace('shellscript', 'shell');
 
 function setStatus(id: string, status: ServerStatus | null) {
   useLanguageServers.setState((s) => {
@@ -235,8 +232,7 @@ async function start(definition: DetectedServer): Promise<void> {
         client,
         flush: () => {},
         diagnostics: (model) => session.diagnostics.get(model.uri.toString()) ?? [],
-        serves: (model) =>
-          [...session.open.keys()].some((path) => model.uri.path === path),
+        serves: (model) => [...session.open.keys()].some((path) => model.uri.path === path),
       },
       [...new Set(definition.languages.map(monacoLanguage))],
     );
@@ -263,7 +259,10 @@ async function ensure(definition: DetectedServer): Promise<void> {
   if (!definition.command && !setting.string(`lsp.path.${definition.id}`)) {
     if (!hinted.has(definition.id)) {
       hinted.add(definition.id);
-      log('Purrsmith', `${definition.name} is not installed. To enable it: ${definition.installHint}`);
+      log(
+        'Purrsmith',
+        `${definition.name} is not installed. To enable it: ${definition.installHint}`,
+      );
     }
     return;
   }

@@ -41,9 +41,11 @@ export function ActivityBar() {
   });
   return (
     <nav className="activity-bar" aria-label="Views" ref={drop}>
-      {views.filter((id) => VIEWS[id]).map((id) => (
-        <Item key={id} id={id} />
-      ))}
+      {views
+        .filter((id) => VIEWS[id])
+        .map((id) => (
+          <Item key={id} id={id} />
+        ))}
       <div className="spacer" />
       <IconButton
         icon={Settings}
@@ -51,10 +53,19 @@ export function ActivityBar() {
         label="Manage"
         onClick={(e) =>
           showMenu(e, [
-            { label: 'Command Palette…', run: () => void executeCommand('workbench.action.showCommands') },
+            {
+              label: 'Command Palette…',
+              run: () => void executeCommand('workbench.action.showCommands'),
+            },
             { label: 'Settings', run: () => void executeCommand('workbench.action.openSettings') },
-            { label: 'Keyboard Shortcuts', run: () => void executeCommand('workbench.action.openGlobalKeybindings') },
-            { label: 'Color Theme…', run: () => void executeCommand('workbench.action.selectTheme') },
+            {
+              label: 'Keyboard Shortcuts',
+              run: () => void executeCommand('workbench.action.openGlobalKeybindings'),
+            },
+            {
+              label: 'Color Theme…',
+              run: () => void executeCommand('workbench.action.selectTheme'),
+            },
           ])
         }
       />

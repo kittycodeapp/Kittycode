@@ -2,12 +2,7 @@ import * as monaco from 'monaco-editor';
 import { useEffect, useRef } from 'react';
 import { setting, useSettings } from '../settings/store';
 import { getDocument, writeDocument } from './documents';
-import {
-  applyReveal,
-  cursorMoved,
-  registerEditor,
-  type CodeEditorInstance,
-} from './instances';
+import { applyReveal, cursorMoved, registerEditor, type CodeEditorInstance } from './instances';
 import { useTabs, type Tab } from './tabs';
 
 const viewStates = new Map<string, monaco.editor.ICodeEditorViewState>();
@@ -23,7 +18,9 @@ export function editorOptions(): monaco.editor.IEditorOptions & monaco.editor.IG
     lineNumbers: setting.string('editor.lineNumbers') as monaco.editor.LineNumbersType,
     renderWhitespace: setting.string('editor.renderWhitespace') as 'none',
     bracketPairColorization: { enabled: setting.boolean('editor.bracketPairColorization') },
-    autoClosingBrackets: setting.boolean('editor.autoClosingBrackets') ? 'languageDefined' : 'never',
+    autoClosingBrackets: setting.boolean('editor.autoClosingBrackets')
+      ? 'languageDefined'
+      : 'never',
     stickyScroll: { enabled: setting.boolean('editor.stickyScroll') },
     cursorSmoothCaretAnimation: animations && setting.boolean('editor.smoothCaret') ? 'on' : 'off',
     smoothScrolling: animations,

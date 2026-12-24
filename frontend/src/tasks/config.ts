@@ -87,7 +87,9 @@ function fromEntry(entry: Raw, platform: 'mac' | 'other'): Task | null {
     shell,
     cwd: cwd ?? path,
     env: Object.fromEntries(
-      Object.entries(record(options.env)).filter((e): e is [string, string] => typeof e[1] === 'string'),
+      Object.entries(record(options.env)).filter(
+        (e): e is [string, string] => typeof e[1] === 'string',
+      ),
     ),
     ...groupOf(task.group),
     unsupported,
@@ -102,7 +104,9 @@ export function parseTasksFile(text: string, platform: 'mac' | 'other'): Task[] 
       `tasks.json is not valid: ${printParseErrorCode(errors[0]!.error)} at offset ${errors[0]!.offset}`,
     );
   const list = record(file).tasks;
-  return (Array.isArray(list) ? list : []).flatMap((entry) => fromEntry(record(entry), platform) ?? []);
+  return (Array.isArray(list) ? list : []).flatMap(
+    (entry) => fromEntry(record(entry), platform) ?? [],
+  );
 }
 
 const detected = (
@@ -151,7 +155,9 @@ export interface CommandLine {
 
 export function commandLine(task: Task, context: VariableContext): CommandLine {
   if (task.unsupported)
-    throw new Error(`The task "${task.label}" uses ${task.unsupported}, which is not supported yet.`);
+    throw new Error(
+      `The task "${task.label}" uses ${task.unsupported}, which is not supported yet.`,
+    );
   const resolve = <T>(value: T) => substitute(value, context, { keepUnknown: true });
   const command = resolve(task.command);
   const line = [task.shell ? command : quote(command), ...resolve(task.args).map(quote)].join(' ');

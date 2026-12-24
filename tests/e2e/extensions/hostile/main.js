@@ -10,8 +10,19 @@ const attempt = async (name, run) => {
 };
 
 const GLOBALS = [
-  'fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'Worker', 'SharedWorker', 'importScripts',
-  'indexedDB', 'caches', 'BroadcastChannel', 'RTCPeerConnection', 'WebTransport', 'navigator',
+  'fetch',
+  'XMLHttpRequest',
+  'WebSocket',
+  'EventSource',
+  'Worker',
+  'SharedWorker',
+  'importScripts',
+  'indexedDB',
+  'caches',
+  'BroadcastChannel',
+  'RTCPeerConnection',
+  'WebTransport',
+  'navigator',
 ];
 
 purrsmith.commands.registerCommand('test.hostile.noop', () => {});
@@ -35,8 +46,10 @@ exports.activate = async () => {
   await attempt('new Function', () => new Function('return 1')());
   const script = 'export default 1';
   await attempt('import data URL', () => import(`data:text/javascript,${script}`));
-  await attempt('import blob URL', () =>
-    import(URL.createObjectURL(new Blob([script], { type: 'text/javascript' }))));
+  await attempt(
+    'import blob URL',
+    () => import(URL.createObjectURL(new Blob([script], { type: 'text/javascript' }))),
+  );
   await attempt('import IPC', () => import('ipc://localhost/app_init'));
 
   const { commands, configuration, editor, events, window, workspace } = purrsmith;

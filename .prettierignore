@@ -1,0 +1,3 @@
+themes/**/*.json
+frontend/dist
+target

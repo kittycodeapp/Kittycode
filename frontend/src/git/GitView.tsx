@@ -38,7 +38,11 @@ export function GitActions() {
             { label: 'Switch Branch…', run: () => void executeCommand('git.checkout') },
             { label: 'Create Branch…', run: () => void executeCommand('git.createBranch') },
             { label: 'Merge Branch…', run: () => void executeCommand('git.merge') },
-            { label: 'Abort Merge', disabled: !status.merging, run: () => void actions.abortMerge() },
+            {
+              label: 'Abort Merge',
+              disabled: !status.merging,
+              run: () => void actions.abortMerge(),
+            },
           ])
         }
       />
@@ -71,7 +75,11 @@ function ChangeRow({ entry, staged }: { entry: GitEntry; staged: boolean }) {
           />
         )}
         {staged ? (
-          <IconButton icon={Minus} label="Unstage" onClick={() => void actions.unstage([entry.path])} />
+          <IconButton
+            icon={Minus}
+            label="Unstage"
+            onClick={() => void actions.unstage([entry.path])}
+          />
         ) : (
           <>
             {!entry.conflicted && (
@@ -81,7 +89,11 @@ function ChangeRow({ entry, staged }: { entry: GitEntry; staged: boolean }) {
                 onClick={() => void actions.discard([entry])}
               />
             )}
-            <IconButton icon={Plus} label="Stage" onClick={() => void actions.stage([entry.path])} />
+            <IconButton
+              icon={Plus}
+              label="Stage"
+              onClick={() => void actions.stage([entry.path])}
+            />
           </>
         )}
       </span>
@@ -240,7 +252,11 @@ export function GitView() {
         />
       </Section>
       <Section title="Changes" entries={changes} staged={false}>
-        <IconButton icon={Undo2} label="Discard all" onClick={() => void actions.discard(changes)} />
+        <IconButton
+          icon={Undo2}
+          label="Discard all"
+          onClick={() => void actions.discard(changes)}
+        />
         <IconButton
           icon={Plus}
           label="Stage all"

@@ -13,7 +13,10 @@ export function TitleBar({ mac }: { mac: boolean }) {
         <img src="/favicon.svg" alt="" width={18} height={18} />
         <span>purrsmith</span>
       </div>
-      <button className="command-center" onClick={() => void executeCommand('workbench.action.quickOpen')}>
+      <button
+        className="command-center"
+        onClick={() => void executeCommand('workbench.action.quickOpen')}
+      >
         <Search size={13} />
         <span>{roots.length ? workspaceName(roots) : 'Search files and commands'}</span>
       </button>

@@ -59,11 +59,9 @@ describe('wiring', () => {
   });
 
   it('binds keys only to commands that exist', () => {
-    const bound = [
-      ...DEFAULT_BINDINGS,
-      ...MAC_TERMINAL_BINDINGS,
-      ...NON_MAC_TERMINAL_BINDINGS,
-    ].map((binding) => binding.command);
+    const bound = [...DEFAULT_BINDINGS, ...MAC_TERMINAL_BINDINGS, ...NON_MAC_TERMINAL_BINDINGS].map(
+      (binding) => binding.command,
+    );
     const unknown = [...bound, ...TERMINAL_PASSTHROUGH].filter((id) => !registered.has(id));
     expect([...new Set(unknown)]).toEqual([]);
   });

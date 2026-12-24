@@ -293,7 +293,10 @@ const resetExecution = () => ({
   stoppedReason: null,
 });
 
-async function findAdapter(config: LaunchConfig, explicit: boolean): Promise<[DetectedAdapter, string]> {
+async function findAdapter(
+  config: LaunchConfig,
+  explicit: boolean,
+): Promise<[DetectedAdapter, string]> {
   const id = adapterFor(config.type);
   if (!id) throw new Error(`Unknown debugger type "${config.type}".`);
   const adapters = await api.dapDetect();
@@ -579,7 +582,11 @@ export async function evaluateInConsole(expression: string): Promise<void> {
   addConsole('input', expression);
   if (!session) return addConsole('error', 'There is no debug session.');
   try {
-    const result = await session.evaluate(expression, useDebug.getState().frameId ?? undefined, 'repl');
+    const result = await session.evaluate(
+      expression,
+      useDebug.getState().frameId ?? undefined,
+      'repl',
+    );
     addConsole('result', result.value, result);
   } catch (error) {
     addConsole('error', errorMessage(error));

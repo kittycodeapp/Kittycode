@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "lint": "npm run lint -w frontend",
+    "lint": "npm run lint -w frontend && prettier --check tests/e2e scripts examples && node scripts/licenses.mjs --check",
+    "format": "npm run format -w frontend && prettier --write tests/e2e scripts examples",
     "typecheck": "npm run typecheck -w frontend",
     "test": "npm run test -w frontend && cargo test"
   },

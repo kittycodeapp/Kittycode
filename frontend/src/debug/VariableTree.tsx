@@ -5,7 +5,11 @@ import type { Variable } from '../dap/types';
 import { reportError } from '../state/ui';
 import { loadChildren, setExpanded, useDebug } from './store';
 
-export function VariableRow({ variable, path, depth }: {
+export function VariableRow({
+  variable,
+  path,
+  depth,
+}: {
   variable: Variable;
   path: string;
   depth: number;
@@ -29,7 +33,7 @@ export function VariableRow({ variable, path, depth }: {
         title={`${variable.name}${variable.type ? `: ${variable.type}` : ''}\n${variable.value}`}
       >
         <span className="twisty">
-          {reference ? (open ? <ChevronDown size={14} /> : <ChevronRight size={14} />) : null}
+          {reference ? open ? <ChevronDown size={14} /> : <ChevronRight size={14} /> : null}
         </span>
         <span className={variable.value ? 'variable-name assigned' : 'variable-name'}>
           {variable.name}
@@ -41,7 +45,11 @@ export function VariableRow({ variable, path, depth }: {
   );
 }
 
-export function Children({ reference, path, depth }: {
+export function Children({
+  reference,
+  path,
+  depth,
+}: {
   reference: number;
   path: string;
   depth: number;

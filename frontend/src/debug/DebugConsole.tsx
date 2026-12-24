@@ -35,7 +35,10 @@ export function DebugConsole() {
       evaluateInConsole(value).catch(reportError);
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
-      const next = Math.min(history.length, Math.max(0, recall + (event.key === 'ArrowUp' ? 1 : -1)));
+      const next = Math.min(
+        history.length,
+        Math.max(0, recall + (event.key === 'ArrowUp' ? 1 : -1)),
+      );
       setRecall(next);
       setValue(next ? history[history.length - next]! : '');
     }
@@ -61,7 +64,11 @@ export function DebugConsole() {
             />
           ) : (
             <span key={entry.id} className={`console-${entry.kind}`}>
-              {entry.kind === 'input' ? `› ${entry.text}\n` : entry.kind === 'result' || entry.kind === 'error' ? `${entry.text.replace(/\n$/, '')}\n` : entry.text}
+              {entry.kind === 'input'
+                ? `› ${entry.text}\n`
+                : entry.kind === 'result' || entry.kind === 'error'
+                  ? `${entry.text.replace(/\n$/, '')}\n`
+                  : entry.text}
             </span>
           ),
         )}
@@ -69,7 +76,11 @@ export function DebugConsole() {
       <input
         aria-label="Evaluate expression"
         className="debug-input"
-        placeholder={status === 'inactive' ? 'Start debugging to evaluate expressions' : 'Evaluate an expression'}
+        placeholder={
+          status === 'inactive'
+            ? 'Start debugging to evaluate expressions'
+            : 'Evaluate an expression'
+        }
         value={value}
         disabled={status === 'inactive'}
         onChange={(e) => setValue(e.target.value)}

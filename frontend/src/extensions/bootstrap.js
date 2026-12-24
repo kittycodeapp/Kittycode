@@ -32,7 +32,11 @@
     for (const name of removed) {
       if (!Object.prototype.hasOwnProperty.call(scope, name)) continue;
       try {
-        Object.defineProperty(scope, name, { value: undefined, writable: false, configurable: false });
+        Object.defineProperty(scope, name, {
+          value: undefined,
+          writable: false,
+          configurable: false,
+        });
       } catch {
         delete scope[name];
       }
@@ -94,7 +98,9 @@
         const list = listeners.get('didSaveDocument') ?? [];
         list.push(listener);
         listeners.set('didSaveDocument', list);
-        request('events.subscribe', 'didSaveDocument').catch((error) => console.error(error.message));
+        request('events.subscribe', 'didSaveDocument').catch((error) =>
+          console.error(error.message),
+        );
         return { dispose: () => list.splice(list.indexOf(listener), 1) };
       },
     }),

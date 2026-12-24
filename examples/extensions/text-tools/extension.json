@@ -9,11 +9,7 @@
     "purrsmith": ">=0.1.0"
   },
   "main": "main.js",
-  "permissions": [
-    "editor.read",
-    "editor.write",
-    "notifications"
-  ],
+  "permissions": ["editor.read", "editor.write", "notifications"],
   "contributes": {
     "commands": [
       {

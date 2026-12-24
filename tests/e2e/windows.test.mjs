@@ -115,7 +115,9 @@ describe('several windows', () => {
     // Saved in the editor: applied without restarting.
     await openSettings('Advanced');
     await driver.click('.settings-page button', 'Open settings.json');
-    await driver.waitFor(`return document.querySelector('.tab.active')?.textContent.includes('settings.json')`);
+    await driver.waitFor(
+      `return document.querySelector('.tab.active')?.textContent.includes('settings.json')`,
+    );
     await driver.waitForSelector('.view-line');
     await driver.press(Key.Control, 'a');
     // Typing a bracket over a selection would wrap it instead of replacing it.

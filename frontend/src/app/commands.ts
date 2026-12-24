@@ -199,11 +199,8 @@ export function registerWorkbenchCommands(): void {
     command('workbench.action.openSettings', 'Preferences', 'Open Settings', () =>
       openPage('settings'),
     ),
-    command(
-      'workbench.action.openGlobalKeybindings',
-      'Preferences',
-      'Keyboard Shortcuts',
-      () => openPage('keybindings'),
+    command('workbench.action.openGlobalKeybindings', 'Preferences', 'Keyboard Shortcuts', () =>
+      openPage('keybindings'),
     ),
     command('workbench.action.selectTheme', 'Preferences', 'Color Theme…', selectTheme),
     command('workbench.action.toggleSidebarVisibility', View, 'Toggle Side Bar', () =>
@@ -238,8 +235,11 @@ export function registerWorkbenchCommands(): void {
     command('workbench.action.tasks.configureTaskRunner', 'Tasks', 'Configure Tasks', () =>
       editTasks(),
     ),
-    command('workbench.extensions.action.installFromFolder', 'Extensions',
-      'Install from Folder…', () => installFromFolder(),
+    command(
+      'workbench.extensions.action.installFromFolder',
+      'Extensions',
+      'Install from Folder…',
+      () => installFromFolder(),
     ),
     command('workbench.debug.action.toggleRepl', View, 'Show Debug Console', () =>
       showView('debugConsole'),
@@ -257,7 +257,10 @@ export function registerWorkbenchCommands(): void {
     command('editor.debug.action.toggleBreakpoint', 'Debug', 'Toggle Breakpoint', () =>
       toggleBreakpointAtCursor(),
     ),
-    command('workbench.debug.viewlet.action.removeAllBreakpoints', 'Debug', 'Remove All Breakpoints',
+    command(
+      'workbench.debug.viewlet.action.removeAllBreakpoints',
+      'Debug',
+      'Remove All Breakpoints',
       () => removeAllBreakpoints(),
     ),
     command('workbench.action.debug.configure', 'Debug', 'Open launch.json', () =>

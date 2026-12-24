@@ -305,8 +305,7 @@ export const api = {
       invoke<InstalledExtension>('ext_set_enabled', { id, enabled }),
     readAsset: (id: string, path: string) => invoke<string>('ext_read_asset', { id, path }),
     checkEdit: (id: string, path: string) => invoke<void>('ext_check_edit', { id, path }),
-    readWorkspace: (id: string, path: string) =>
-      invoke<string>('ext_read_workspace', { id, path }),
+    readWorkspace: (id: string, path: string) => invoke<string>('ext_read_workspace', { id, path }),
     writeWorkspace: (id: string, path: string, content: string) =>
       invoke<void>('ext_write_workspace', { id, path, content }),
   },

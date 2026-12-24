@@ -38,9 +38,7 @@ describe('parsing', () => {
 describe('key events', () => {
   it('uses the produced character and the physical key', () => {
     // Swiss German layout: "/" is Shift+7.
-    const chords = eventToChords(
-      key({ key: '/', code: 'Digit7', ctrlKey: true, shiftKey: true }),
-    );
+    const chords = eventToChords(key({ key: '/', code: 'Digit7', ctrlKey: true, shiftKey: true }));
     expect(chords).toContain('ctrl+/');
     expect(chords).toContain('ctrl+shift+7');
   });

@@ -32,7 +32,8 @@ export interface ProjectFacts {
 /** Configurations offered when a project has no `launch.json`. */
 export function defaultConfigurations(facts: ProjectFacts): LaunchConfig[] {
   const configs: LaunchConfig[] = [];
-  const crate = facts.cargoToml && /^\[package\][^[]*?^name\s*=\s*"([^"]+)"/ms.exec(facts.cargoToml);
+  const crate =
+    facts.cargoToml && /^\[package\][^[]*?^name\s*=\s*"([^"]+)"/ms.exec(facts.cargoToml);
   if (crate)
     configs.push({
       name: `Debug ${crate[1]} (Cargo)`,
@@ -100,8 +101,7 @@ export function substitute<T>(
   options: SubstituteOptions = {},
 ): T {
   if (typeof value === 'string') return substituteText(value, context, options) as T;
-  if (Array.isArray(value))
-    return value.map((item) => substitute(item, context, options)) as T;
+  if (Array.isArray(value)) return value.map((item) => substitute(item, context, options)) as T;
   if (value && typeof value === 'object')
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [key, substitute(item, context, options)]),

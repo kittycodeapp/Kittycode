@@ -47,7 +47,11 @@ function autoSave() {
         setTimeout(() => {
           timers.delete(doc.key);
           // A conflict with the disk is left to the user.
-          if (!doc.model.isDisposed() && isDirty(doc.key) && !useDocuments.getState().conflicts[doc.key])
+          if (
+            !doc.model.isDisposed() &&
+            isDirty(doc.key) &&
+            !useDocuments.getState().conflicts[doc.key]
+          )
             void writeDocument(doc).catch((error: unknown) => reportError(error, 'Auto save'));
         }, setting.number('files.autoSaveDelay')),
       );

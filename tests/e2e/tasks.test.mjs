@@ -32,7 +32,9 @@ async function pick(command, entry) {
   await driver.type(command);
   await has('.palette-row', command);
   await driver.press(Key.Enter);
-  await driver.waitFor(`return document.querySelector('.palette .field')?.placeholder === 'Run task'`);
+  await driver.waitFor(
+    `return document.querySelector('.palette .field')?.placeholder === 'Run task'`,
+  );
   await driver.type(entry);
   await driver.waitFor(
     `return document.querySelector('.palette-row')?.textContent.includes(arguments[0])`,

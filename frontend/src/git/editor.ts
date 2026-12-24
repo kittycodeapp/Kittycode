@@ -31,7 +31,10 @@ function attachGutter(editor: CodeEditorInstance): () => void {
         options: {
           isWholeLine: true,
           linesDecorationsClassName: `gutter-change ${hunk.type}`,
-          overviewRuler: { color: RULER[hunk.type], position: monaco.editor.OverviewRulerLane.Left },
+          overviewRuler: {
+            color: RULER[hunk.type],
+            position: monaco.editor.OverviewRulerLane.Left,
+          },
         },
       })),
     );

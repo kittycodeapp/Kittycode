@@ -85,7 +85,9 @@ describe('search and git', { concurrency: false }, () => {
   it('marks changed lines in the gutter', async () => {
     await driver.press(Key.Control, 'p');
     await driver.type('README');
-    await driver.waitFor(`return document.querySelector('.palette-row')?.textContent.includes('README')`);
+    await driver.waitFor(
+      `return document.querySelector('.palette-row')?.textContent.includes('README')`,
+    );
     await driver.press(Key.Enter);
     await driver.waitFor(
       `return document.querySelector('.monaco-editor')?.textContent.includes('tiny')`,
@@ -103,8 +105,13 @@ describe('search and git', { concurrency: false }, () => {
     await driver.waitForSelector('.dialog input');
     await driver.type('feature/e2e');
     await driver.press(Key.Enter);
-    await eventually(async () => assert.equal(git('branch', '--show-current'), 'feature/e2e'), 'new');
-    await driver.waitFor(`return document.querySelector('.status-bar').textContent.includes('feature/e2e')`);
+    await eventually(
+      async () => assert.equal(git('branch', '--show-current'), 'feature/e2e'),
+      'new',
+    );
+    await driver.waitFor(
+      `return document.querySelector('.status-bar').textContent.includes('feature/e2e')`,
+    );
   });
 
   it('resolves merge conflicts from the editor', async () => {

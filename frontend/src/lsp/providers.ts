@@ -375,7 +375,10 @@ export function registerProviders(server: Server, languages: string[]): () => vo
             const result = await ask<(Command | CodeAction)[]>(
               'textDocument/codeAction',
               model,
-              { range: wanted, context: { diagnostics, only: context.only ? [context.only] : undefined } },
+              {
+                range: wanted,
+                context: { diagnostics, only: context.only ? [context.only] : undefined },
+              },
               token,
             );
             return {

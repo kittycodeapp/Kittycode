@@ -5,13 +5,7 @@ import { IconButton } from '../components/IconButton';
 import { api } from '../ipc';
 import { quickPick, reportError } from '../state/ui';
 import { updateSetting } from '../settings/store';
-import {
-  activeSession,
-  closeSession,
-  newTerminal,
-  useTerminals,
-  type Session,
-} from './store';
+import { activeSession, closeSession, newTerminal, useTerminals, type Session } from './store';
 
 async function pickShell() {
   const shells = await api.terminal.shells();

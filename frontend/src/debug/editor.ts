@@ -88,7 +88,11 @@ function trackModel(model: monaco.editor.ITextModel, path: string): () => void {
   };
 }
 
-async function edit(path: string, line: number, field: 'condition' | 'logMessage' | 'hitCondition') {
+async function edit(
+  path: string,
+  line: number,
+  field: 'condition' | 'logMessage' | 'hitCondition',
+) {
   const labels = {
     condition: ['Breakpoint condition', 'Stop when this expression is true, e.g. i > 3'],
     hitCondition: ['Hit count', 'Stop after this many hits, e.g. 5'],
@@ -101,12 +105,16 @@ async function edit(path: string, line: number, field: 'condition' | 'logMessage
 
 function breakpointMenu(event: { clientX: number; clientY: number }, path: string, line: number) {
   const existing = breakpointAt(path, line);
-  const run = (field: Parameters<typeof edit>[2]) => () => void edit(path, line, field).catch(reportError);
+  const run = (field: Parameters<typeof edit>[2]) => () =>
+    void edit(path, line, field).catch(reportError);
   showMenu(event, [
     existing
       ? { label: 'Remove Breakpoint', run: () => updateBreakpoint(path, line, null) }
       : { label: 'Add Breakpoint', run: () => updateBreakpoint(path, line, {}) },
-    { label: existing?.condition ? 'Edit Condition…' : 'Add Conditional Breakpoint…', run: run('condition') },
+    {
+      label: existing?.condition ? 'Edit Condition…' : 'Add Conditional Breakpoint…',
+      run: run('condition'),
+    },
     { label: existing?.logMessage ? 'Edit Log Message…' : 'Add Logpoint…', run: run('logMessage') },
     { label: 'Hit Count…', run: run('hitCondition') },
     {

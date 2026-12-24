@@ -81,7 +81,8 @@ export async function runTask(task: Task): Promise<void> {
     title: task.label,
     onExit: (code) => {
       entry.running = false;
-      if (code !== 0 && code !== null) notify(`Task "${task.label}" failed (exit ${code}).`, 'error');
+      if (code !== 0 && code !== null)
+        notify(`Task "${task.label}" failed (exit ${code}).`, 'error');
     },
   });
   entry.id = session.id;
@@ -117,7 +118,8 @@ export async function runGroup(group: TaskGroup): Promise<void> {
 export async function editTasks(): Promise<void> {
   const { workspaceFolder } = context();
   const [preferred, other] = TASK_FILES.map((name) => join(workspaceFolder, name));
-  const existing = (await api.stamp(preferred!)) || !(await api.stamp(other!)) ? preferred! : other!;
+  const existing =
+    (await api.stamp(preferred!)) || !(await api.stamp(other!)) ? preferred! : other!;
   await createFromTemplate(existing, TASKS_TEMPLATE);
   await openFile(existing);
 }

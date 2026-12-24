@@ -85,9 +85,16 @@ function DocumentItems({ docKey }: { docKey: string }) {
     });
   };
   const pickEol = async () => {
-    const id = await quickPick('End of line', [{ id: 'LF', label: 'LF' }, { id: 'CRLF', label: 'CRLF' }], {
-      selected: eol,
-    });
+    const id = await quickPick(
+      'End of line',
+      [
+        { id: 'LF', label: 'LF' },
+        { id: 'CRLF', label: 'CRLF' },
+      ],
+      {
+        selected: eol,
+      },
+    );
     if (id)
       doc.model.pushEOL(
         id === 'CRLF' ? monaco.editor.EndOfLineSequence.CRLF : monaco.editor.EndOfLineSequence.LF,
@@ -166,7 +173,10 @@ export function StatusBar() {
   return (
     <footer className={debugging ? 'status-bar debugging' : 'status-bar'}>
       {roots.length > 0 && !trusted && (
-        <button className="emphasis" onClick={() => void executeCommand('purrsmith.trustWorkspace')}>
+        <button
+          className="emphasis"
+          onClick={() => void executeCommand('purrsmith.trustWorkspace')}
+        >
           <ShieldAlert size={13} /> Restricted
         </button>
       )}
@@ -185,7 +195,10 @@ export function StatusBar() {
       <div className="spacer" />
       {docKey && <ServerItem docKey={docKey} />}
       {docKey && <DocumentItems key={docKey} docKey={docKey} />}
-      <button onClick={() => void executeCommand('workbench.action.selectTheme')} title="Color theme">
+      <button
+        onClick={() => void executeCommand('workbench.action.selectTheme')}
+        title="Color theme"
+      >
         <Palette size={13} /> {theme}
       </button>
     </footer>

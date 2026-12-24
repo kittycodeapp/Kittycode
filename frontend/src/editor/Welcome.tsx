@@ -30,7 +30,11 @@ export function Welcome() {
           <section>
             <h2>Start</h2>
             {ACTIONS.map(({ command, label, icon: Icon }) => (
-              <button key={command} className="welcome-row" onClick={() => void executeCommand(command)}>
+              <button
+                key={command}
+                className="welcome-row"
+                onClick={() => void executeCommand(command)}
+              >
                 <Icon size={16} />
                 <span>{label}</span>
                 <kbd>{keybindingLabel(command)}</kbd>

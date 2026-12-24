@@ -138,8 +138,7 @@ export function formatBinding(binding: string, platform: Platform): string {
     .split(' ')
     .map((chord) => {
       const parts = chord === '+' ? ['+'] : chord.split('+');
-      if (platform === 'mac')
-        return parts.map((p) => MAC_SYMBOLS[p] ?? capitalise(p)).join('');
+      if (platform === 'mac') return parts.map((p) => MAC_SYMBOLS[p] ?? capitalise(p)).join('');
       return parts.map((p) => (p === 'meta' ? 'Win' : capitalise(p))).join('+');
     })
     .join(' ');

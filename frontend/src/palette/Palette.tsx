@@ -52,7 +52,9 @@ function commandItems(query: string): Item[] {
     run: () => {
       localStorage.setItem(
         RECENT_KEY,
-        JSON.stringify([item.command.id, ...recent.filter((id) => id !== item.command.id)].slice(0, 8)),
+        JSON.stringify(
+          [item.command.id, ...recent.filter((id) => id !== item.command.id)].slice(0, 8),
+        ),
       );
       void executeCommand(item.command.id);
     },
@@ -62,17 +64,7 @@ function commandItems(query: string): Item[] {
 function Highlighted({ text, indices }: { text: string; indices: number[] }) {
   if (!indices.length) return <>{text}</>;
   const marked = new Set(indices);
-  return (
-    <>
-      {[...text].map((char, i) =>
-        marked.has(i) ? (
-          <mark key={i}>{char}</mark>
-        ) : (
-          char
-        ),
-      )}
-    </>
-  );
+  return <>{[...text].map((char, i) => (marked.has(i) ? <mark key={i}>{char}</mark> : char))}</>;
 }
 
 /** Files matching the query, from the backend's index of the workspace. */
@@ -152,11 +144,14 @@ function PaletteBox({ state }: { state: PaletteState }) {
     const at = pick?.items.findIndex((i) => i.id === pick.selected) ?? -1;
     if (at >= 0) setIndex(at);
     // Only when the palette opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const item = list[selected];
     if (item) pick?.preview?.(item.id);
+    // The preview follows the selection; `list` and `pick` are new objects on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, query]);
 
   const accept = (item: Item | undefined) => {
@@ -173,7 +168,10 @@ function PaletteBox({ state }: { state: PaletteState }) {
   };
 
   return (
-    <div className="palette-backdrop" onPointerDown={(e) => e.target === e.currentTarget && close()}>
+    <div
+      className="palette-backdrop"
+      onPointerDown={(e) => e.target === e.currentTarget && close()}
+    >
       <div className="palette popup" role="dialog" aria-label="Command palette">
         <input
           ref={input}

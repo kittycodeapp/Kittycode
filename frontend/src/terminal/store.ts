@@ -137,8 +137,7 @@ export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
   };
   // Typing can start before the shell has: keep that input until it can be sent.
   let early = '';
-  const send = (data: string) =>
-    void api.terminal.write(session.backend!, data).catch(reportError);
+  const send = (data: string) => void api.terminal.write(session.backend!, data).catch(reportError);
   term.onData((data) => {
     if (session.exited) return;
     if (session.backend === null) early += data;
@@ -201,8 +200,7 @@ export function closeSession(id: string): void {
       .map((t) => ({ ...t, sessions: t.sessions.filter((s) => s !== id) }))
       .filter((t) => t.sessions.length);
     let { activeTab, activeSession } = state;
-    if (!tabs.some((t) => t.id === activeTab))
-      activeTab = (tabs[index] ?? tabs.at(-1))?.id ?? null;
+    if (!tabs.some((t) => t.id === activeTab)) activeTab = (tabs[index] ?? tabs.at(-1))?.id ?? null;
     if (activeSession === id)
       activeSession = tabs.find((t) => t.id === activeTab)?.sessions.at(-1) ?? null;
     return { sessions, tabs, activeTab, activeSession, finding: state.finding && !!activeSession };

@@ -114,11 +114,15 @@ export async function launch({ port = 4444 } = {}) {
   await mkdir(output, { recursive: true });
 
   // Its own process group, so that the driver, the web driver and the app can all be stopped.
-  const server = spawn('tauri-driver', ['--port', String(port), '--native-port', String(port + 1)], {
-    env: { ...process.env, PURRSMITH_HOME: home },
-    stdio: ['ignore', 'inherit', 'inherit'],
-    detached: true,
-  });
+  const server = spawn(
+    'tauri-driver',
+    ['--port', String(port), '--native-port', String(port + 1)],
+    {
+      env: { ...process.env, PURRSMITH_HOME: home },
+      stdio: ['ignore', 'inherit', 'inherit'],
+      detached: true,
+    },
+  );
   const stopServer = () => {
     try {
       process.kill(-server.pid, 'SIGKILL');

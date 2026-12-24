@@ -68,7 +68,9 @@ export function initExplorer(): void {
   workspaceOpened.on((roots) => {
     useExplorer.setState((s) => ({
       expanded: {
-        ...Object.fromEntries(Object.entries(s.expanded).filter(([p]) => roots.some((r) => isInside(p, r)))),
+        ...Object.fromEntries(
+          Object.entries(s.expanded).filter(([p]) => roots.some((r) => isInside(p, r))),
+        ),
         ...Object.fromEntries(roots.map((r) => [r, true])),
       },
       children: {},

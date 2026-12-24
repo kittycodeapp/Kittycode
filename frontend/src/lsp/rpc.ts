@@ -101,8 +101,7 @@ export class Peer {
       const waiting = message.id === undefined ? undefined : this.pending.get(message.id);
       if (!waiting) return;
       this.pending.delete(message.id!);
-      if (message.error)
-        waiting.reject(new RpcError(message.error.code, message.error.message));
+      if (message.error) waiting.reject(new RpcError(message.error.code, message.error.message));
       else waiting.resolve(message.result);
     } else if (message.id === undefined) {
       this.notifications.get(message.method)?.(message.params as never);

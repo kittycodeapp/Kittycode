@@ -38,8 +38,7 @@ export function onExtensionFailure(listener: typeof onFailure): void {
   onFailure = listener;
 }
 
-const channel = (extension: InstalledExtension) =>
-  `Extension: ${extension.manifest.displayName}`;
+const channel = (extension: InstalledExtension) => `Extension: ${extension.manifest.displayName}`;
 
 /** The extension's file runs inside a function, with a CommonJS style `exports`. */
 function workerSource(code: string): string {

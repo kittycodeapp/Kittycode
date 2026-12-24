@@ -25,7 +25,11 @@ import {
 } from './store';
 import { Children, VariableRow } from './VariableTree';
 
-function Section({ title, actions, children }: {
+function Section({
+  title,
+  actions,
+  children,
+}: {
   title: string;
   actions?: ReactNode;
   children: ReactNode;
@@ -114,9 +118,7 @@ function Variables() {
             >
               {scope.name}
             </button>
-            {open && (
-              <Children reference={scope.variablesReference} path={scope.name} depth={1} />
-            )}
+            {open && <Children reference={scope.variablesReference} path={scope.name} depth={1} />}
           </div>
         );
       })}
@@ -149,7 +151,9 @@ function Watches() {
             <div className="variable-row">
               <span className="twisty" />
               <span className="variable-name">{watch.expression}</span>
-              <span className="variable-value ellipsis error">{watch.error ?? 'not available'}</span>
+              <span className="variable-value ellipsis error">
+                {watch.error ?? 'not available'}
+              </span>
             </div>
           )}
           <IconButton

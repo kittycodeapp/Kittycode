@@ -11,7 +11,12 @@ import { api } from '../ipc';
 import { confirm, notify, reportError } from '../state/ui';
 
 /** The user entries that give `command` exactly the binding `key`, or none when `key` is null. */
-function rebind(command: string, key: string | null, defaults: Binding[], user: Binding[]): Binding[] {
+function rebind(
+  command: string,
+  key: string | null,
+  defaults: Binding[],
+  user: Binding[],
+): Binding[] {
   const others = user.filter((b) => b.command !== command && b.command !== `-${command}`);
   const own = defaults.filter((b) => b.command === command);
   const removals = own.map((b) => ({ ...b, command: `-${command}` }));
@@ -141,11 +146,7 @@ export function KeybindingsEditor() {
         <button className="button" onClick={() => void exportBindings(user).catch(reportError)}>
           Export…
         </button>
-        <button
-          className="button"
-          disabled={!user.length}
-          onClick={() => void resetAll()}
-        >
+        <button className="button" disabled={!user.length} onClick={() => void resetAll()}>
           Reset All
         </button>
       </header>
@@ -153,7 +154,10 @@ export function KeybindingsEditor() {
         <div className="notice warning">
           Conflicts:{' '}
           {[...conflicts]
-            .map(([key, ids]) => `${formatBinding(key, platform)} (${ids.map(commandTitle).join(', ')})`)
+            .map(
+              ([key, ids]) =>
+                `${formatBinding(key, platform)} (${ids.map(commandTitle).join(', ')})`,
+            )
             .join('; ')}
         </div>
       )}

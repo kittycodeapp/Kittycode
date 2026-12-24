@@ -9,8 +9,5 @@
     "purrsmith": ">=0.1.0"
   },
   "main": "main.js",
-  "permissions": [
-    "workspace.read",
-    "workspace.write"
-  ]
+  "permissions": ["workspace.read", "workspace.write"]
 }

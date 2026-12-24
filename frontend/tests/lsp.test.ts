@@ -161,7 +161,12 @@ describe.each(CASES)('$name', (server) => {
       client.didChange(
         uri,
         2,
-        [{ range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } }, text: '\n' }],
+        [
+          {
+            range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+            text: '\n',
+          },
+        ],
         () => `\n${source}`,
       );
       const edit = await until(async () => {

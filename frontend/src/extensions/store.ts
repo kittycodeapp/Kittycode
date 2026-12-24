@@ -99,7 +99,8 @@ export function refreshExtensions(): Promise<void> {
 }
 
 export async function installFromFolder(source?: string): Promise<void> {
-  const folder = source ?? (await open({ directory: true, title: 'Install Extension from Folder' }));
+  const folder =
+    source ?? (await open({ directory: true, title: 'Install Extension from Folder' }));
   if (!folder) return;
   const installed = await api.ext.install(folder);
   await refreshExtensions();

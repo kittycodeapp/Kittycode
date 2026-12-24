@@ -68,9 +68,10 @@ describe('built in themes', () => {
       expect(ratio(c.statusBarText, surface('statusBar')), 'status bar').toBeGreaterThanOrEqual(
         4.5,
       );
-      expect(ratio(c.accentText, over(parse(c.accent), surface('popup'))), 'button').toBeGreaterThanOrEqual(
-        4.5,
-      );
+      expect(
+        ratio(c.accentText, over(parse(c.accent), surface('popup'))),
+        'button',
+      ).toBeGreaterThanOrEqual(4.5);
     });
 
     it('keeps code readable', () => {

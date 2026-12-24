@@ -87,9 +87,7 @@ export function ExtensionsView() {
   const loading = useSetting<boolean>('extensions.enabled');
   return (
     <div className="extensions-view">
-      {!loading && (
-        <p className="notice warning">Extensions are switched off in the settings.</p>
-      )}
+      {!loading && <p className="notice warning">Extensions are switched off in the settings.</p>}
       <ul>
         {installed.map((extension) => (
           <Card key={extension.id} extension={extension} />

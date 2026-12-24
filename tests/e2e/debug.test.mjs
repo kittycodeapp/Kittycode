@@ -171,9 +171,7 @@ describe('debugging', { concurrency: false }, () => {
     await writeFile(
       join(app.project, '.purrsmith/launch.json'),
       JSON.stringify({
-        configurations: [
-          config('Slow build', { preLaunchCommand: 'sleep 60' }),
-        ],
+        configurations: [config('Slow build', { preLaunchCommand: 'sleep 60' })],
       }),
     );
     for (let round = 0; round < 2; round++) {
@@ -185,6 +183,5 @@ describe('debugging', { concurrency: false }, () => {
     }
     await driver.press(Key.Control, Key.Shift, 'y');
     await has('.debug-output', 'Starting was cancelled.');
-
   });
 });

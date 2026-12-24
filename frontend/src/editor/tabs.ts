@@ -160,7 +160,7 @@ export function closeTab(groupId: string, tabId: string, remember = true) {
   const tab = group.tabs[index]!;
   const tabs = group.tabs.filter((t) => t.id !== tabId);
   const active =
-    group.active === tabId ? (tabs[index] ?? tabs[index - 1])?.id ?? null : group.active;
+    group.active === tabId ? ((tabs[index] ?? tabs[index - 1])?.id ?? null) : group.active;
   updateGroup(groupId, () => ({ ...group, tabs, active }));
   if (remember) useTabs.setState((s) => ({ closed: [...s.closed.slice(-19), tab] }));
   if (!tabs.length) closeGroup(groupId);
