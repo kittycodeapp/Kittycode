@@ -82,7 +82,9 @@ start-up code is running then. The view says so; continue and pause again.
 | Linux `.deb` package | App |
 | Windows | Missing (not a goal yet) |
 
-## Seen once
+## Seen, not reproduced
 
-- Under software rendering, a screenshot of the Glass Pink theme showed the command palette as an
-  empty box. Its rows were not missing when asked for again, and four further tries drew them.
+- Twice in roughly 80 screenshots taken under software rendering (Linux, Xvfb), the command palette
+  appeared as an empty box right after opening, once on Glass Pink and once on Purple. Its content
+  was there when asked for. 100 further targeted tries did not show it, so it is unknown whether
+  someone at a real screen would see it.

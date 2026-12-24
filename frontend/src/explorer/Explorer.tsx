@@ -269,7 +269,7 @@ function TreeRow({
       className={`tree-row${selected ? ' selected' : ''}${row.ignored || cut ? ' dim' : ''}${
         row.root ? ' root' : ''
       }${kind ? ` git-${kind}` : ''}`}
-      style={{ paddingLeft: 6 + row.depth * 12 }}
+      style={{ paddingLeft: 6 + row.depth * 12, '--depth': row.depth } as React.CSSProperties}
       onPointerDown={(e) => {
         if (!row.root && !row.draft && !renaming)
           beginDrag(e, { kind: 'file', label: row.name, data: { path: row.path } });

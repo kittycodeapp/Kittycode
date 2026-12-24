@@ -21,6 +21,7 @@ Stand: 24.12.2026. Details zum Prüfstand jeder Funktion stehen in [docs/status.
 - [ ] Debugger mit dem `lldb-dap` der Command Line Tools
 - [ ] `.dmg` und Ad-hoc-Signatur
 - [ ] Speicher und Startzeit messen
+- [ ] Command Palette: tritt der leere Kasten (docs/status.md) auf echter Grafik auf?
 
 ## Offen: braucht ein GitHub-Repository
 
@@ -30,7 +31,8 @@ Stand: 24.12.2026. Details zum Prüfstand jeder Funktion stehen in [docs/status.
 
 ## Offen: Design
 
-- [ ] kittycord.dev, zed.dev, code.visualstudio.com ansehen (in der Entwicklungsumgebung gesperrt)
+- [x] kittycord.dev, zed.dev, code.visualstudio.com angesehen (Ergebnis im PROJECT_PLAN)
+- [ ] Ideen daraus: kompaktere Dichte als Option, eigenes Theme aus wenigen Farben bauen
 
 ## Offen: Funktionen
 

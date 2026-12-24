@@ -39,6 +39,18 @@ Entscheidungen:
 8. Extensions
 9. Branding, Doku, CI, Messwerte
 
+## Designvergleich (24.12.2026)
+
+Angesehen wurden die öffentlichen Seiten selbst. Zed und VS Code wurden nur anhand der dort
+gezeigten Bilder beurteilt, nicht als laufende Programme. Übernommen wurde kein Code, CSS oder Asset.
+
+| Beobachtung | Folge für Purrsmith |
+| --- | --- |
+| Zed: wenig Farbe in der Oberfläche, feine Linien, Radien meist 4 px, viel Platz für den Editor | Schwebende, runde Flächen bleiben (im Auftrag verlangt). Dichte-Option ist eine Idee für später |
+| Zed und VS Code: Einrückungslinien im Dateibaum bzw. Editor | Einrückungslinien im Explorer ergänzt |
+| VS Code: zentrierte Suche in der Titelleiste, Übergänge 0,15–0,18 s | Schon so (0,12–0,16 s) |
+| KittyCord-Seite: warmes Fast-Schwarz mit Pink; Theme aus vier Farben | Glass Pink deckt die Stimmung ab. Theme-Baukasten als Idee notiert |
+
 ## Verifikation
 
 Entwickelt und geprüft wird in einem Linux-Container: Unit-Tests gegen echte Sprachserver und
