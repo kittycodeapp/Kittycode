@@ -44,7 +44,7 @@ optional, local-first interface could be added.
 | **Mono Glass** | **AMOLED Black** | **Purple** | **White** | **Black** |
 | ![](assets/screenshots/mono-glass.png) | ![](assets/screenshots/amoled-black.png) | ![](assets/screenshots/purple.png) | ![](assets/screenshots/white.png) | ![](assets/screenshots/black.png) |
 
-The screenshots are taken on Linux. Window decorations and fonts rendering differ on macOS.
+The screenshots are taken on Linux. Window decorations and font rendering differs on macOS.
 
 ## Install
 
@@ -54,7 +54,8 @@ There are no published releases yet. Build it from source.
 
 - Rust 1.90 or newer ([rustup](https://rustup.rs))
 - Node.js 22 or newer
-- **macOS:** Xcode Command Line Tools (`xcode-select --install`)
+- **macOS 13.3 or newer** with Xcode Command Line Tools (`xcode-select --install`). The interface
+  needs the WebKit of Safari 16.4; this minimum is derived from that and has not been tried.
 - **Linux (Debian, Ubuntu):**
 
 ```bash

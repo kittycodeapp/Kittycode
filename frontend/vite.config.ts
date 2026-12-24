@@ -8,6 +8,6 @@ export default defineConfig({
   // The themes live next to the frontend folder, at the repository root.
   server: { port: 1420, strictPort: true, fs: { allow: ['..'] } },
   worker: { format: 'es' },
-  build: { target: ['es2022', 'safari16'], chunkSizeWarningLimit: 9000 },
+  build: { target: ['es2022', 'safari16.4'], chunkSizeWarningLimit: 9000 },
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 });
