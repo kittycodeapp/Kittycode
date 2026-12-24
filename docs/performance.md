@@ -5,19 +5,21 @@ software rendering under Xvfb) on 24 December 2026. **macOS has not been measure
 
 ## Application
 
-`npx tauri build --no-bundle`, then `node scripts/measure.mjs <folder>`; median of five runs
-opening this repository.
+`npx tauri build --no-bundle`, then `node scripts/measure.mjs <folder>` opening this repository.
+The first, second and fourth row are medians of five runs.
 
 | Measure | Result |
 | --- | --- |
 | Time from process start until the interface is usable | 1.7 s |
 | Memory, all three processes (proportional set size) | 565 MB |
-| the same with `WEBKIT_DISABLE_DMABUF_RENDERER=1` | 308 MB |
+| the same with `WEBKIT_DISABLE_DMABUF_RENDERER=1` (a single run) | 308 MB |
 | CPU use while idle | 0.1 % |
 | Executable, frontend included | 20 MB |
 
-About 240 MB of the memory figure is WebKit's compositing without a GPU; switching off the
-glass effects does not change it. The rest is mostly the web process with the Monaco editor.
+Disabling WebKit's DMA-BUF renderer removed about 250 MB in a single comparison, and switching
+off the glass effects changed nothing. The likely explanation is that compositing without a GPU
+costs that memory; this was not verified on a machine with one. The web process holds most of the
+rest, and the Monaco editor is probably its largest part.
 Loading the editor only when a first file is opened is a possible improvement that has not been
 made.
 

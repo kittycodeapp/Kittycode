@@ -1,0 +1,78 @@
+# Status
+
+What exists, and how it was checked. State of 24 December 2026.
+
+- **App** — an end-to-end test drives the real application (Linux).
+- **Test** — a unit or integration test covers the logic, not the interface.
+- **Untested** — implemented, but nothing automated checks it.
+- **Missing** — not there.
+
+Nothing on this page has been checked on macOS.
+
+## Editor and workbench
+
+| Feature | State |
+| --- | --- |
+| Open folder, explorer, open, edit, save, tabs, reopen closed tab, split editor | App |
+| Create, rename, move, copy, trash; drag a file onto a folder | App |
+| Quick open, command palette, search and replace across files | App |
+| Syntax highlighting, editor shortcuts | App |
+| Folding, multi-cursor, bracket pairs, minimap, find in file | Untested (Monaco's own) |
+| Diff view, local file history, auto save | App |
+| Multi-root workspaces | App |
+| Recent folders | Test |
+| Restore folders and layout after a restart | App |
+| Restore open editors after a restart | Missing |
+| Move views between side bar and panel, resize, hide | App |
+| Settings page, ten themes, settings shared between windows | App |
+| Rebind shortcuts, conflicts, reset | App |
+| Import and export shortcuts | Untested (needs the system's file dialogs) |
+
+## Terminal, Git, tasks
+
+| Feature | State |
+| --- | --- |
+| Terminal: run commands, split, search | App |
+| Terminal: several shells, links, copy on selection | Untested |
+| Git: changes, diff, stage, commit, branches, merge conflicts, gutter, blame | App |
+| Git: fetch, pull, push | Test (against a local remote); no network remote was tried |
+| Tasks from `tasks.json`, npm, Cargo; build before debugging | App |
+| Task problem matchers, background tasks, dependencies | Missing |
+
+## Language servers
+
+| Feature | State |
+| --- | --- |
+| rust-analyzer: diagnostics, completion, hover, definition, rename, format | App |
+| TypeScript language server, Pyright: startup and diagnostics | App |
+| References | Test |
+| clangd, gopls, HTML, CSS, JSON, YAML, TOML, Markdown servers | Untested |
+
+## Debugger
+
+| Feature | State |
+| --- | --- |
+| LLDB with a Cargo project: breakpoints, stepping, variables, watch, evaluate | App |
+| debugpy: conditions, exception breakpoints, pause, restart, stop | App |
+| Logpoints, attaching to a running program | Test |
+| GDB | Test |
+| Delve (Go) | Untested |
+| Node.js, browser JavaScript | Missing |
+
+lldb-dap 18 on Linux crashes while it exits. Purrsmith hides what it prints at that point.
+
+## Extensions
+
+| Feature | State |
+| --- | --- |
+| Install, enable, disable, uninstall, permissions, settings, themes, commands | App |
+| Sandbox: no network, storage or threads; file access limited to the open folder | App |
+| Marketplace, signing, automatic updates | Missing |
+
+## Platform
+
+| Feature | State |
+| --- | --- |
+| Linux build from source | Checked |
+| macOS build, menu bar, signing, `.dmg` | Untested |
+| Windows | Missing (not a goal yet) |
