@@ -15,6 +15,7 @@ const ROWS: Row[] = [
   ['mod+j', 'workbench.action.togglePanel'],
   ['mod+shift+e', 'workbench.view.explorer'],
   ['mod+shift+f', 'workbench.view.search'],
+  ['mod+shift+h', 'workbench.action.replaceInFiles'],
   ['ctrl+shift+g', 'workbench.view.scm'],
   ['mod+shift+d', 'workbench.view.debug'],
   ['mod+shift+x', 'workbench.view.extensions'],

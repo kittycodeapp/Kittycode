@@ -32,19 +32,38 @@ export function allEditors(): CodeEditorInstance[] {
   return [...editors.values()];
 }
 
-/** Moves the cursor in the active editor and scrolls it into view. */
-export function revealPosition(line: number, column = 1, endColumn = column): void {
-  // The editor for a newly opened tab exists after the next render.
-  requestAnimationFrame(() => {
-    const editor = activeEditor();
-    if (!editor) return;
-    editor.setSelection({
-      startLineNumber: line,
-      startColumn: column,
-      endLineNumber: line,
-      endColumn,
-    });
-    editor.revealLineInCenterIfOutsideViewport(line);
-    editor.focus();
+interface Reveal {
+  model: monaco.editor.ITextModel;
+  line: number;
+  column: number;
+  endColumn: number;
+}
+
+let pending: Reveal | null = null;
+
+/** Carries out a requested jump once the editor shows the document it is meant for. */
+export function applyReveal(editor = activeEditor()): void {
+  if (!editor || !pending || editor.getModel() !== pending.model) return;
+  const { line, column, endColumn } = pending;
+  pending = null;
+  editor.setSelection({
+    startLineNumber: line,
+    startColumn: column,
+    endLineNumber: line,
+    endColumn,
   });
+  editor.focus();
+  // A new editor has no size yet, so scrolling waits for the next frame.
+  requestAnimationFrame(() => editor.revealLineInCenterIfOutsideViewport(line));
+}
+
+/** Moves the cursor in the editor that shows `model`, now or as soon as it does. */
+export function revealPosition(
+  model: monaco.editor.ITextModel,
+  line: number,
+  column = 1,
+  endColumn = column,
+): void {
+  pending = { model, line, column, endColumn };
+  applyReveal();
 }

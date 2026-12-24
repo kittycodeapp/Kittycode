@@ -52,7 +52,8 @@ export async function openFile(path: string, options: OpenOptions = {}): Promise
   try {
     const doc = await openDocument(path);
     openTab(fileTab(doc), options);
-    if (options.line) revealPosition(options.line, options.column, options.endColumn);
+    if (options.line)
+      revealPosition(doc.model, options.line, options.column, options.endColumn);
   } catch (error) {
     const kind = errorKind(error);
     if (kind === 'binary' || kind === 'tooLarge') {

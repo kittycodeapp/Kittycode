@@ -9,7 +9,9 @@ import { confirmClose, openFile } from '../editor/actions';
 import { documentOpened, isDirty, useDocuments, writeDocument } from '../editor/documents';
 import { setupMonaco } from '../editor/setup';
 import { initExplorer } from '../explorer/store';
+import { initGitEditor } from '../git/editor';
 import { initGit } from '../git/store';
+import { initSearch } from '../search/store';
 import { api, type AppInfo } from '../ipc';
 import { loadSettings, setting, useSettings } from '../settings/store';
 import { persistLayout } from '../state/layout';
@@ -101,6 +103,8 @@ export async function bootstrap(): Promise<AppInfo> {
   autoSave();
   initExplorer();
   initGit();
+  initGitEditor();
+  initSearch();
   initTerminals();
   initSession(primary);
   await persistLayout();

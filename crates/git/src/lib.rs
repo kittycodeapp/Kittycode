@@ -6,5 +6,5 @@
 mod parse;
 mod repo;
 
-pub use parse::{BlameLine, Branch, Commit, Status, StatusEntry};
+pub use parse::{BlameLine, Branch, Commit, CommitFile, Status, StatusEntry};
 pub use repo::{Git, GitError};

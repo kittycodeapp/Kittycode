@@ -70,6 +70,19 @@ if __name__ == "__main__":
   '.gitignore': '/target\n',
 };
 
+/** Retries an assertion until it holds or the time is up. */
+export async function eventually(check, what, timeout = 8000) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    try {
+      return await check();
+    } catch (error) {
+      if (Date.now() > end) throw new Error(`${what}: ${error.message}`);
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+}
+
 export async function createProject(directory) {
   for (const [name, content] of Object.entries(FILES)) {
     await mkdir(dirname(join(directory, name)), { recursive: true });

@@ -15,6 +15,9 @@ import {
   saveAll,
 } from '../editor/actions';
 import { documentTitle, openDocument } from '../editor/documents';
+import * as git from '../git/actions';
+import { refreshGit } from '../git/store';
+import { focusSearch } from '../search/store';
 import { activeEditor } from '../editor/instances';
 import { activeTab, activateTab, groupOrder, splitGroup, useTabs } from '../editor/tabs';
 import { api } from '../ipc';
@@ -195,6 +198,21 @@ export function registerWorkbenchCommands(): void {
     ),
     command('workbench.action.togglePanel', View, 'Toggle Panel', () => toggleContainer('panel')),
     command('workbench.view.explorer', View, 'Show Explorer', () => showView('explorer')),
+    command('workbench.view.search', View, 'Search in Files', () => focusSearch()),
+    command('workbench.action.replaceInFiles', View, 'Replace in Files', () => focusSearch(true)),
+    command('workbench.view.scm', View, 'Show Source Control', () => showView('scm')),
+    command('git.checkout', 'Git', 'Switch Branch…', git.checkout),
+    command('git.createBranch', 'Git', 'Create Branch…', git.createBranch),
+    command('git.merge', 'Git', 'Merge Branch…', git.merge),
+    command('git.abortMerge', 'Git', 'Abort Merge', git.abortMerge),
+    command('git.fetch', 'Git', 'Fetch', git.fetch),
+    command('git.pull', 'Git', 'Pull', git.pull),
+    command('git.push', 'Git', 'Push', git.push),
+    command('git.init', 'Git', 'Initialize Repository', git.init),
+    command('git.refresh', 'Git', 'Refresh', refreshGit),
+    command('git.toggleBlame', 'Git', 'Toggle Inline Blame', () =>
+      updateSetting('git.blame', !setting.boolean('git.blame')),
+    ),
     command('workbench.actions.view.problems', View, 'Show Problems', () => showView('problems')),
     command('workbench.action.output.toggleOutput', View, 'Show Output', () => {
       if (isViewVisible('output')) toggleContainer('panel', false);

@@ -257,3 +257,26 @@
 .welcome-row kbd:empty {
   display: none;
 }
+
+.gutter-change {
+  width: 3px !important;
+  margin-left: 3px;
+  border-radius: 2px;
+}
+.gutter-change.added {
+  background: var(--color-added);
+}
+.gutter-change.modified {
+  background: var(--color-modified);
+}
+.gutter-change.deleted {
+  height: 6px !important;
+  top: auto !important;
+  bottom: -3px;
+  background: var(--color-deleted);
+}
+.blame-annotation {
+  color: var(--color-line-number) !important;
+  font-style: italic;
+  pointer-events: none;
+}

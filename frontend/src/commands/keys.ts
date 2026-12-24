@@ -68,7 +68,8 @@ export function parseChord(text: string, platform: Platform): string | null {
     if (!MODIFIERS.includes(name as (typeof MODIFIERS)[number])) return null;
     modifiers.add(name);
   }
-  if (MODIFIERS.includes((ALIASES[key] ?? key) as (typeof MODIFIERS)[number])) return null;
+  const name = ALIASES[key] ?? key;
+  if (name === 'mod' || MODIFIERS.includes(name as (typeof MODIFIERS)[number])) return null;
   return join(modifiers, NAMED[key] ?? key);
 }
 

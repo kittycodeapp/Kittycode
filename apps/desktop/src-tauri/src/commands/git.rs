@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use purrsmith_git::{BlameLine, Branch, Commit, Git, Status};
+use purrsmith_git::{BlameLine, Branch, Commit, CommitFile, Git, Status};
 use tauri::{State, Window};
 
 use crate::error::CommandResult;
@@ -41,6 +41,7 @@ git_command!(git_discard(paths: Vec<String>) -> (), |git, repo| git.discard(&rep
 git_command!(git_commit(message: String, amend: bool) -> (), |git, repo| git.commit(&repo, &message, amend));
 git_command!(git_show(revision: String, path: String) -> String, |git, repo| git.show(&repo, &revision, &path));
 git_command!(git_log(limit: u32, path: Option<String>) -> Vec<Commit>, |git, repo| git.log(&repo, limit, path.as_deref()));
+git_command!(git_commit_files(revision: String) -> Vec<CommitFile>, |git, repo| git.commit_files(&repo, &revision));
 git_command!(git_branches() -> Vec<Branch>, |git, repo| git.branches(&repo));
 git_command!(git_checkout(branch: String, remote: bool) -> (), |git, repo| git.checkout(&repo, &branch, remote));
 git_command!(git_create_branch(name: String) -> (), |git, repo| git.create_branch(&repo, &name));

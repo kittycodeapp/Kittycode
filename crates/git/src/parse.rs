@@ -29,6 +29,42 @@ pub struct StatusEntry {
     pub untracked: bool,
 }
 
+/// A file touched by a commit.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CommitFile {
+    /// Status letter: `A`, `M`, `D`, `R`, `C` or `T`.
+    pub status: char,
+    pub path: String,
+    /// The previous name of a renamed or copied file.
+    pub original_path: Option<String>,
+}
+
+/// Parses `git show --name-status -z --format=`.
+pub(crate) fn name_status(output: &[u8]) -> Vec<CommitFile> {
+    let text = String::from_utf8_lossy(output);
+    let mut fields = text.split('\0').filter(|field| !field.is_empty());
+    let mut files = Vec::new();
+    while let Some(status) = fields.next() {
+        let Some(status) = status.trim().chars().next() else {
+            continue;
+        };
+        let Some(first) = fields.next() else { break };
+        let (path, original_path) = if matches!(status, 'R' | 'C') {
+            let Some(second) = fields.next() else { break };
+            (second.to_string(), Some(first.to_string()))
+        } else {
+            (first.to_string(), None)
+        };
+        files.push(CommitFile {
+            status,
+            path,
+            original_path,
+        });
+    }
+    files
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Commit {

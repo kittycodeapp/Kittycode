@@ -85,6 +85,11 @@ export interface GitCommit {
   parents: string[];
   refs: string;
 }
+export interface GitCommitFile {
+  status: string;
+  path: string;
+  originalPath: string | null;
+}
 export interface GitBranch {
   name: string;
   current: boolean;
@@ -232,6 +237,8 @@ export const api = {
       invoke<string>('git_show', { repo, revision, path }),
     log: (repo: string, limit: number, path?: string) =>
       invoke<GitCommit[]>('git_log', { repo, limit, path: path ?? null }),
+    commitFiles: (repo: string, revision: string) =>
+      invoke<GitCommitFile[]>('git_commit_files', { repo, revision }),
     branches: (repo: string) => invoke<GitBranch[]>('git_branches', { repo }),
     checkout: (repo: string, branch: string, remote: boolean) =>
       invoke<void>('git_checkout', { repo, branch, remote }),

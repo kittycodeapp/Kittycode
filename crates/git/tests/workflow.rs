@@ -69,6 +69,9 @@ async fn stage_commit_branch_merge_conflict_push_and_pull() {
         Err(GitError::Invalid(_))
     ));
     repo.commit(&work, "first", false).await.unwrap();
+    let first = repo.log(&work, 1, None).await.unwrap().remove(0);
+    let files = repo.commit_files(&work, &first.hash).await.unwrap();
+    assert!(!files.is_empty() && files.iter().all(|file| file.status == 'A'));
 
     repo.push(&work).await.unwrap();
     let status = repo.status(&work).await.unwrap();

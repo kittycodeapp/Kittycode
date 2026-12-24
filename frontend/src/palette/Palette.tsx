@@ -135,7 +135,9 @@ function PaletteBox({ state }: { state: PaletteState }) {
             ? `Go to line ${line}${column ? `, column ${column}` : ''}`
             : `Type a line number from 1 to ${model.getLineCount()}`,
           indices: [],
-          run: () => valid && revealPosition(line!, column || 1),
+          run: () => {
+            if (valid) revealPosition(model, line!, column || 1);
+          },
         },
       ];
     }

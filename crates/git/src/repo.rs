@@ -6,7 +6,7 @@ use serde::Serialize;
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 
-use crate::parse::{self, BlameLine, Branch, Commit, Status};
+use crate::parse::{self, BlameLine, Branch, Commit, Status, CommitFile};
 
 #[derive(Debug, thiserror::Error, Serialize)]
 #[serde(tag = "kind", content = "message", rename_all = "camelCase")]
@@ -221,6 +221,26 @@ impl Git {
             }
             Err(error) => Err(error),
         }
+    }
+
+    /// The files a commit changed, compared with its first parent.
+    pub async fn commit_files(&self, repo: &Path, revision: &str) -> Result<Vec<CommitFile>> {
+        check_revision(revision)?;
+        let output = self
+            .run(
+                repo,
+                &[
+                    "show",
+                    "--name-status",
+                    "--diff-merges=first-parent",
+                    "-M",
+                    "-z",
+                    "--format=",
+                    revision,
+                ],
+            )
+            .await?;
+        Ok(parse::name_status(&output))
     }
 
     pub async fn branches(&self, repo: &Path) -> Result<Vec<Branch>> {

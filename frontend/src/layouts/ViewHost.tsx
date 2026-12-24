@@ -1,5 +1,7 @@
 /** The views that can be shown in the side bar and the panel. */
 import { ExplorerActions, Explorer } from '../explorer/Explorer';
+import { GitActions, GitView } from '../git/GitView';
+import { SearchView } from '../search/SearchView';
 import { TerminalActions, TerminalView } from '../terminal/TerminalView';
 import { ProblemsView } from './ProblemsView';
 import { OutputActions, OutputView } from './OutputView';
@@ -16,6 +18,8 @@ const view = (
 /** A view appears in the activity bar and the panel only once it is listed here. */
 export const VIEWS: Partial<Record<ViewId, ViewDefinition>> = {
   explorer: view('explorer', Explorer, ExplorerActions),
+  search: view('search', SearchView),
+  scm: view('scm', GitView, GitActions),
   terminal: view('terminal', TerminalView, TerminalActions),
   problems: view('problems', ProblemsView),
   output: view('output', OutputView, OutputActions),

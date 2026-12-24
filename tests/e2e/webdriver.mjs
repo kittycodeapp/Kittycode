@@ -84,7 +84,7 @@ export class Driver {
   }
 
   /** Clicks the first element matching `selector` whose text contains `text`. */
-  async click(selector, text, { button = 0 } = {}) {
+  async click(selector, text, { button = 0, pointer = false } = {}) {
     const find = `
       const [selector, text] = arguments;
       return [...document.querySelectorAll(selector)]
@@ -93,7 +93,7 @@ export class Driver {
       args: [selector, text ?? null],
       what: `${selector} "${text ?? ''}"`,
     });
-    if (button === 0) await this.call('POST', `/element/${element[ELEMENT]}/click`, {});
+    if (button === 0 && !pointer) await this.call('POST', `/element/${element[ELEMENT]}/click`, {});
     else
       await this.actions([
         {

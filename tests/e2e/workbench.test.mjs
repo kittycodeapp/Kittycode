@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
-import { launch, output } from './harness.mjs';
+import { eventually, launch, output } from './harness.mjs';
 import { Key } from './webdriver.mjs';
 
 let app;
@@ -17,18 +17,6 @@ const editorText = () =>
        .map((l) => l.textContent.replaceAll('\\u00a0', ' ')).join('\\n')`,
   );
 const readProject = (name) => readFile(join(app.project, name), 'utf8');
-const eventually = async (check, what, timeout = 8000) => {
-  const end = Date.now() + timeout;
-  for (;;) {
-    try {
-      return await check();
-    } catch (error) {
-      if (Date.now() > end) throw new Error(`${what}: ${error.message}`);
-      await new Promise((r) => setTimeout(r, 100));
-    }
-  }
-};
-
 describe('workbench', { concurrency: false }, () => {
   before(async () => {
     app = await launch();

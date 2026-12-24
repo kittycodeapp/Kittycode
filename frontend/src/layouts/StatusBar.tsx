@@ -5,7 +5,7 @@ import { executeCommand } from '../commands/registry';
 import { useKeymap } from '../commands/service';
 import { formatBinding } from '../commands/keys';
 import { setDocumentLanguage, getDocument } from '../editor/documents';
-import { cursorMoved } from '../editor/instances';
+import { activeEditor, cursorMoved, type CodeEditorInstance } from '../editor/instances';
 import { LANGUAGE_NAMES, languageName } from '../editor/languages';
 import { activeTab, useTabs } from '../editor/tabs';
 import { useGit } from '../git/store';
@@ -24,20 +24,23 @@ interface Position {
 
 function useCursor(): Position | null {
   const [position, setPosition] = useState<Position | null>(null);
-  useEffect(
-    () =>
-      cursorMoved.on((editor) => {
-        const selection = editor.getSelection();
-        const model = editor.getModel();
-        if (!selection || !model) return setPosition(null);
-        setPosition({
-          line: selection.positionLineNumber,
-          column: selection.positionColumn,
-          selected: model.getValueLengthInRange(selection),
-        });
-      }),
-    [],
-  );
+  useEffect(() => {
+    const read = (editor: CodeEditorInstance) => {
+      const selection = editor.getSelection();
+      const model = editor.getModel();
+      if (!selection || !model) return setPosition(null);
+      setPosition({
+        line: selection.positionLineNumber,
+        column: selection.positionColumn,
+        selected: model.getValueLengthInRange(selection),
+      });
+    };
+    const unsubscribe = cursorMoved.on(read);
+    // The editor may have been set up before this component subscribed.
+    const editor = activeEditor();
+    if (editor) read(editor);
+    return unsubscribe;
+  }, []);
   return position;
 }
 

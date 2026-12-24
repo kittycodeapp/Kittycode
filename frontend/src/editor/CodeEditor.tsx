@@ -2,7 +2,12 @@ import * as monaco from 'monaco-editor';
 import { useEffect, useRef } from 'react';
 import { setting, useSettings } from '../settings/store';
 import { getDocument, writeDocument } from './documents';
-import { cursorMoved, registerEditor, type CodeEditorInstance } from './instances';
+import {
+  applyReveal,
+  cursorMoved,
+  registerEditor,
+  type CodeEditorInstance,
+} from './instances';
 import { useTabs, type Tab } from './tabs';
 
 const viewStates = new Map<string, monaco.editor.ICodeEditorViewState>();
@@ -86,6 +91,7 @@ export function CodeEditor({ groupId, tab }: { groupId: string; tab: Tab }) {
     const state = viewStates.get(viewKey);
     if (state) instance.restoreViewState(state);
     if (useTabs.getState().activeGroup === groupId) instance.focus();
+    applyReveal(instance);
     cursorMoved.emit(instance);
     return () => {
       const saved = instance.saveViewState();
