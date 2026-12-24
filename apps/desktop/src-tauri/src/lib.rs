@@ -1,0 +1,135 @@
+//! The Purrsmith desktop application: a thin Tauri layer over the workspace crates.
+
+mod commands;
+mod env;
+mod error;
+mod menu;
+mod state;
+
+use std::time::Instant;
+
+use tauri::{Manager, WindowEvent};
+
+use commands::{extensions, git, protocol, search, storage, terminal, window, workspace};
+use state::{AppState, lock};
+
+/// Folders given on the command line, for `purrsmith path/to/project`.
+fn folders_from_arguments() -> Vec<String> {
+    std::env::args_os()
+        .skip(1)
+        .filter_map(|argument| std::fs::canonicalize(argument).ok())
+        .filter(|path| path.is_dir())
+        .map(|path| path.to_string_lossy().into_owned())
+        .collect()
+}
+
+pub fn run() {
+    let started = Instant::now();
+    let result = tauri::Builder::default()
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .setup(move |app| {
+            let paths = app.path();
+            // PURRSMITH_HOME isolates the profile, which the end-to-end tests rely on.
+            let (config_dir, data_dir) = match std::env::var_os("PURRSMITH_HOME") {
+                Some(home) => {
+                    let home = std::path::PathBuf::from(home);
+                    (home.join("config"), home.join("data"))
+                }
+                None => (paths.app_config_dir()?, paths.app_data_dir()?),
+            };
+            let state = AppState::new(env::resolve(), config_dir, &data_dir, started)?;
+            lock(&state.windows)
+                .entry("main".into())
+                .or_default()
+                .initial_folders = folders_from_arguments();
+            app.manage(state);
+            if cfg!(target_os = "macos") {
+                let menu = menu::build(app.handle())?;
+                app.set_menu(menu)?;
+            }
+            Ok(())
+        })
+        .on_menu_event(|app, event| menu::forward(app, event.id().as_ref()))
+        .on_window_event(|window, event| {
+            if matches!(event, WindowEvent::Destroyed)
+                && let Some(state) = window.try_state::<AppState>()
+            {
+                state.close_window(window.label());
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            window::app_init,
+            window::app_ready,
+            window::app_quit,
+            window::window_new,
+            workspace::workspace_set,
+            workspace::workspace_set_trust,
+            workspace::workspace_info,
+            workspace::fs_list_dir,
+            workspace::fs_read,
+            workspace::fs_write,
+            workspace::fs_stamp,
+            workspace::fs_create_file,
+            workspace::fs_create_dir,
+            workspace::fs_rename,
+            workspace::fs_copy,
+            workspace::fs_trash,
+            workspace::fs_is_dir,
+            search::search_text,
+            search::search_cancel,
+            search::search_replace,
+            search::search_files,
+            git::git_root,
+            git::git_init,
+            git::git_status,
+            git::git_stage,
+            git::git_unstage,
+            git::git_discard,
+            git::git_commit,
+            git::git_show,
+            git::git_log,
+            git::git_branches,
+            git::git_checkout,
+            git::git_create_branch,
+            git::git_merge,
+            git::git_abort_merge,
+            git::git_fetch,
+            git::git_pull,
+            git::git_push,
+            git::git_blame,
+            terminal::terminal_spawn,
+            terminal::terminal_write,
+            terminal::terminal_resize,
+            terminal::terminal_ack,
+            terminal::terminal_kill,
+            terminal::terminal_shells,
+            protocol::lsp_detect,
+            protocol::dap_detect,
+            protocol::process_start,
+            protocol::process_send,
+            protocol::process_stop,
+            storage::config_load,
+            storage::config_save,
+            storage::config_path,
+            storage::recent_list,
+            storage::recent_remove,
+            storage::kv_get,
+            storage::kv_set,
+            storage::history_list,
+            storage::history_content,
+            extensions::ext_list,
+            extensions::ext_install,
+            extensions::ext_uninstall,
+            extensions::ext_set_enabled,
+            extensions::ext_read_asset,
+            extensions::ext_read_workspace,
+            extensions::ext_write_workspace,
+        ])
+        .run(tauri::generate_context!());
+    if let Err(error) = result {
+        eprintln!("Purrsmith could not start: {error}");
+        std::process::exit(1);
+    }
+}
