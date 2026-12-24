@@ -65,7 +65,7 @@ sudo apt-get install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo
 ### Build
 
 ```bash
-git clone <this repository> purrsmith
+git clone https://github.com/realryz/purrsmith.git
 ```
 
 ```bash

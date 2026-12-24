@@ -26,7 +26,7 @@ Stand: 24.12.2026. Details zum Prüfstand jeder Funktion stehen in [docs/status.
 ## Offen: braucht ein GitHub-Repository
 
 - [ ] Workflows erstmals laufen lassen
-- [ ] Private Kontaktadresse in CODE_OF_CONDUCT.md eintragen (vor der Veröffentlichung)
+- [ ] Private Kontaktadresse in CODE_OF_CONDUCT.md eintragen
 - [ ] Privates Melden von Sicherheitslücken aktivieren
 
 ## Offen: Design
