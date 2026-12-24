@@ -127,7 +127,18 @@ export function activeFilePath(): string | null {
   return activeTab()?.path ?? null;
 }
 
-export async function loadConfigurations(): Promise<void> {
+/** The configuration F5 starts: the chosen one, or the first while that one is not offered. */
+export function activeConfiguration(
+  configs: LaunchConfig[],
+  selected: string | null,
+): LaunchConfig | null {
+  return configs.find((c) => c.name === selected) ?? configs[0] ?? null;
+}
+
+let reads = 0;
+
+export async function loadConfigurations() {
+  const own = ++reads;
   const [root] = useWorkspace.getState().roots;
   let configs: LaunchConfig[] = [];
   let configFile: string | null = null;
@@ -149,12 +160,11 @@ export async function loadConfigurations(): Promise<void> {
   } catch (error) {
     configError = errorMessage(error);
   }
-  useDebug.setState((s) => ({
-    configs,
-    configFile,
-    configError,
-    selected: configs.some((c) => c.name === s.selected) ? s.selected : (configs[0]?.name ?? null),
-  }));
+  const found = { configs, configFile, configError };
+  // A slow, older read must not replace the result of a newer one. The choice is left alone:
+  // some configurations are only offered while a matching file is open.
+  if (own === reads) useDebug.setState(found);
+  return found;
 }
 
 /** Creates `launch.json` with an example if there is none, and opens it. */
@@ -349,10 +359,9 @@ export async function startDebugging(config?: LaunchConfig): Promise<void> {
   if (!root) return notify('Open a folder to debug.', 'info');
   if (!(await requestTrust())) return;
 
-  await loadConfigurations();
-  const state = useDebug.getState();
-  if (state.configError) return notify(state.configError, 'error');
-  const chosen = config ?? state.configs.find((c) => c.name === state.selected);
+  const found = await loadConfigurations();
+  if (found.configError) return notify(found.configError, 'error');
+  const chosen = config ?? activeConfiguration(found.configs, useDebug.getState().selected);
   if (!chosen) {
     showView('debug');
     notify('There is nothing to debug yet. Create a configuration in launch.json.', 'info', [
@@ -375,7 +384,7 @@ export async function startDebugging(config?: LaunchConfig): Promise<void> {
     const port = id ? serverPort(id, substitute(chosen, context)) : null;
     // A program that serves the protocol itself needs no adapter.
     const [adapter, type] =
-      port === null ? await findAdapter(chosen, state.configFile !== null) : [null, chosen.type];
+      port === null ? await findAdapter(chosen, found.configFile !== null) : [null, chosen.type];
     const resolved = substitute({ ...chosen, type }, context);
     // Looked up before anything runs, so that a wrong name is reported right away.
     const task =

@@ -6,25 +6,45 @@
 use std::collections::HashMap;
 use std::io::Read;
 use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::sync::mpsc;
+use std::time::Duration;
 
 const MARKER: &str = "__PURRSMITH_ENV__";
+const END: &str = "__PURRSMITH_END__";
+/// A shell configuration that hangs or waits for input must not stop the IDE from working.
+const PATIENCE: Duration = Duration::from_secs(4);
 
 pub fn resolve() -> HashMap<String, String> {
     let mut env: HashMap<String, String> = std::env::vars_os()
         .filter_map(|(k, v)| Some((k.into_string().ok()?, v.into_string().ok()?)))
         .collect();
-    if cfg!(target_os = "macos")
-        && let Some(shell_env) = from_login_shell(&env)
-    {
-        env.extend(shell_env);
+    if cfg!(target_os = "macos") {
+        // Started from a terminal, we already have the shell's environment, possibly one the
+        // user prepared (an activated virtualenv) which must not be overwritten.
+        if !env.contains_key("TERM") {
+            let shell = env.get("SHELL").map_or("/bin/zsh", String::as_str);
+            if let Some(shell_env) = from_login_shell(shell, PATIENCE) {
+                env.extend(shell_env);
+            }
+        }
+        with_utf8_locale(&mut env);
     }
     env
 }
 
-fn from_login_shell(env: &HashMap<String, String>) -> Option<HashMap<String, String>> {
-    let shell = env.get("SHELL").map_or("/bin/zsh", String::as_str);
-    let script = format!("printf '%s' {MARKER}; /usr/bin/env -0");
+/// Applications started by macOS have no locale, and programs in the terminal then mangle
+/// everything that is not ASCII.
+fn with_utf8_locale(env: &mut HashMap<String, String>) {
+    if !["LANG", "LC_ALL", "LC_CTYPE"]
+        .iter()
+        .any(|key| env.get(*key).is_some_and(|value| !value.is_empty()))
+    {
+        env.insert("LANG".into(), "en_US.UTF-8".into());
+    }
+}
+
+fn from_login_shell(shell: &str, patience: Duration) -> Option<HashMap<String, String>> {
+    let script = format!("printf '%s' {MARKER}; /usr/bin/env -0; printf '%s' {END}");
     let mut child = Command::new(shell)
         .args(["-ilc", &script])
         .stdin(Stdio::null())
@@ -33,25 +53,29 @@ fn from_login_shell(env: &HashMap<String, String>) -> Option<HashMap<String, Str
         .spawn()
         .ok()?;
     let mut stdout = child.stdout.take()?;
-    let reader = std::thread::spawn(move || {
+    let (done, output) = mpsc::channel();
+    // Reads up to the end marker, not to the end of the pipe: a program started by the shell
+    // configuration (an agent, say) can keep the pipe open for as long as it runs.
+    std::thread::spawn(move || {
         let mut output = Vec::new();
-        stdout.read_to_end(&mut output).map(|_| output)
-    });
-    // A shell configuration that waits for input must not stop the IDE from starting.
-    let deadline = Instant::now() + Duration::from_secs(4);
-    while child.try_wait().ok()?.is_none() {
-        if Instant::now() > deadline {
-            let _ = child.kill();
-            let _ = child.wait();
-            return None;
+        let mut buffer = [0; 4096];
+        while let Ok(read @ 1..) = stdout.read(&mut buffer) {
+            output.extend_from_slice(&buffer[..read]);
+            if String::from_utf8_lossy(&output).contains(END) {
+                break;
+            }
         }
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    parse(&String::from_utf8_lossy(&reader.join().ok()?.ok()?))
+        let _ = done.send(output);
+    });
+    let output = output.recv_timeout(patience);
+    let _ = child.kill();
+    let _ = child.wait();
+    parse(&String::from_utf8_lossy(&output.ok()?))
 }
 
 fn parse(output: &str) -> Option<HashMap<String, String>> {
-    let (_, variables) = output.split_once(MARKER)?;
+    let (_, rest) = output.split_once(MARKER)?;
+    let (variables, _) = rest.split_once(END)?;
     Some(
         variables
             .split('\0')
@@ -63,11 +87,62 @@ fn parse(output: &str) -> Option<HashMap<String, String>> {
 
 #[cfg(test)]
 mod tests {
+    use std::os::unix::fs::PermissionsExt;
+    use std::time::Instant;
+
+    use super::*;
+
     #[test]
-    fn ignores_shell_noise_before_the_marker() {
-        let env = super::parse("welcome!\n__PURRSMITH_ENV__PATH=/a:/b\0X=1=2\0").unwrap();
+    fn ignores_shell_noise_around_the_markers() {
+        let env =
+            parse("welcome!\n__PURRSMITH_ENV__PATH=/a:/b\0X=1=2\0__PURRSMITH_END__bye").unwrap();
         assert_eq!(env["PATH"], "/a:/b");
         assert_eq!(env["X"], "1=2");
-        assert!(super::parse("no marker").is_none());
+        assert_eq!(env.len(), 2);
+        assert!(parse("no marker").is_none());
+        // Cut off before the end, the last value could be half a value.
+        assert!(parse("__PURRSMITH_ENV__PATH=/a").is_none());
+    }
+
+    /// A shell whose configuration runs `setup` before the requested command.
+    fn shell(directory: &std::path::Path, setup: &str) -> String {
+        let path = directory.join("shell");
+        std::fs::write(
+            &path,
+            format!("#!/bin/sh\n{setup}\nexec /bin/sh -c \"$2\"\n"),
+        )
+        .unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn reads_the_login_shell_even_when_it_leaves_a_program_running() {
+        let directory = tempfile::tempdir().unwrap();
+        // The background sleep keeps the output pipe open.
+        let shell = shell(directory.path(), "sleep 20 &\nexport FROM_SHELL=yes");
+        let started = Instant::now();
+        let env = from_login_shell(&shell, Duration::from_secs(10)).unwrap();
+        assert_eq!(env["FROM_SHELL"], "yes");
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn gives_up_on_a_shell_that_hangs() {
+        let directory = tempfile::tempdir().unwrap();
+        let shell = shell(directory.path(), "sleep 20");
+        let started = Instant::now();
+        assert!(from_login_shell(&shell, Duration::from_millis(300)).is_none());
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn sets_a_locale_only_when_there_is_none() {
+        let mut env = HashMap::new();
+        with_utf8_locale(&mut env);
+        assert_eq!(env["LANG"], "en_US.UTF-8");
+        let mut env = HashMap::from([("LC_ALL".to_string(), "de_CH.UTF-8".to_string())]);
+        with_utf8_locale(&mut env);
+        assert!(!env.contains_key("LANG"));
     }
 }

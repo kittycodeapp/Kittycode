@@ -39,12 +39,17 @@ pub fn run() {
                 }
                 None => (paths.app_config_dir()?, paths.app_data_dir()?),
             };
-            let state = AppState::new(env::resolve(), config_dir, &data_dir, started)?;
+            let state = AppState::new(config_dir, &data_dir, started)?;
             lock(&state.windows)
                 .entry("main".into())
                 .or_default()
                 .initial_folders = folders_from_arguments();
             app.manage(state);
+            // Ask the login shell now, in the background, so that the window does not wait.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                handle.state::<AppState>().env();
+            });
             if cfg!(target_os = "macos") {
                 let menu = menu::build(app.handle())?;
                 app.set_menu(menu)?;

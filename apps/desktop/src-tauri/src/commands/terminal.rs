@@ -13,7 +13,7 @@ pub async fn terminal_spawn(
     mut options: SpawnOptions,
     on_event: Channel<InvokeResponseBody>,
 ) -> CommandResult<u64> {
-    let mut env = state.env.clone();
+    let mut env = state.env().clone();
     env.extend(options.env.drain());
     options.env = env;
     if options.cwd.is_none() {

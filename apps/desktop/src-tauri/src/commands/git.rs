@@ -9,7 +9,7 @@ use crate::state::AppState;
 /// Hooks only run in trusted workspaces.
 fn git(window: &Window, state: &AppState) -> Git {
     let env = state
-        .env
+        .env()
         .iter()
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect();

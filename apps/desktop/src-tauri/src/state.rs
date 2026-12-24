@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Instant;
 
 use purrsmith_extensions::Registry;
@@ -29,7 +29,7 @@ pub struct WindowState {
 }
 
 pub struct AppState {
-    pub env: HashMap<String, String>,
+    env: OnceLock<HashMap<String, String>>,
     pub config: ConfigStore,
     pub db: StateDb,
     pub extensions: Mutex<Registry>,
@@ -41,13 +41,12 @@ pub struct AppState {
 
 impl AppState {
     pub fn new(
-        env: HashMap<String, String>,
         config_dir: PathBuf,
         data_dir: &Path,
         started: Instant,
     ) -> Result<Self, purrsmith_settings::SettingsError> {
         Ok(Self {
-            env,
+            env: OnceLock::new(),
             db: StateDb::open(&data_dir.join("state.db"))?,
             extensions: Mutex::new(Registry::new(
                 data_dir.join("extensions"),
@@ -65,8 +64,14 @@ impl AppState {
         self.ids.fetch_add(1, Ordering::Relaxed)
     }
 
+    /// The environment for child processes. Finding it out can take a moment on macOS; callers
+    /// wait here until it is known.
+    pub fn env(&self) -> &HashMap<String, String> {
+        self.env.get_or_init(crate::env::resolve)
+    }
+
     pub fn path(&self) -> &str {
-        self.env.get("PATH").map_or("", String::as_str)
+        self.env().get("PATH").map_or("", String::as_str)
     }
 
     pub fn roots(&self, window: &str) -> Vec<PathBuf> {

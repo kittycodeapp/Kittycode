@@ -47,7 +47,7 @@ pub async fn process_start(
             "trust this folder to run language servers and debuggers",
         ));
     }
-    let mut env = state.env.clone();
+    let mut env = state.env().clone();
     env.extend(spec.env.drain());
     spec.env = env;
     let connection = purrsmith_protocol::launch(spec, move |event| {

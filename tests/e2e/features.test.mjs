@@ -288,6 +288,8 @@ describe('workbench features', () => {
        select.dispatchEvent(new Event('change', { bubbles: true }));`,
       'Debug current Python file',
     );
+    // The choice outlives a visit to a file for which the configuration is not offered.
+    await open('main.rs');
     await open('boom.py');
     await driver.press(Key.F5);
     await driver.waitForSelector('.status-bar.debugging');

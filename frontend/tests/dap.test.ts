@@ -205,6 +205,9 @@ describe.each(CASES)('$name', (adapter) => {
       expect(run.exit()).toBe(0);
       // Output can follow the end of the session.
       await vi.waitFor(() => expect(run.output()).toContain('total 3'), 3000);
+      // What an adapter prints while it shuts down is not the program's output.
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      expect(run.output()).not.toContain('exit_handlers');
     }, 60_000);
 
     it('honours a condition', async () => {

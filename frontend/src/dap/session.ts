@@ -52,6 +52,7 @@ export class DebugSession {
   threadId: number | null = null;
   private exitCode: number | null = null;
   private over = false;
+  private leaving = false;
   private initialized = false;
   /** Adapter ids of breakpoints, to match later change events. */
   private placed = new Map<number, { path: string; line: number }>();
@@ -80,7 +81,9 @@ export class DebugSession {
     client.on('continued', () => events.continued?.());
     client.on<OutputEvent>('output', (body) => {
       // What an adapter prints before answering `initialize` is its own start banner.
-      if (body.category !== 'telemetry' && this.initialized) events.output?.(body);
+      // After we asked it to leave, the output is not the program's: lldb-dap 18 crashes on
+      // its way out and sends the whole report.
+      if (body.category !== 'telemetry' && this.initialized && !this.leaving) events.output?.(body);
     });
     client.on<{ exitCode: number }>('exited', (body) => {
       this.exitCode = body.exitCode;
@@ -290,6 +293,7 @@ export class DebugSession {
 
   /** A program that was started is ended; one that was attached to keeps running. */
   private disconnect() {
+    this.leaving = true;
     return this.client.request('disconnect', {
       terminateDebuggee: this.options.config.request === 'launch',
     });

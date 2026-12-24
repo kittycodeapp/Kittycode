@@ -11,6 +11,7 @@ import {
   editConfigurations,
   enabledExceptionFilters,
   isScopeOpen,
+  activeConfiguration,
   loadConfigurations,
   removeAllBreakpoints,
   selectConfiguration,
@@ -73,7 +74,7 @@ function Launcher() {
       </button>
       <select
         aria-label="Debug configuration"
-        value={selected ?? ''}
+        value={activeConfiguration(configs, selected)?.name ?? ''}
         disabled={!configs.length}
         onChange={(e) => selectConfiguration(e.target.value)}
       >
