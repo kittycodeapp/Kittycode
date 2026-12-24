@@ -1,4 +1,6 @@
 /** The views that can be shown in the side bar and the panel. */
+import { DebugConsole, DebugConsoleActions } from '../debug/DebugConsole';
+import { DebugActions, DebugView } from '../debug/DebugView';
 import { ExplorerActions, Explorer } from '../explorer/Explorer';
 import { GitActions, GitView } from '../git/GitView';
 import { SearchView } from '../search/SearchView';
@@ -20,6 +22,8 @@ export const VIEWS: Partial<Record<ViewId, ViewDefinition>> = {
   explorer: view('explorer', Explorer, ExplorerActions),
   search: view('search', SearchView),
   scm: view('scm', GitView, GitActions),
+  debug: view('debug', DebugView, DebugActions),
+  debugConsole: view('debugConsole', DebugConsole, DebugConsoleActions),
   terminal: view('terminal', TerminalView, TerminalActions),
   problems: view('problems', ProblemsView),
   output: view('output', OutputView, OutputActions),

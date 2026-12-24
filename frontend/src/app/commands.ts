@@ -20,6 +20,16 @@ import { refreshGit } from '../git/store';
 import { focusSearch } from '../search/store';
 import { activeEditor } from '../editor/instances';
 import { activeTab, activateTab, groupOrder, splitGroup, useTabs } from '../editor/tabs';
+import { toggleBreakpointAtCursor } from '../debug/editor';
+import {
+  clearConsole,
+  control,
+  editConfigurations,
+  removeAllBreakpoints,
+  restartDebugging,
+  startDebugging,
+  stopDebugging,
+} from '../debug/store';
 import { api } from '../ipc';
 import { restartLanguageServers } from '../lsp/manager';
 import { basename, dirname } from '../lib/paths';
@@ -218,6 +228,32 @@ export function registerWorkbenchCommands(): void {
       updateSetting('git.blame', !setting.boolean('git.blame')),
     ),
     command('workbench.actions.view.problems', View, 'Show Problems', () => showView('problems')),
+    command('workbench.view.debug', View, 'Show Run and Debug', () => showView('debug')),
+    command('workbench.debug.action.toggleRepl', View, 'Show Debug Console', () =>
+      showView('debugConsole'),
+    ),
+    command('workbench.action.debug.start', 'Debug', 'Start Debugging', () => startDebugging()),
+    command('workbench.action.debug.continue', 'Debug', 'Continue', () => control('continue')),
+    command('workbench.action.debug.pause', 'Debug', 'Pause', () => control('pause')),
+    command('workbench.action.debug.stepOver', 'Debug', 'Step Over', () => control('stepOver')),
+    command('workbench.action.debug.stepInto', 'Debug', 'Step Into', () => control('stepInto')),
+    command('workbench.action.debug.stepOut', 'Debug', 'Step Out', () => control('stepOut')),
+    command('workbench.action.debug.restart', 'Debug', 'Restart Debugging', () =>
+      restartDebugging(),
+    ),
+    command('workbench.action.debug.stop', 'Debug', 'Stop Debugging', () => stopDebugging()),
+    command('editor.debug.action.toggleBreakpoint', 'Debug', 'Toggle Breakpoint', () =>
+      toggleBreakpointAtCursor(),
+    ),
+    command('workbench.debug.viewlet.action.removeAllBreakpoints', 'Debug', 'Remove All Breakpoints',
+      () => removeAllBreakpoints(),
+    ),
+    command('workbench.action.debug.configure', 'Debug', 'Open launch.json', () =>
+      editConfigurations(),
+    ),
+    command('workbench.debug.panel.action.clearReplAction', 'Debug', 'Clear Debug Console', () =>
+      clearConsole(),
+    ),
     command('workbench.action.output.toggleOutput', View, 'Show Output', () => {
       if (isViewVisible('output')) toggleContainer('panel', false);
       else showView('output');

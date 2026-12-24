@@ -73,6 +73,8 @@ export interface NewTerminal {
   env?: Record<string, string>;
   /** Adds the terminal beside the active one. */
   split?: boolean;
+  /** Called once when the process ends. */
+  onExit?: (code: number | null) => void;
 }
 
 export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
@@ -145,6 +147,7 @@ export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
       },
       (code) => {
         session.exited = true;
+        options.onExit?.(code);
         // A task keeps its output visible; a shell that was left with `exit` closes.
         if (options.command || (code !== 0 && code !== null))
           term.write(`\r\n\x1b[2m[process exited with code ${code ?? 'unknown'}]\x1b[0m\r\n`);
@@ -162,6 +165,7 @@ export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
   } catch (error) {
     reportError(error, 'Could not start the terminal');
     closeSession(id);
+    options.onExit?.(null);
   }
   term.onTitleChange((title) => {
     if (options.title || !title) return;

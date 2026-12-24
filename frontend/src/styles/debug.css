@@ -1,0 +1,207 @@
+.debug-view {
+  height: 100%;
+  overflow: auto;
+}
+
+.debug-launcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 8px;
+}
+.debug-launcher select {
+  flex: 1;
+  min-width: 0;
+}
+.debug-launcher p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.debug-launcher .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.debug-toolbar {
+  display: flex;
+  gap: 2px;
+}
+.debug-toolbar .go {
+  color: var(--color-success);
+}
+.debug-toolbar .stop {
+  color: var(--color-error);
+}
+.debug-toolbar.floating {
+  position: absolute;
+  z-index: 20;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 6px;
+}
+
+.variable-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 22px;
+  padding: 0 8px;
+  text-align: left;
+  font: 12px var(--font-mono);
+}
+.variable-row:hover {
+  background: var(--color-hover);
+}
+.variable-row.scope {
+  font-weight: 650;
+  font-family: inherit;
+}
+.variable-row .twisty {
+  display: inline-flex;
+  width: 14px;
+  flex-shrink: 0;
+}
+.variable-name.assigned:not(:empty)::after {
+  content: ' =';
+  color: var(--color-text-muted);
+}
+.variable-name {
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+.variable-value {
+  min-width: 0;
+}
+
+.watch-row {
+  display: flex;
+  align-items: center;
+}
+.watch-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.stop-reason {
+  margin: 2px 10px;
+  padding: 3px 8px;
+  border-radius: var(--radius-small);
+  background: var(--color-accent-soft);
+  font-size: 12px;
+}
+.frame {
+  width: 100%;
+  justify-content: space-between;
+}
+.frame > .muted {
+  flex-shrink: 0;
+  max-width: 45%;
+}
+.frame.selected {
+  background: var(--color-accent-soft);
+}
+.frame.subtle {
+  opacity: 0.55;
+}
+
+.breakpoint-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+.breakpoint-row .change-name {
+  flex: 1;
+}
+
+.debug-console {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.debug-output {
+  flex: 1;
+  overflow: auto;
+  padding: 4px 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 12px/1.6 var(--font-mono);
+}
+.console-console,
+.console-input {
+  color: var(--color-text-muted);
+}
+.console-stderr,
+.console-error {
+  color: var(--color-error);
+}
+.console-result {
+  color: var(--color-accent);
+}
+.debug-input {
+  margin: 4px 8px 8px;
+  font: 12px var(--font-mono);
+}
+
+.status-bar.debugging {
+  background: color-mix(in srgb, var(--color-warning) 75%, var(--color-status-bar));
+}
+
+/* Gutter */
+.breakpoint,
+.debug-arrow {
+  cursor: pointer;
+}
+.breakpoint::after {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: calc((var(--vscode-editorCodeLens-lineHeight, 18px) - 10px) / 2) auto 0;
+  border-radius: 50%;
+  background: var(--color-error);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-error) 60%, transparent);
+}
+.breakpoint.condition::after {
+  background: var(--color-warning);
+  box-shadow: none;
+}
+.breakpoint.log::after {
+  border-radius: 2px;
+  transform: rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: var(--color-info);
+  box-shadow: none;
+}
+.breakpoint.unverified::after,
+.breakpoint.disabled::after {
+  background: transparent;
+  border: 2px solid var(--color-text-muted);
+  box-shadow: none;
+  width: 6px;
+  height: 6px;
+}
+.debug-arrow::before {
+  content: '▶';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-30%);
+  color: var(--color-warning);
+  font-size: 10px;
+  z-index: 1;
+}
+.debug-arrow.caller::before {
+  color: var(--color-success);
+}
+.debug-line {
+  background: var(--color-debug-line);
+}
+.debug-line.caller {
+  opacity: 0.5;
+}

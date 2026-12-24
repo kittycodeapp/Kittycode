@@ -8,6 +8,7 @@ import { setDocumentLanguage, getDocument } from '../editor/documents';
 import { activeEditor, cursorMoved, type CodeEditorInstance } from '../editor/instances';
 import { LANGUAGE_NAMES, languageName } from '../editor/languages';
 import { activeTab, useTabs } from '../editor/tabs';
+import { useDebug } from '../debug/store';
 import { useGit } from '../git/store';
 import { serverForDocument, useLanguageServers } from '../lsp/manager';
 import { showView } from '../state/layout';
@@ -160,9 +161,10 @@ export function StatusBar() {
   const trusted = useWorkspace((s) => s.trusted);
   const themeId = useSetting<string>('workbench.colorTheme');
   const theme = useThemes((s) => s.themes.find((t) => t.id === themeId)?.name);
+  const debugging = useDebug((s) => s.status !== 'inactive');
   const pending = useKeymap((s) => s.pending && formatBinding(s.pending, s.platform));
   return (
-    <footer className="status-bar">
+    <footer className={debugging ? 'status-bar debugging' : 'status-bar'}>
       {roots.length > 0 && !trusted && (
         <button className="emphasis" onClick={() => void executeCommand('purrsmith.trustWorkspace')}>
           <ShieldAlert size={13} /> Restricted

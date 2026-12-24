@@ -119,6 +119,21 @@ export class Driver {
     }
   }
 
+  /** Clicks a point of the window, in CSS pixels. */
+  clickAt(x, y, button = 0) {
+    return this.actions([
+      {
+        type: 'pointer',
+        id: 'mouse',
+        actions: [
+          { type: 'pointerMove', x: Math.round(x), y: Math.round(y) },
+          { type: 'pointerDown', button },
+          { type: 'pointerUp', button },
+        ],
+      },
+    ]);
+  }
+
   async actions(actions) {
     await this.call('POST', '/actions', { actions });
     await this.call('DELETE', '/actions');

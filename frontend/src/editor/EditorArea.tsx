@@ -1,6 +1,7 @@
 /** The editor area: a tree of split groups, each with its own tabs. */
 import { Columns2, Rows2, X } from 'lucide-react';
 import { useRef } from 'react';
+import { DebugToolbar } from '../debug/DebugToolbar';
 import { FileIcon } from '../components/FileIcon';
 import { IconButton } from '../components/IconButton';
 import { Splitter } from '../components/Splitter';
@@ -248,6 +249,7 @@ export function EditorArea() {
   const layout = useTabs((s) => s.layout);
   return (
     <main className="editor-area">
+      <DebugToolbar />
       <Node node={layout} />
     </main>
   );
