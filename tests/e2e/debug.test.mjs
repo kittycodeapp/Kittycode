@@ -173,7 +173,6 @@ describe('debugging', { concurrency: false }, () => {
       JSON.stringify({
         configurations: [
           config('Slow build', { preLaunchCommand: 'sleep 60' }),
-          config('Uses a task', { preLaunchTask: 'build' }),
         ],
       }),
     );
@@ -187,10 +186,5 @@ describe('debugging', { concurrency: false }, () => {
     await driver.press(Key.Control, Key.Shift, 'y');
     await has('.debug-output', 'Starting was cancelled.');
 
-    await driver.press(Key.Control, Key.Shift, 'd');
-    await selectConfiguration('Uses a task');
-    await driver.press(Key.F5);
-    await has('.toast', 'preLaunchTask');
-    await notDebugging();
   });
 });

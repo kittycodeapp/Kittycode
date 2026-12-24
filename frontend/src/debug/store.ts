@@ -33,6 +33,8 @@ import {
 import { closeSession, newTerminal } from '../terminal/store';
 import { startProcess } from '../transport/process';
 import type { Transport } from '../transport/transport';
+import { createFromTemplate, readIfPresent } from '../lib/files';
+import { taskCommand } from '../tasks/run';
 import { defaultConfigurations, parseLaunchFile, substitute, LAUNCH_TEMPLATE } from './config';
 
 export type DebugStatus = 'inactive' | 'starting' | 'running' | 'stopped';
@@ -125,10 +127,6 @@ export function activeFilePath(): string | null {
   return activeTab()?.path ?? null;
 }
 
-async function readIfPresent(path: string): Promise<string | null> {
-  return (await api.stamp(path)) ? (await api.readFile(path)).content : null;
-}
-
 export async function loadConfigurations(): Promise<void> {
   const [root] = useWorkspace.getState().roots;
   let configs: LaunchConfig[] = [];
@@ -163,14 +161,8 @@ export async function loadConfigurations(): Promise<void> {
 export async function editConfigurations(): Promise<void> {
   const [root] = useWorkspace.getState().roots;
   if (!root) return notify('Open a folder first.', 'info');
-  let { configFile } = useDebug.getState();
-  if (!configFile) {
-    const folder = join(root, '.purrsmith');
-    if (!(await api.stamp(folder))) await api.createDir(folder);
-    configFile = join(folder, 'launch.json');
-    await api.createFile(configFile);
-    await api.writeFile(configFile, LAUNCH_TEMPLATE, false, null, false);
-  }
+  const configFile = useDebug.getState().configFile ?? join(root, LAUNCH_FILES[0]!);
+  await createFromTemplate(configFile, LAUNCH_TEMPLATE);
   await openFile(configFile);
   await loadConfigurations();
 }
@@ -319,7 +311,12 @@ let attempt = 0;
 let build: { terminal: string | null; cancel: () => void } | null = null;
 
 /** Runs a build command in a terminal and waits for it to finish. */
-async function runBeforeLaunch(command: string, cwd: string): Promise<void> {
+async function runBeforeLaunch(
+  command: string,
+  cwd: string,
+  title = command.split(' ')[0]!,
+  env?: Record<string, string>,
+): Promise<void> {
   if (build?.terminal) closeSession(build.terminal);
   const own = { terminal: null as string | null, cancel: () => {} };
   build = own;
@@ -330,7 +327,7 @@ async function runBeforeLaunch(command: string, cwd: string): Promise<void> {
       if (own.terminal) closeSession(own.terminal);
       resolve(null);
     };
-    newTerminal({ command, cwd, title: command.split(' ')[0], onExit: resolve })
+    newTerminal({ command, cwd, env, title, onExit: resolve })
       .then((terminal) => {
         own.terminal = terminal.id;
         // Stopped while the terminal was still opening.
@@ -366,10 +363,6 @@ export async function startDebugging(config?: LaunchConfig): Promise<void> {
   useDebug.setState({ status: 'starting', ...resetExecution(), filters: [] });
   if (setting.boolean('debug.openViewOnStart')) showView('debug');
   try {
-    if (chosen.preLaunchTask !== undefined)
-      throw new Error(
-        '"preLaunchTask" is not supported yet. Use "preLaunchCommand" with the shell command.',
-      );
     // The debugger should run what is on screen.
     for (const doc of allDocuments())
       if (doc.path && isDirty(doc.key) && !(await saveDoc(doc)))
@@ -381,6 +374,11 @@ export async function startDebugging(config?: LaunchConfig): Promise<void> {
     const [adapter, type] =
       port === null ? await findAdapter(chosen, state.configFile !== null) : [null, chosen.type];
     const resolved = substitute({ ...chosen, type }, context);
+    // Looked up before anything runs, so that a wrong name is reported right away.
+    const task =
+      chosen.preLaunchTask === undefined ? null : await taskCommand(String(chosen.preLaunchTask));
+    if (cancelled()) return;
+    if (task) await runBeforeLaunch(task.line, task.cwd, task.label, task.env);
     if (cancelled()) return;
     if (resolved.preLaunchCommand) await runBeforeLaunch(resolved.preLaunchCommand, root);
     if (cancelled()) return;

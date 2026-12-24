@@ -32,6 +32,7 @@ import {
 } from '../debug/store';
 import { installFromFolder } from '../extensions/store';
 import { api } from '../ipc';
+import { editTasks, pickAndRunTask, runGroup } from '../tasks/run';
 import { restartLanguageServers } from '../lsp/manager';
 import { basename, dirname } from '../lib/paths';
 import { updateSetting, setting } from '../settings/store';
@@ -231,6 +232,12 @@ export function registerWorkbenchCommands(): void {
     command('workbench.actions.view.problems', View, 'Show Problems', () => showView('problems')),
     command('workbench.view.debug', View, 'Show Run and Debug', () => showView('debug')),
     command('workbench.view.extensions', View, 'Show Extensions', () => showView('extensions')),
+    command('workbench.action.tasks.runTask', 'Tasks', 'Run Task…', () => pickAndRunTask()),
+    command('workbench.action.tasks.build', 'Tasks', 'Run Build Task', () => runGroup('build')),
+    command('workbench.action.tasks.test', 'Tasks', 'Run Test Task', () => runGroup('test')),
+    command('workbench.action.tasks.configureTaskRunner', 'Tasks', 'Configure Tasks', () =>
+      editTasks(),
+    ),
     command('workbench.extensions.action.installFromFolder', 'Extensions',
       'Install from Folder…', () => installFromFolder(),
     ),

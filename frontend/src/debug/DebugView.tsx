@@ -1,6 +1,6 @@
 /** Run and Debug: configurations, variables, watches, call stack and breakpoints. */
 import { Play, Plus, Settings2, Trash2, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { executeCommand } from '../commands/registry';
 import { IconButton } from '../components/IconButton';
 import { openFile } from '../editor/actions';
@@ -11,6 +11,7 @@ import {
   editConfigurations,
   enabledExceptionFilters,
   isScopeOpen,
+  loadConfigurations,
   removeAllBreakpoints,
   selectConfiguration,
   selectFrame,
@@ -270,6 +271,9 @@ function Breakpoints() {
 }
 
 export function DebugView() {
+  // The launch configurations may have changed outside the IDE since they were read.
+  useEffect(() => void loadConfigurations().catch(console.warn), []);
+
   return (
     <div className="debug-view">
       <Launcher />

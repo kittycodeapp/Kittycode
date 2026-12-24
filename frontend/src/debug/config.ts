@@ -80,23 +80,48 @@ export interface VariableContext {
   file: string | null;
 }
 
+const FILE_VARIABLES = [
+  'file',
+  'fileDirname',
+  'fileBasename',
+  'fileBasenameNoExtension',
+  'relativeFile',
+];
+
+export interface SubstituteOptions {
+  /** Leaves other `${NAME}` as they are, for a shell to resolve. */
+  keepUnknown?: boolean;
+}
+
 /** Replaces `${…}` variables in every string of a configuration. */
-export function substitute<T>(value: T, context: VariableContext): T {
-  if (typeof value === 'string') return substituteText(value, context) as T;
-  if (Array.isArray(value)) return value.map((item) => substitute(item, context)) as T;
+export function substitute<T>(
+  value: T,
+  context: VariableContext,
+  options: SubstituteOptions = {},
+): T {
+  if (typeof value === 'string') return substituteText(value, context, options) as T;
+  if (Array.isArray(value))
+    return value.map((item) => substitute(item, context, options)) as T;
   if (value && typeof value === 'object')
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, substitute(item, context)]),
+      Object.entries(value).map(([key, item]) => [key, substitute(item, context, options)]),
     ) as T;
   return value;
 }
 
-function substituteText(text: string, { workspaceFolder, file }: VariableContext): string {
-  return text.replace(/\$\{(\w+)\}/g, (whole, name: string) => {
+function substituteText(
+  text: string,
+  { workspaceFolder, file }: VariableContext,
+  { keepUnknown }: SubstituteOptions,
+): string {
+  // Names with a colon are VS Code's `${env:X}`, `${config:X}` and so on.
+  return text.replace(/\$\{(\w+(?::[\w.-]+)?)\}/g, (whole, name: string) => {
     if (name === 'workspaceFolder' || name === 'workspaceRoot') return workspaceFolder;
     if (name === 'workspaceFolderBasename') return workspaceFolder.split('/').pop()!;
-    if (!name.startsWith('file') && name !== 'relativeFile')
+    if (!FILE_VARIABLES.includes(name)) {
+      if (keepUnknown && !name.includes(':')) return whole;
       throw new Error(`The variable ${whole} is not supported.`);
+    }
     if (!file) throw new Error(`Open a file first: the configuration uses ${whole}.`);
     const base = file.slice(file.lastIndexOf('/') + 1);
     const dot = base.lastIndexOf('.');
@@ -109,12 +134,10 @@ function substituteText(text: string, { workspaceFolder, file }: VariableContext
         return base;
       case 'fileBasenameNoExtension':
         return dot > 0 ? base.slice(0, dot) : base;
-      case 'relativeFile':
+      default:
         return file.startsWith(`${workspaceFolder}/`)
           ? file.slice(workspaceFolder.length + 1)
           : file;
-      default:
-        throw new Error(`The variable ${whole} is not supported.`);
     }
   });
 }

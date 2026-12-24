@@ -47,10 +47,25 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         "Edit",
         true,
         &[
+            &PredefinedMenuItem::undo(app, None)?,
+            &PredefinedMenuItem::redo(app, None)?,
+            &separator()?,
             &PredefinedMenuItem::cut(app, None)?,
             &PredefinedMenuItem::copy(app, None)?,
             &PredefinedMenuItem::paste(app, None)?,
             &PredefinedMenuItem::select_all(app, None)?,
+        ],
+    )?;
+    let run = Submenu::with_items(
+        app,
+        "Run",
+        true,
+        &[
+            &item("workbench.action.debug.start", "Start Debugging")?,
+            &item("workbench.action.debug.stop", "Stop Debugging")?,
+            &separator()?,
+            &item("workbench.action.tasks.runTask", "Run Task…")?,
+            &item("workbench.action.tasks.build", "Run Build Task")?,
         ],
     )?;
     let window = Submenu::with_items(
@@ -63,7 +78,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &PredefinedMenuItem::fullscreen(app, None)?,
         ],
     )?;
-    Menu::with_items(app, &[&application, &file, &edit, &window])
+    Menu::with_items(app, &[&application, &file, &edit, &run, &window])
 }
 
 /// Sends the chosen command to the focused window.
