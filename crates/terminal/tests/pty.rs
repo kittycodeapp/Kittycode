@@ -91,3 +91,15 @@ fn output_pauses_until_acknowledged() {
     }
     assert!(received >= 8_000_000, "got {received}");
 }
+
+#[test]
+fn writing_does_not_wait_for_the_program_to_read() {
+    let manager = TerminalManager::default();
+    let (id, _receiver) = spawn(&manager, options(Some("sleep 30")));
+    let started = Instant::now();
+    for _ in 0..64 {
+        manager.write(id, &b"unread line\n".repeat(4096)).unwrap();
+    }
+    assert!(started.elapsed() < Duration::from_secs(5));
+    manager.kill(id);
+}

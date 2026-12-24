@@ -36,12 +36,9 @@ pub async fn terminal_spawn(
     Ok(id)
 }
 
+/// Not async: keystrokes must reach the terminal in the order they were typed.
 #[tauri::command]
-pub async fn terminal_write(
-    state: State<'_, AppState>,
-    id: u64,
-    data: String,
-) -> CommandResult<()> {
+pub fn terminal_write(state: State<'_, AppState>, id: u64, data: String) -> CommandResult<()> {
     Ok(state.terminals.write(id, data.as_bytes())?)
 }
 

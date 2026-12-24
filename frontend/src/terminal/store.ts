@@ -135,6 +135,15 @@ export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
     cols: 100,
     rows: 24,
   };
+  // Typing can start before the shell has: keep that input until it can be sent.
+  let early = '';
+  const send = (data: string) =>
+    void api.terminal.write(session.backend!, data).catch(reportError);
+  term.onData((data) => {
+    if (session.exited) return;
+    if (session.backend === null) early += data;
+    else send(data);
+  });
   try {
     session.backend = await api.terminal.spawn(
       spawn,
@@ -154,9 +163,7 @@ export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
         else closeSession(id);
       },
     );
-    term.onData((data) => {
-      if (!session.exited) void api.terminal.write(session.backend!, data).catch(reportError);
-    });
+    if (early && !session.exited) send(early);
     term.onResize(({ cols, rows }) => {
       if (!session.exited) void api.terminal.resize(session.backend!, cols, rows).catch(() => {});
     });

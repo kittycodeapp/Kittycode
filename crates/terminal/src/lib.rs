@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 
@@ -91,7 +92,7 @@ impl Flow {
 
 struct Session {
     master: Box<dyn MasterPty + Send>,
-    writer: Arc<Mutex<Box<dyn Write + Send>>>,
+    input: Sender<Vec<u8>>,
     killer: Box<dyn ChildKiller + Send + Sync>,
     flow: Arc<Flow>,
 }
@@ -101,6 +102,24 @@ impl Drop for Session {
         self.flow.close();
         let _ = self.killer.kill();
     }
+}
+
+/// Input is written by a thread of its own: it keeps its order, and a program that does not
+/// read it cannot block the caller. The thread ends when the session is dropped.
+fn input_queue(mut writer: Box<dyn Write + Send>) -> Sender<Vec<u8>> {
+    let (sender, receiver) = mpsc::channel::<Vec<u8>>();
+    thread::spawn(move || {
+        for data in receiver {
+            if writer
+                .write_all(&data)
+                .and_then(|()| writer.flush())
+                .is_err()
+            {
+                break;
+            }
+        }
+    });
+    sender
 }
 
 #[derive(Default)]
@@ -192,7 +211,7 @@ impl TerminalManager {
 
         let session = Session {
             master: pair.master,
-            writer: Arc::new(Mutex::new(writer)),
+            input: input_queue(writer),
             killer: child.clone_killer(),
             flow: flow.clone(),
         };
@@ -215,21 +234,14 @@ impl TerminalManager {
         Ok(id)
     }
 
+    /// Queues input for the program; returns without waiting for it to be read.
     pub fn write(&self, id: u64, data: &[u8]) -> Result<()> {
-        // Clone the writer so that a blocked program cannot freeze every other terminal.
-        let writer = {
-            let sessions = self.sessions.lock().map_err(pty_error)?;
-            sessions
-                .get(&id)
-                .ok_or(TerminalError::Unknown(id))?
-                .writer
-                .clone()
-        };
-        let mut writer = writer.lock().map_err(pty_error)?;
-        writer
-            .write_all(data)
-            .and_then(|()| writer.flush())
-            .map_err(pty_error)
+        let sessions = self.sessions.lock().map_err(pty_error)?;
+        let session = sessions.get(&id).ok_or(TerminalError::Unknown(id))?;
+        session
+            .input
+            .send(data.to_vec())
+            .map_err(|_| pty_error("the terminal no longer takes input"))
     }
 
     pub fn resize(&self, id: u64, cols: u16, rows: u16) -> Result<()> {

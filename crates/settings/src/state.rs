@@ -71,9 +71,11 @@ impl StateDb {
     }
 
     pub fn add_recent(&self, path: &str) -> Result<()> {
+        // Always later than every other entry, also within the same millisecond.
         self.lock().execute(
-            "INSERT INTO recent (path, opened_at) VALUES (?1, ?2)
-             ON CONFLICT (path) DO UPDATE SET opened_at = ?2",
+            "INSERT INTO recent (path, opened_at)
+             VALUES (?1, max(?2, (SELECT coalesce(max(opened_at), 0) + 1 FROM recent)))
+             ON CONFLICT (path) DO UPDATE SET opened_at = excluded.opened_at",
             params![path, now_millis()],
         )?;
         Ok(())
