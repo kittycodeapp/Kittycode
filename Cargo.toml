@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/debugger",
+  "crates/extensions",
+  "crates/fs",
+  "crates/git",
+  "crates/language-server",
+  "crates/protocol",
+  "crates/search",
+  "crates/settings",
+  "crates/terminal",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+authors = ["Purrsmith contributors"]
+
+[workspace.dependencies]
+purrsmith-debugger = { path = "crates/debugger" }
+purrsmith-extensions = { path = "crates/extensions" }
+purrsmith-fs = { path = "crates/fs" }
+purrsmith-git = { path = "crates/git" }
+purrsmith-language-server = { path = "crates/language-server" }
+purrsmith-protocol = { path = "crates/protocol" }
+purrsmith-search = { path = "crates/search" }
+purrsmith-settings = { path = "crates/settings" }
+purrsmith-terminal = { path = "crates/terminal" }
+
+fuzzy-matcher = "0.3"
+globset = "0.4"
+grep-matcher = "0.1"
+grep-regex = "0.1"
+grep-searcher = "0.1"
+ignore = "0.4"
+notify = "8"
+portable-pty = "0.9"
+regex = "1"
+rusqlite = { version = "0.40", features = ["bundled"] }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
+trash = "5"
+which = "8"
+
+tempfile = "3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

@@ -1,0 +1,45 @@
+# Purrsmith: Projektplan
+
+Purrsmith ist eine Open-Source-IDE (MIT) mit Rust/Tauri-2-Kern und React/Monaco-Oberfläche.
+Der Name verbindet "purr" und "smith" (Schmiede). Am 2026-12-24 gab es dafür keine Treffer
+auf GitHub, npm und crates.io. Eine markenrechtliche Prüfung ist das nicht.
+
+## Architektur
+
+```
+frontend/ (React, TypeScript, Monaco, Shiki, xterm.js)
+    |  Tauri IPC (invoke + Channels)
+apps/desktop/src-tauri/   dünne Schicht: nur Commands, Fenster, Menü
+    |
+crates/  fs  search  git  terminal  protocol  language-server  debugger  settings  extensions
+         (ohne Tauri-Abhängigkeit, headless testbar)
+```
+
+Entscheidungen:
+
+- **LSP/DAP:** Rust verwaltet Prozesse und Framing. Die Protokolllogik liegt in TypeScript hinter
+  einer `Transport`-Schnittstelle, damit sie mit Node gegen echte Server und Adapter getestet wird.
+- **Git:** über die `git`-CLI, damit SSH-Schlüssel und Credential-Helper des Nutzers funktionieren.
+- **Highlighting:** Shiki (TextMate-Grammatiken wie VS Code) statt Tree-sitter. Monaco braucht
+  Tokens, die Shiki für alle Zielsprachen inklusive TSX und TOML fertig liefert.
+- **Befehle:** eine Registry speist Palette, Shortcuts, Menüs und Buttons.
+- **Sicherheit:** Workspace-Trust, strikte CSP, Extensions in Web Workern mit Rechteprüfung in Rust.
+- **Design:** eigene Token pro Theme (`themes/<id>/theme.json`). KittyCord (GPL-3.0) diente nur als
+  Inspiration. Es wurde kein Code, CSS oder Asset übernommen.
+
+## Reihenfolge (jede Scheibe läuft in der echten App, bevor die nächste beginnt)
+
+1. Fenster, Layout, Ordner öffnen, Bearbeiten, Speichern, Tabs
+2. Befehle, Command Palette, Shortcut-Manager, persistente Einstellungen
+3. Zehn Themes mit Live-Vorschau
+4. Terminal
+5. Git und globale Suche
+6. LSP
+7. Debugger (DAP)
+8. Extensions
+9. Branding, Doku, CI, Messwerte
+
+## Verifikation
+
+Entwickelt wird in einem Linux-Container. Alles macOS-Spezifische ist dort **nicht** lauffähig
+getestet. Der macOS-Build läuft über `.github/workflows/`, sobald das Repo auf GitHub liegt.
