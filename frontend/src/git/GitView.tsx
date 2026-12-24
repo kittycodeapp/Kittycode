@@ -19,7 +19,7 @@ import { basename, dirname } from '../lib/paths';
 import { showMenu } from '../state/ui';
 import { useWorkspace } from '../state/workspace';
 import * as actions from './actions';
-import { absolutePath, decoration, refreshGit, useGit } from './store';
+import { absolutePath, decoration, refreshGit, selectRepository, useGit } from './store';
 
 export function GitActions() {
   const status = useGit((s) => s.status);
@@ -180,6 +180,29 @@ function History() {
   );
 }
 
+/** With several folders open, source control works on one of them at a time. */
+function RepositoryPicker() {
+  const roots = useWorkspace((s) => s.roots);
+  const root = useGit((s) => s.root);
+  if (roots.length < 2) return null;
+  return (
+    <div className="repository-picker">
+      <select
+        className="field compact"
+        aria-label="Repository"
+        value={root ?? ''}
+        onChange={(e) => void selectRepository(e.target.value)}
+      >
+        {roots.map((folder) => (
+          <option key={folder} value={folder}>
+            {basename(folder)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function GitView() {
   const { status, error, busy } = useGit();
   const hasFolder = useWorkspace((s) => s.roots.length > 0);
@@ -189,14 +212,23 @@ export function GitView() {
   useEffect(() => void refreshGit(), []);
 
   if (!hasFolder) return <p className="empty">Open a folder to use source control.</p>;
-  if (error) return <p className="empty error selectable">{error}</p>;
+  if (error)
+    return (
+      <div className="git-view">
+        <RepositoryPicker />
+        <p className="empty error selectable">{error}</p>
+      </div>
+    );
   if (!status)
     return (
-      <div className="empty">
-        <p>This folder is not a Git repository.</p>
-        <button className="button primary" onClick={() => void actions.init()}>
-          Initialize Repository
-        </button>
+      <div className="git-view">
+        <RepositoryPicker />
+        <div className="empty">
+          <p>This folder is not a Git repository.</p>
+          <button className="button primary" onClick={() => void actions.init()}>
+            Initialize Repository
+          </button>
+        </div>
       </div>
     );
 
@@ -214,6 +246,7 @@ export function GitView() {
 
   return (
     <div className="git-view">
+      <RepositoryPicker />
       <div className="commit-box">
         <textarea
           className="field commit-message"

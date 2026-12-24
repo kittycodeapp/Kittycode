@@ -106,11 +106,17 @@ export async function createProject(directory) {
   git('commit', '-qm', 'Initial commit');
 }
 
-export async function launch({ port = 4444 } = {}) {
+/** `folders` are opened beside the demo project, as further workspace roots. */
+export async function launch({ port = 4444, folders = [] } = {}) {
   const work = await mkdtemp(join(tmpdir(), 'purrsmith-e2e-'));
   const project = join(work, 'demo');
   const home = join(work, 'home');
   await createProject(project);
+  for (const [name, files] of folders)
+    for (const [file, content] of Object.entries(files)) {
+      await mkdir(dirname(join(work, name, file)), { recursive: true });
+      await writeFile(join(work, name, file), content);
+    }
   await mkdir(output, { recursive: true });
 
   // Its own process group, so that the driver, the web driver and the app can all be stopped.
@@ -148,7 +154,7 @@ export async function launch({ port = 4444 } = {}) {
       await new Promise((r) => setTimeout(r, 100));
     }
   }
-  await driver.start(binary, [project]);
+  await driver.start(binary, [project, ...folders.map(([name]) => join(work, name))]);
   return {
     driver,
     project,

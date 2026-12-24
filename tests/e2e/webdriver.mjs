@@ -122,8 +122,9 @@ export class Driver {
           ]);
         return;
       } catch (error) {
-        // The view can redraw the element between finding and clicking it.
-        if (attempt === 4 || !/stale element/.test(error.message)) throw error;
+        // The view can redraw or still be animating between finding and clicking an element.
+        if (attempt === 4 || !/stale element|not interactable|intercepted/.test(error.message))
+          throw error;
         await new Promise((resolve) => setTimeout(resolve, 200));
       }
     }
@@ -139,6 +140,30 @@ export class Driver {
           { type: 'pointerMove', x: Math.round(x), y: Math.round(y) },
           { type: 'pointerDown', button },
           { type: 'pointerUp', button },
+        ],
+      },
+    ]);
+  }
+
+  /** Drags with the left button from one point to another. */
+  drag([fromX, fromY], [toX, toY]) {
+    const move = (x, y) => ({
+      type: 'pointerMove',
+      duration: 60,
+      x: Math.round(x),
+      y: Math.round(y),
+    });
+    return this.actions([
+      {
+        type: 'pointer',
+        id: 'mouse',
+        actions: [
+          move(fromX, fromY),
+          { type: 'pointerDown', button: 0 },
+          // A few steps, as a hand would, so that the drag is recognised as one.
+          move((fromX + toX) / 2, (fromY + toY) / 2),
+          move(toX, toY),
+          { type: 'pointerUp', button: 0 },
         ],
       },
     ]);

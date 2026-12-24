@@ -86,6 +86,13 @@ function contextOf(target: EventTarget | null, debugging: boolean): KeyContext {
   };
 }
 
+let recording = false;
+
+/** While a shortcut is being recorded, key presses must not run the commands bound to them. */
+export function setRecordingShortcut(value: boolean): void {
+  recording = value;
+}
+
 /**
  * Installs the window wide key handler. It runs in the capture phase so that the IDE's
  * bindings win over those of the editor and the terminal.
@@ -97,9 +104,9 @@ export function installKeyHandler(isDebugging: () => boolean): () => void {
     useKeymap.setState({ pending: null });
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.isComposing) return;
+    if (event.isComposing || recording) return;
     const element = event.target as Element | null;
-    // Dialogs, menus and the shortcut recorder handle their own keys.
+    // Dialogs, menus and lists that steer themselves handle their own keys.
     if (element?.closest?.('.dialog, .context-menu, .palette, [data-capture-keys]')) return;
     const { keymap, pending, platform } = useKeymap.getState();
     const chords = eventToChords(event);

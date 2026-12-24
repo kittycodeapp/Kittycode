@@ -5,7 +5,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { findConflicts, type Binding } from '../commands/keybindings';
 import { eventToChords, formatBinding } from '../commands/keys';
 import { commandTitle, useCommands } from '../commands/registry';
-import { defaultsFor, isBinding, saveKeybindings, useKeymap } from '../commands/service';
+import {
+  defaultsFor,
+  isBinding,
+  saveKeybindings,
+  setRecordingShortcut,
+  useKeymap,
+} from '../commands/service';
 import { IconButton } from '../components/IconButton';
 import { api } from '../ipc';
 import { confirm, notify, reportError } from '../state/ui';
@@ -37,11 +43,15 @@ function Recorder({ onDone }: { onDone: (key: string | null) => void }) {
       const chord = eventToChords(event)[0];
       if (chord) setChords((current) => (current.length >= 2 ? [chord] : [...current, chord]));
     };
+    setRecordingShortcut(true);
     window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
+    return () => {
+      setRecordingShortcut(false);
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
   }, [chords, onDone]);
   return (
-    <span className="recorder" data-capture-keys>
+    <span className="recorder">
       {chords.length ? (
         <kbd>{formatBinding(chords.join(' '), platform)}</kbd>
       ) : (

@@ -58,6 +58,40 @@ describe('wiring', () => {
     expect(users.some(({ text }) => text.includes('`lsp.path.${'))).toBe(true);
   });
 
+  // The shortcuts the requirements ask for, as they are on macOS.
+  it('binds the expected macOS shortcuts', () => {
+    const expected: Record<string, string> = {
+      'mod+shift+p': 'workbench.action.showCommands',
+      'mod+p': 'workbench.action.quickOpen',
+      'mod+s': 'workbench.action.files.save',
+      'mod+shift+s': 'workbench.action.files.saveAs',
+      'mod+w': 'workbench.action.closeActiveEditor',
+      'mod+shift+t': 'workbench.action.reopenClosedEditor',
+      'mod+b': 'workbench.action.toggleSidebarVisibility',
+      'mod+j': 'workbench.action.togglePanel',
+      'mod+shift+e': 'workbench.view.explorer',
+      'mod+shift+f': 'workbench.view.search',
+      'mod+f': 'actions.find',
+      'mod+h': 'editor.action.startFindReplaceAction',
+      'mod+/': 'editor.action.commentLine',
+      'mod+d': 'editor.action.addSelectionToNextFindMatch',
+      'mod+shift+k': 'editor.action.deleteLines',
+      'alt+up': 'editor.action.moveLinesUpAction',
+      'alt+down': 'editor.action.moveLinesDownAction',
+      'shift+alt+up': 'editor.action.copyLinesUpAction',
+      'shift+alt+down': 'editor.action.copyLinesDownAction',
+      f12: 'editor.action.revealDefinition',
+      'shift+f12': 'editor.action.goToReferences',
+      f5: 'workbench.action.debug.start',
+      'shift+f5': 'workbench.action.debug.stop',
+      'mod+shift+n': 'workbench.action.newWindow',
+      'mod+,': 'workbench.action.openSettings',
+    };
+    const bound = DEFAULT_BINDINGS.map((b) => `${b.key} ${b.command}`);
+    for (const [key, command] of Object.entries(expected))
+      expect(bound, key).toContain(`${key} ${command}`);
+  });
+
   it('binds keys only to commands that exist', () => {
     const bound = [...DEFAULT_BINDINGS, ...MAC_TERMINAL_BINDINGS, ...NON_MAC_TERMINAL_BINDINGS].map(
       (binding) => binding.command,
