@@ -1,0 +1,16 @@
+{
+  "publisher": "test",
+  "name": "files",
+  "version": "1.0.0",
+  "displayName": "Files",
+  "description": "May read and write the folder, and tries to get out of it.",
+  "license": "MIT",
+  "engines": {
+    "purrsmith": ">=0.1.0"
+  },
+  "main": "main.js",
+  "permissions": [
+    "workspace.read",
+    "workspace.write"
+  ]
+}

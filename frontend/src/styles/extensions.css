@@ -1,0 +1,45 @@
+.extensions-view {
+  height: 100%;
+  overflow: auto;
+}
+.extensions-view ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.extensions-view .extension-card {
+  margin: 0 8px 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-input);
+}
+.extension-card p {
+  margin: 6px 0;
+}
+.extension-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.extensions-view .permissions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+.permissions li {
+  padding: 1px 6px;
+  border-radius: var(--radius-small);
+  background: var(--color-accent-soft);
+  font: 11px var(--font-mono);
+}
+
+.extension-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}

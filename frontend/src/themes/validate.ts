@@ -7,7 +7,7 @@ export function themeProblems(value: unknown): string[] {
   const theme = value as Partial<Theme> | null;
   if (!theme || typeof theme !== 'object') return ['not an object'];
   const problems: string[] = [];
-  if (!/^[a-z0-9][a-z0-9.-]*$/.test(theme.id ?? '')) problems.push('invalid id');
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(theme.id ?? '')) problems.push('invalid id');
   if (!theme.name) problems.push('missing name');
   if (theme.appearance !== 'light' && theme.appearance !== 'dark')
     problems.push('appearance must be "light" or "dark"');

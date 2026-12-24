@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use semver::Version;
 use serde::{Deserialize, Serialize};
 
 use crate::manifest::{Manifest, ManifestError, Permission, is_contained};
@@ -165,26 +166,45 @@ impl Registry {
         }
     }
 
-    /// Copies an extension folder into the registry. It starts disabled.
+    /// Copies an extension folder into the registry. A new extension starts disabled. A newer
+    /// version replaces the installed one and keeps what the user approved for it.
     pub fn install(&self, source: &Path) -> Result<Installed> {
         let manifest = self.load_manifest(source)?;
         let id = manifest.id();
         let target = self.directory.join(&id);
-        if target.exists() {
-            return Err(ExtensionError::AlreadyInstalled(id));
+        let update = target.exists();
+        if update {
+            // An installed copy that cannot be read counts as older than anything.
+            let newer = self.load_manifest(&target).map_or(true, |installed| {
+                Version::parse(&manifest.version).ok() > Version::parse(&installed.version).ok()
+            });
+            if !newer {
+                return Err(ExtensionError::AlreadyInstalled(id));
+            }
         }
         fs::create_dir_all(&self.directory)?;
         let staging = self.directory.join(format!(".installing-{id}"));
+        let previous = self.directory.join(format!(".replaced-{id}"));
         let _ = fs::remove_dir_all(&staging);
+        let _ = fs::remove_dir_all(&previous);
         let mut budget = (MAX_PACKAGE_BYTES, MAX_PACKAGE_FILES);
-        let copied = copy_package(source, &staging, &mut budget);
-        if let Err(error) = copied.and_then(|()| Ok(fs::rename(&staging, &target)?)) {
-            let _ = fs::remove_dir_all(&staging);
-            return Err(error);
-        }
+        let replaced = copy_package(source, &staging, &mut budget).and_then(|()| {
+            if update {
+                fs::rename(&target, &previous)?;
+            }
+            fs::rename(&staging, &target).map_err(|error| {
+                let _ = fs::rename(&previous, &target);
+                error.into()
+            })
+        });
+        let _ = fs::remove_dir_all(&staging);
+        let _ = fs::remove_dir_all(&previous);
+        replaced?;
         let mut states = self.states();
-        states.remove(&id);
-        self.save_states(&states)?;
+        if !update {
+            states.remove(&id);
+            self.save_states(&states)?;
+        }
         Ok(self.describe(manifest, &states))
     }
 
@@ -264,7 +284,8 @@ impl Registry {
             let name = component.as_os_str().to_string_lossy().to_lowercase();
             PROTECTED.contains(&name.as_str())
         });
-        if permission == Permission::WorkspaceWrite && protected {
+        // Changing an open editor ends up on disk too, so it is held to the same rule.
+        if permission != Permission::WorkspaceRead && protected {
             return Err(denied());
         }
         Ok(resolved)

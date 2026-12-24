@@ -60,9 +60,6 @@ pub async fn history_list(
 }
 
 #[tauri::command]
-pub async fn history_content(
-    state: State<'_, AppState>,
-    id: i64,
-) -> CommandResult<Option<String>> {
+pub async fn history_content(state: State<'_, AppState>, id: i64) -> CommandResult<Option<String>> {
     Ok(state.db.history_content(id)?)
 }

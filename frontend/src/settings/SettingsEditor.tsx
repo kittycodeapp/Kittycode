@@ -6,7 +6,13 @@ import { IconButton } from '../components/IconButton';
 import { api } from '../ipc';
 import { reportError } from '../state/ui';
 import { ThemeGallery } from '../themes/ThemeGallery';
-import { CATEGORIES, SETTINGS, type Category, type SettingDefinition } from './schema';
+import {
+  CATEGORIES,
+  SETTINGS,
+  useExtensionSettings,
+  type Category,
+  type SettingDefinition,
+} from './schema';
 import { read, updateSetting, useSettings } from './store';
 
 function Control({ definition }: { definition: SettingDefinition }) {
@@ -135,10 +141,12 @@ export function SettingsEditor() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category>('Appearance');
   const broken = useSettings((s) => s.broken);
+  const contributed = useExtensionSettings((s) => s.definitions);
+  const all = [...SETTINGS, ...contributed];
   const needle = query.trim().toLowerCase();
   const matches = (d: SettingDefinition) =>
     `${d.title} ${d.key} ${d.description ?? ''} ${d.category}`.toLowerCase().includes(needle);
-  const shown = needle ? CATEGORIES.filter((c) => SETTINGS.some((d) => d.category === c && matches(d))) : [category];
+  const shown = needle ? CATEGORIES.filter((c) => all.some((d) => d.category === c && matches(d))) : [category];
 
   return (
     <div className="page settings-page">
@@ -176,7 +184,7 @@ export function SettingsEditor() {
             <section key={c}>
               <h2>{c}</h2>
               <Extra category={c} />
-              {SETTINGS.filter(
+              {all.filter(
                 (d) => d.category === c && d.key !== 'workbench.colorTheme' && matches(d),
               ).map((d) => (
                 <Row key={d.key} definition={d} />

@@ -125,6 +125,7 @@ pub fn run() {
             extensions::ext_uninstall,
             extensions::ext_set_enabled,
             extensions::ext_read_asset,
+            extensions::ext_check_edit,
             extensions::ext_read_workspace,
             extensions::ext_write_workspace,
         ])

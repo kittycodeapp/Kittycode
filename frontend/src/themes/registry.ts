@@ -28,8 +28,8 @@ export const BUILTIN_THEMES: Theme[] = Object.values(files).sort(
 
 export const useThemes = create<{ themes: Theme[] }>(() => ({ themes: BUILTIN_THEMES }));
 
-export function findTheme(id: string): Theme {
-  const themes = useThemes.getState().themes;
+/** The theme with this id, or the default one if it is not there (any more). */
+export function findTheme(id: string, themes = useThemes.getState().themes): Theme {
   return themes.find((theme) => theme.id === id) ?? themes.find((t) => t.id === 'glass-pink')!;
 }
 

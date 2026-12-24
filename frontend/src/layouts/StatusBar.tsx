@@ -16,7 +16,7 @@ import { showChannel } from '../state/output';
 import { useProblemCount } from '../state/problems';
 import { quickPick, reportError } from '../state/ui';
 import { useWorkspace } from '../state/workspace';
-import { useThemes } from '../themes/registry';
+import { findTheme, useThemes } from '../themes/registry';
 import { useSetting } from '../settings/store';
 
 interface Position {
@@ -160,7 +160,7 @@ export function StatusBar() {
   const roots = useWorkspace((s) => s.roots);
   const trusted = useWorkspace((s) => s.trusted);
   const themeId = useSetting<string>('workbench.colorTheme');
-  const theme = useThemes((s) => s.themes.find((t) => t.id === themeId)?.name);
+  const theme = useThemes((s) => findTheme(themeId, s.themes).name);
   const debugging = useDebug((s) => s.status !== 'inactive');
   const pending = useKeymap((s) => s.pending && formatBinding(s.pending, s.platform));
   return (

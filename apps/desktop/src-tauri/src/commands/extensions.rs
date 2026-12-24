@@ -12,10 +12,7 @@ pub async fn ext_list(state: State<'_, AppState>) -> CommandResult<Listing> {
 }
 
 #[tauri::command]
-pub async fn ext_install(
-    state: State<'_, AppState>,
-    source: PathBuf,
-) -> CommandResult<Installed> {
+pub async fn ext_install(state: State<'_, AppState>, source: PathBuf) -> CommandResult<Installed> {
     Ok(lock(&state.extensions).install(&source)?)
 }
 
@@ -42,6 +39,19 @@ pub async fn ext_read_asset(
     Ok(lock(&state.extensions).read_asset(&id, &path)?)
 }
 
+/// Whether an extension may change the text of this file in the editor.
+#[tauri::command]
+pub async fn ext_check_edit(
+    window: Window,
+    state: State<'_, AppState>,
+    id: String,
+    path: PathBuf,
+) -> CommandResult<()> {
+    let roots = state.roots(window.label());
+    lock(&state.extensions).workspace_path(&id, Permission::EditorWrite, &roots, &path)?;
+    Ok(())
+}
+
 /// File access on behalf of an extension. The registry checks its permission and confines the
 /// path to the workspace.
 #[tauri::command]
@@ -52,12 +62,8 @@ pub async fn ext_read_workspace(
     path: PathBuf,
 ) -> CommandResult<String> {
     let roots = state.roots(window.label());
-    let path = lock(&state.extensions).workspace_path(
-        &id,
-        Permission::WorkspaceRead,
-        &roots,
-        &path,
-    )?;
+    let path =
+        lock(&state.extensions).workspace_path(&id, Permission::WorkspaceRead, &roots, &path)?;
     Ok(purrsmith_fs::read_text(&path)?.content)
 }
 
@@ -70,12 +76,8 @@ pub async fn ext_write_workspace(
     content: String,
 ) -> CommandResult<()> {
     let roots = state.roots(window.label());
-    let path = lock(&state.extensions).workspace_path(
-        &id,
-        Permission::WorkspaceWrite,
-        &roots,
-        &path,
-    )?;
+    let path =
+        lock(&state.extensions).workspace_path(&id, Permission::WorkspaceWrite, &roots, &path)?;
     if let Ok(previous) = purrsmith_fs::read_text(&path) {
         let _ = state
             .db

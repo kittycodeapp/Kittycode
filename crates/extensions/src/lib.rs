@@ -1,7 +1,9 @@
 //! Extension packages: manifest validation, installation and permission checks.
 //!
-//! Extension code runs in a Web Worker without any IPC access. Everything it asks for goes
-//! through the host, and the checks that matter are enforced here, not in the UI.
+//! Extension code runs in a Web Worker and reaches the IDE only by sending messages to its
+//! host in the window. File access on its behalf is checked here. The permissions concerning
+//! the editor and notifications exist only inside the window and are enforced by the host;
+//! see `frontend/src/extensions/host.ts`.
 
 mod manifest;
 mod registry;

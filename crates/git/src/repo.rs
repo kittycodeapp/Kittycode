@@ -6,7 +6,7 @@ use serde::Serialize;
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 
-use crate::parse::{self, BlameLine, Branch, Commit, Status, CommitFile};
+use crate::parse::{self, BlameLine, Branch, Commit, CommitFile, Status};
 
 #[derive(Debug, thiserror::Error, Serialize)]
 #[serde(tag = "kind", content = "message", rename_all = "camelCase")]

@@ -1,0 +1,18 @@
+{
+  "publisher": "examples",
+  "name": "sunrise",
+  "version": "1.0.0",
+  "displayName": "Sunrise Theme",
+  "description": "A warm light theme. Adds a theme without running any code.",
+  "license": "MIT",
+  "engines": {
+    "purrsmith": ">=0.1.0"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "path": "sunrise.json"
+      }
+    ]
+  }
+}

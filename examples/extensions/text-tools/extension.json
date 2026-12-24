@@ -1,0 +1,37 @@
+{
+  "publisher": "examples",
+  "name": "text-tools",
+  "version": "1.0.0",
+  "displayName": "Text Tools",
+  "description": "Sorts the selected lines and counts words.",
+  "license": "MIT",
+  "engines": {
+    "purrsmith": ">=0.1.0"
+  },
+  "main": "main.js",
+  "permissions": [
+    "editor.read",
+    "editor.write",
+    "notifications"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "examples.text-tools.sortLines",
+        "title": "Sort Selected Lines"
+      },
+      {
+        "command": "examples.text-tools.countWords",
+        "title": "Count Words"
+      }
+    ],
+    "configuration": [
+      {
+        "key": "examples.text-tools.ignoreCase",
+        "type": "boolean",
+        "default": true,
+        "title": "Ignore case when sorting"
+      }
+    ]
+  }
+}

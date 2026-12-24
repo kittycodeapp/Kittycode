@@ -30,6 +30,7 @@ import {
   startDebugging,
   stopDebugging,
 } from '../debug/store';
+import { installFromFolder } from '../extensions/store';
 import { api } from '../ipc';
 import { restartLanguageServers } from '../lsp/manager';
 import { basename, dirname } from '../lib/paths';
@@ -229,6 +230,10 @@ export function registerWorkbenchCommands(): void {
     ),
     command('workbench.actions.view.problems', View, 'Show Problems', () => showView('problems')),
     command('workbench.view.debug', View, 'Show Run and Debug', () => showView('debug')),
+    command('workbench.view.extensions', View, 'Show Extensions', () => showView('extensions')),
+    command('workbench.extensions.action.installFromFolder', 'Extensions',
+      'Install from Folder…', () => installFromFolder(),
+    ),
     command('workbench.debug.action.toggleRepl', View, 'Show Debug Console', () =>
       showView('debugConsole'),
     ),

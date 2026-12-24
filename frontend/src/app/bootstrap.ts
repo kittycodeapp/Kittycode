@@ -13,6 +13,7 @@ import { initDebugEditor } from '../debug/editor';
 import { initDebugger, isDebugging } from '../debug/store';
 import { initGitEditor } from '../git/editor';
 import { initGit } from '../git/store';
+import { initExtensions } from '../extensions/store';
 import { initLanguageServers } from '../lsp/manager';
 import { initSearch } from '../search/store';
 import { api, type AppInfo } from '../ipc';
@@ -113,6 +114,7 @@ export async function bootstrap(): Promise<AppInfo> {
   initTerminals();
   initSession(primary);
   await initLanguageServers();
+  await initExtensions();
   await persistLayout();
   await wireWindow();
 

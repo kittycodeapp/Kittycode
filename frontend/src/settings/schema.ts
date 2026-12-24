@@ -1,3 +1,5 @@
+import { create } from 'zustand';
+
 /** Every setting the IDE has. The settings screen is generated from this list. */
 export const CATEGORIES = [
   'Appearance',
@@ -145,6 +147,22 @@ export const SETTINGS: SettingDefinition[] = [
 ];
 
 export const DEFINITIONS = new Map(SETTINGS.map((setting) => [setting.key, setting]));
+
+/** The settings of the enabled extensions, shown after the built in ones. */
+export const useExtensionSettings = create<{ definitions: SettingDefinition[] }>(() => ({
+  definitions: [],
+}));
+
+/** Replaces the extensions' settings. A key that is already taken is left out. */
+export function setExtensionSettings(candidates: SettingDefinition[]): void {
+  for (const { key } of useExtensionSettings.getState().definitions) DEFINITIONS.delete(key);
+  const definitions = candidates.filter((candidate) => {
+    if (DEFINITIONS.has(candidate.key)) return false;
+    DEFINITIONS.set(candidate.key, candidate);
+    return true;
+  });
+  useExtensionSettings.setState({ definitions });
+}
 
 /** Returns `value` if it is acceptable for the setting, otherwise the default. */
 export function sanitize(definition: SettingDefinition, value: unknown): SettingValue {

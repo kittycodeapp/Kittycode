@@ -2,6 +2,7 @@
 import { DebugConsole, DebugConsoleActions } from '../debug/DebugConsole';
 import { DebugActions, DebugView } from '../debug/DebugView';
 import { ExplorerActions, Explorer } from '../explorer/Explorer';
+import { ExtensionActions, ExtensionsView } from '../extensions/ExtensionsView';
 import { GitActions, GitView } from '../git/GitView';
 import { SearchView } from '../search/SearchView';
 import { TerminalActions, TerminalView } from '../terminal/TerminalView';
@@ -24,6 +25,7 @@ export const VIEWS: Partial<Record<ViewId, ViewDefinition>> = {
   scm: view('scm', GitView, GitActions),
   debug: view('debug', DebugView, DebugActions),
   debugConsole: view('debugConsole', DebugConsole, DebugConsoleActions),
+  extensions: view('extensions', ExtensionsView, ExtensionActions),
   terminal: view('terminal', TerminalView, TerminalActions),
   problems: view('problems', ProblemsView),
   output: view('output', OutputView, OutputActions),

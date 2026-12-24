@@ -1,7 +1,7 @@
 /** Cards that preview each theme with its own colors. */
 import { Check } from 'lucide-react';
 import { updateSetting, useSetting } from '../settings/store';
-import { useThemes } from './registry';
+import { findTheme, useThemes } from './registry';
 import type { Theme } from './types';
 
 function Preview({ theme }: { theme: Theme }) {
@@ -33,7 +33,8 @@ function Preview({ theme }: { theme: Theme }) {
 
 export function ThemeGallery() {
   const themes = useThemes((s) => s.themes);
-  const active = useSetting<string>('workbench.colorTheme');
+  const chosen = useSetting<string>('workbench.colorTheme');
+  const active = findTheme(chosen, themes).id;
   return (
     <div className="theme-gallery" role="radiogroup" aria-label="Color theme">
       {themes.map((theme) => (

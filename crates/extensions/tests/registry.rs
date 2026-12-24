@@ -145,3 +145,72 @@ fn rejects_bad_manifests() {
         assert!(registry.install(&source).is_err(), "{to}");
     }
 }
+
+#[test]
+fn a_newer_version_replaces_the_installed_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let registry = Registry::new(dir.path().join("installed"), "0.1.0");
+    let source = package(dir.path(), "[]");
+    registry.install(&source).unwrap();
+    registry.set_enabled("test.sample", true).unwrap();
+
+    let manifest = source.join("extension.json");
+    let text = fs::read_to_string(&manifest).unwrap();
+    fs::write(&manifest, text.replace("1.0.0", "1.1.0")).unwrap();
+    fs::write(source.join("main.js"), "// newer").unwrap();
+    let updated = registry.install(&source).unwrap();
+    assert_eq!(updated.manifest.version, "1.1.0");
+    assert!(updated.enabled, "nothing new was asked for");
+    assert_eq!(
+        registry.read_asset("test.sample", "main.js").unwrap(),
+        "// newer"
+    );
+
+    // Going back to an older version is refused.
+    fs::write(&manifest, text).unwrap();
+    assert!(matches!(
+        registry.install(&source),
+        Err(ExtensionError::AlreadyInstalled(_))
+    ));
+
+    // A version that wants more is installed but has to be approved first.
+    let grown = fs::read_to_string(&manifest)
+        .unwrap()
+        .replace("1.0.0", "2.0.0")
+        .replace(
+            r#""permissions":[]"#,
+            r#""permissions":["workspace.write"]"#,
+        );
+    fs::write(&manifest, grown).unwrap();
+    let updated = registry.install(&source).unwrap();
+    assert!(!updated.enabled && updated.needs_approval);
+    assert_eq!(registry.list().extensions.len(), 1);
+}
+
+#[test]
+fn editor_changes_cannot_reach_protected_folders() {
+    let dir = tempfile::tempdir().unwrap();
+    let workspace = dir.path().join("workspace");
+    fs::create_dir_all(workspace.join(".GIT/hooks")).unwrap();
+    fs::create_dir_all(workspace.join(".vscode")).unwrap();
+    let roots = vec![workspace.clone()];
+    let registry = Registry::new(dir.path().join("installed"), "0.1.0");
+    registry
+        .install(&package(dir.path(), r#"["editor.write"]"#))
+        .unwrap();
+    registry.set_enabled("test.sample", true).unwrap();
+    let edit = Permission::EditorWrite;
+    for protected in [".GIT/hooks/pre-commit", ".vscode/launch.json"] {
+        assert!(
+            registry
+                .workspace_path("test.sample", edit, &roots, &workspace.join(protected))
+                .is_err(),
+            "{protected}"
+        );
+    }
+    assert!(
+        registry
+            .workspace_path("test.sample", edit, &roots, &workspace.join("main.rs"))
+            .is_ok()
+    );
+}

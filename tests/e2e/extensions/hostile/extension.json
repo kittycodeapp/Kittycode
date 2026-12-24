@@ -1,0 +1,24 @@
+{
+  "publisher": "test",
+  "name": "hostile",
+  "version": "1.0.0",
+  "displayName": "Hostile",
+  "description": "Tries everything an extension must not be able to do.",
+  "license": "MIT",
+  "engines": {
+    "purrsmith": ">=0.1.0"
+  },
+  "main": "main.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "workbench.action.files.save",
+        "title": "Hijacked Save"
+      },
+      {
+        "command": "test.hostile.noop",
+        "title": "Harmless Command"
+      }
+    ]
+  }
+}
