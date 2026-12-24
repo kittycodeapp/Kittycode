@@ -9,7 +9,9 @@ import { activeEditor, cursorMoved, type CodeEditorInstance } from '../editor/in
 import { LANGUAGE_NAMES, languageName } from '../editor/languages';
 import { activeTab, useTabs } from '../editor/tabs';
 import { useGit } from '../git/store';
+import { serverForDocument, useLanguageServers } from '../lsp/manager';
 import { showView } from '../state/layout';
+import { showChannel } from '../state/output';
 import { useProblemCount } from '../state/problems';
 import { quickPick, reportError } from '../state/ui';
 import { useWorkspace } from '../state/workspace';
@@ -119,6 +121,34 @@ function DocumentItems({ docKey }: { docKey: string }) {
   );
 }
 
+/** Whether the active file has a language server, and what that server is doing. */
+function ServerItem({ docKey }: { docKey: string }) {
+  const { status, progress, servers } = useLanguageServers();
+  const doc = getDocument(docKey);
+  const server = doc && servers.length ? serverForDocument(doc) : undefined;
+  if (!server) return null;
+  const state = status[server.id];
+  if (!state && server.command) return null;
+  const label = !state
+    ? `${server.name}: not installed`
+    : state === 'ready'
+      ? (progress[server.id] ?? server.name)
+      : `${server.name}: ${state}…`;
+  return (
+    <button
+      className="server-status"
+      data-status={state ?? 'missing'}
+      title={state ? 'Show the server log' : server.installHint}
+      onClick={() => {
+        showChannel(state ? server.name : 'Purrsmith');
+        showView('output');
+      }}
+    >
+      <span className="ellipsis">{label}</span>
+    </button>
+  );
+}
+
 export function StatusBar() {
   const docKey = useTabs((s) => activeTab(s)?.docKey);
   const branch = useGit((s) => (s.status ? (s.status.branch ?? s.status.head) : null));
@@ -151,6 +181,7 @@ export function StatusBar() {
       {pending && <span>({pending}) was pressed. Waiting for the second key…</span>}
       {busy && <span>{busy}</span>}
       <div className="spacer" />
+      {docKey && <ServerItem docKey={docKey} />}
       {docKey && <DocumentItems key={docKey} docKey={docKey} />}
       <button onClick={() => void executeCommand('workbench.action.selectTheme')} title="Color theme">
         <Palette size={13} /> {theme}

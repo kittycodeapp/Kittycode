@@ -11,6 +11,7 @@ import { setupMonaco } from '../editor/setup';
 import { initExplorer } from '../explorer/store';
 import { initGitEditor } from '../git/editor';
 import { initGit } from '../git/store';
+import { initLanguageServers } from '../lsp/manager';
 import { initSearch } from '../search/store';
 import { api, type AppInfo } from '../ipc';
 import { loadSettings, setting, useSettings } from '../settings/store';
@@ -107,6 +108,7 @@ export async function bootstrap(): Promise<AppInfo> {
   initSearch();
   initTerminals();
   initSession(primary);
+  await initLanguageServers();
   await persistLayout();
   await wireWindow();
 

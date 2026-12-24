@@ -40,7 +40,8 @@ export class Driver {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const { value } = await response.json();
-    if (!response.ok) throw new Error(`${method} ${path}: ${value?.message ?? response.status}`);
+    if (!response.ok)
+      throw new Error(`${method} ${path}: ${value?.error ?? response.status} ${value?.message ?? ''}`);
     return value;
   }
 
@@ -89,23 +90,33 @@ export class Driver {
       const [selector, text] = arguments;
       return [...document.querySelectorAll(selector)]
         .find((el) => !text || el.textContent.replaceAll('\\u00a0', ' ').includes(text)) ?? null;`;
-    const element = await this.waitFor(find, {
-      args: [selector, text ?? null],
-      what: `${selector} "${text ?? ''}"`,
-    });
-    if (button === 0 && !pointer) await this.call('POST', `/element/${element[ELEMENT]}/click`, {});
-    else
-      await this.actions([
-        {
-          type: 'pointer',
-          id: 'mouse',
-          actions: [
-            { type: 'pointerMove', origin: element, x: 0, y: 0 },
-            { type: 'pointerDown', button },
-            { type: 'pointerUp', button },
-          ],
-        },
-      ]);
+    for (let attempt = 1; ; attempt++) {
+      const element = await this.waitFor(find, {
+        args: [selector, text ?? null],
+        what: `${selector} "${text ?? ''}"`,
+      });
+      try {
+        if (button === 0 && !pointer)
+          await this.call('POST', `/element/${element[ELEMENT]}/click`, {});
+        else
+          await this.actions([
+            {
+              type: 'pointer',
+              id: 'mouse',
+              actions: [
+                { type: 'pointerMove', origin: element, x: 0, y: 0 },
+                { type: 'pointerDown', button },
+                { type: 'pointerUp', button },
+              ],
+            },
+          ]);
+        return;
+      } catch (error) {
+        // The view can redraw the element between finding and clicking it.
+        if (attempt === 4 || !/stale element/.test(error.message)) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+    }
   }
 
   async actions(actions) {

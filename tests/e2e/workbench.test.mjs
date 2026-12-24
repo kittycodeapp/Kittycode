@@ -167,6 +167,10 @@ describe('workbench', { concurrency: false }, () => {
 
   it('has not logged any errors', async () => {
     const errors = await driver.execute('return window.__errors');
-    assert.deepEqual(errors, []);
+    // Monaco's clipboard workaround for WebKit starts a clipboard write on every click and key
+    // press and logs when the web view refuses it or the next event cancels it. Driven by
+    // WebDriver this happens depending on timing; nothing else is allowed.
+    const clipboardNoise = /NotAllowedError: The request is not allowed|^Canceled: Canceled$/;
+    assert.deepEqual(errors.filter((error) => !clipboardNoise.test(error)), []);
   });
 });

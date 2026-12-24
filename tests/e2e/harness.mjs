@@ -119,6 +119,20 @@ export async function launch({ port = 4444 } = {}) {
     stdio: ['ignore', 'inherit', 'inherit'],
     detached: true,
   });
+  const stopServer = () => {
+    try {
+      process.kill(-server.pid, 'SIGKILL');
+    } catch {
+      // Already gone.
+    }
+  };
+  // An interrupted run must not leave the driver behind: it would block the next one.
+  process.once('exit', stopServer);
+  for (const signal of ['SIGINT', 'SIGTERM'])
+    process.once(signal, () => {
+      stopServer();
+      process.exit(1);
+    });
   const driver = new Driver(`http://127.0.0.1:${port}`);
   const end = Date.now() + 15000;
   for (;;) {
@@ -139,11 +153,7 @@ export async function launch({ port = 4444 } = {}) {
       // A window that asks about unsaved files must not keep the test run alive.
       const patience = new Promise((resolve) => setTimeout(resolve, 5000).unref());
       await Promise.race([driver.stop().catch(() => {}), patience]);
-      try {
-        process.kill(-server.pid, 'SIGKILL');
-      } catch {
-        // Already gone.
-      }
+      stopServer();
       await rm(work, { recursive: true, force: true });
     },
   };

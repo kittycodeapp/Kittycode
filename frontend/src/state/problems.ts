@@ -22,30 +22,45 @@ const SEVERITY: Record<number, Problem['severity']> = {
   [monaco.MarkerSeverity.Hint]: 'hint',
 };
 
-export function watchMarkers(): void {
-  let scheduled = false;
-  monaco.editor.onDidChangeMarkers(() => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
-      const problems = monaco.editor
-        .getModelMarkers({})
-        .filter((m) => m.resource.scheme === 'file' && m.severity > monaco.MarkerSeverity.Hint)
-        .map((m) => ({
-          uri: m.resource.toString(),
-          path: m.resource.path,
-          line: m.startLineNumber,
-          column: m.startColumn,
-          endColumn: m.endLineNumber === m.startLineNumber ? m.endColumn : m.startColumn,
-          severity: SEVERITY[m.severity]!,
-          message: m.message,
-          source: m.source ?? m.owner,
-        }))
-        .sort((a, b) => a.path.localeCompare(b.path) || b.severity.localeCompare(a.severity) || a.line - b.line);
-      useProblems.setState({ problems });
-    });
+/** Problems reported for files without a model, by source and file. */
+const external = new Map<string, Problem[]>();
+let scheduled = false;
+
+function refresh(): void {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => {
+    scheduled = false;
+    const open = monaco.editor
+      .getModelMarkers({})
+      .filter((m) => m.resource.scheme === 'file' && m.severity > monaco.MarkerSeverity.Hint)
+      .map((m) => ({
+        uri: m.resource.toString(),
+        path: m.resource.path,
+        line: m.startLineNumber,
+        column: m.startColumn,
+        endColumn: m.endLineNumber === m.startLineNumber ? m.endColumn : m.startColumn,
+        severity: SEVERITY[m.severity]!,
+        message: m.message,
+        source: m.source ?? m.owner,
+      }));
+    const problems = [...open, ...[...external.values()].flat()].sort(
+      (a, b) =>
+        a.path.localeCompare(b.path) || a.severity.localeCompare(b.severity) || a.line - b.line,
+    );
+    useProblems.setState({ problems });
   });
+}
+
+export function setExternalProblems(source: string, uri: string, problems: Problem[]): void {
+  const key = `${source}\0${uri}`;
+  if (problems.length) external.set(key, problems);
+  else if (!external.delete(key)) return;
+  refresh();
+}
+
+export function watchMarkers(): void {
+  monaco.editor.onDidChangeMarkers(refresh);
 }
 
 export function useProblemCount() {

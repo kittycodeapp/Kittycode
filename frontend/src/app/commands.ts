@@ -21,6 +21,7 @@ import { focusSearch } from '../search/store';
 import { activeEditor } from '../editor/instances';
 import { activeTab, activateTab, groupOrder, splitGroup, useTabs } from '../editor/tabs';
 import { api } from '../ipc';
+import { restartLanguageServers } from '../lsp/manager';
 import { basename, dirname } from '../lib/paths';
 import { updateSetting, setting } from '../settings/store';
 import { showView, toggleContainer, toggleView, isViewVisible } from '../state/layout';
@@ -201,6 +202,9 @@ export function registerWorkbenchCommands(): void {
     command('workbench.view.search', View, 'Search in Files', () => focusSearch()),
     command('workbench.action.replaceInFiles', View, 'Replace in Files', () => focusSearch(true)),
     command('workbench.view.scm', View, 'Show Source Control', () => showView('scm')),
+    command('purrsmith.restartLanguageServers', 'Language', 'Restart Language Servers', () =>
+      restartLanguageServers(),
+    ),
     command('git.checkout', 'Git', 'Switch Branch…', git.checkout),
     command('git.createBranch', 'Git', 'Create Branch…', git.createBranch),
     command('git.merge', 'Git', 'Merge Branch…', git.merge),

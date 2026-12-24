@@ -298,3 +298,7 @@
     display: none;
   }
 }
+
+.status-bar .server-status {
+  max-width: 340px;
+}

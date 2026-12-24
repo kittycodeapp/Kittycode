@@ -99,6 +99,16 @@ export function openTab(tab: Tab, options: { groupId?: string; preview?: boolean
   useTabs.setState({ activeGroup: groupId });
 }
 
+/** Adds a tab to the active group without switching to it. */
+export function addBackgroundTab(tab: Tab) {
+  if (allTabs().some((t) => t.id === tab.id)) return;
+  updateGroup(useTabs.getState().activeGroup, (group) => ({
+    ...group,
+    tabs: [...group.tabs, tab],
+    active: group.active ?? tab.id,
+  }));
+}
+
 export function activateTab(groupId: string, tabId: string) {
   updateGroup(groupId, (group) => ({ ...group, active: tabId }));
   useTabs.setState({ activeGroup: groupId });

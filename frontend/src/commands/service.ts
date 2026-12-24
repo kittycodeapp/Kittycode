@@ -106,9 +106,12 @@ export function installKeyHandler(isDebugging: () => boolean): () => void {
     if (!chords.length) return;
     const context = contextOf(event.target, isDebugging());
 
-    // Text fields keep their own editing keys.
+    // Text fields keep their own editing keys, also the ones inside the editor (find,
+    // rename). The editor's own hidden text areas are not text fields in that sense.
     const textField =
-      !context.editor && !context.terminal && !!element?.closest?.('input, textarea, select');
+      !context.terminal &&
+      !!element?.closest?.('input, textarea, select') &&
+      !element.matches('.inputarea, .ime-text-area');
 
     const result = resolveKey(keymap, chords, context, pending);
     if (pending) reset();
