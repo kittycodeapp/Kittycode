@@ -1,0 +1,162 @@
+/*
+ * Purrsmith's design language: soft floating cards on a glow. Colors, radius and blur come
+ * from the active theme (see the theme.json files under themes); nothing is tied to one theme.
+ */
+:root {
+  --font-ui: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', Menlo, monospace;
+  --font-brand: 'Fredoka Variable', var(--font-ui);
+  --ui-font-size: 13px;
+  --gap: 6px;
+  --radius-small: calc(var(--radius) * 0.5);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 8px 24px rgb(0 0 0 / 0.14);
+  --shadow-popup: 0 8px 20px rgb(0 0 0 / 0.24), 0 24px 64px rgb(0 0 0 / 0.3);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-appearance='light'] {
+  --shadow: 0 1px 2px rgb(60 30 50 / 0.06), 0 6px 20px rgb(60 30 50 / 0.07);
+  --shadow-popup: 0 8px 20px rgb(60 30 50 / 0.12), 0 20px 48px rgb(60 30 50 / 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--ui-font-size) / 1.45 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+/* The glow behind the cards. A separate layer, so it never repaints with the content. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--backdrop);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+::selection {
+  background: var(--color-selection);
+}
+
+.selectable {
+  user-select: text;
+  cursor: text;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+mark {
+  background: none;
+  color: var(--color-accent);
+  font-weight: 650;
+}
+
+kbd {
+  font: 0.85em var(--font-ui);
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--color-border);
+  background: var(--color-input);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.spacer {
+  flex: 1;
+}
+.warning {
+  color: var(--color-warning);
+}
+.error {
+  color: var(--color-error);
+}
+.info {
+  color: var(--color-info);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-text-muted) 24%, transparent);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+}
+
+.no-motion *,
+.no-motion *::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

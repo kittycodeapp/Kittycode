@@ -116,7 +116,8 @@ pub async fn fs_read(path: PathBuf) -> CommandResult<TextFile> {
     blocking(move || Ok(purrsmith_fs::read_text(&path)?)).await
 }
 
-/// Saves a file and records both the previous and the new contents in the local file history.
+/// Saves a file. With `record_history`, the previous and the new contents go into the local
+/// file history.
 #[tauri::command]
 pub async fn fs_write(
     app: AppHandle,
@@ -124,17 +125,23 @@ pub async fn fs_write(
     content: String,
     bom: bool,
     expected_stamp: Option<String>,
+    record_history: bool,
 ) -> CommandResult<String> {
     blocking(move || {
         let state = app.state::<AppState>();
-        let previous = purrsmith_fs::read_text(&path).ok().map(|file| file.content);
+        let previous = record_history
+            .then(|| purrsmith_fs::read_text(&path).ok())
+            .flatten()
+            .map(|file| file.content);
         let stamp = purrsmith_fs::write_text(&path, &content, bom, expected_stamp.as_deref())?;
         let key = path.to_string_lossy();
         // History is a convenience: failing to record it must not fail the save.
         if let Some(previous) = previous {
             let _ = state.db.record_history(&key, &previous);
         }
-        let _ = state.db.record_history(&key, &content);
+        if record_history {
+            let _ = state.db.record_history(&key, &content);
+        }
         Ok(stamp)
     })
     .await

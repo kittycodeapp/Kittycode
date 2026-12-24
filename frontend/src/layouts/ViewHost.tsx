@@ -1,0 +1,22 @@
+/** The views that can be shown in the side bar and the panel. */
+import { ExplorerActions, Explorer } from '../explorer/Explorer';
+import { TerminalActions, TerminalView } from '../terminal/TerminalView';
+import { ProblemsView } from './ProblemsView';
+import { OutputActions, OutputView } from './OutputView';
+import type { ViewId } from '../state/layout';
+import type { ViewDefinition } from './views';
+import { VIEW_META } from './views';
+
+const view = (
+  id: ViewId,
+  component: ViewDefinition['component'],
+  actions?: ViewDefinition['actions'],
+): ViewDefinition => ({ ...VIEW_META[id], component, actions });
+
+/** A view appears in the activity bar and the panel only once it is listed here. */
+export const VIEWS: Partial<Record<ViewId, ViewDefinition>> = {
+  explorer: view('explorer', Explorer, ExplorerActions),
+  terminal: view('terminal', TerminalView, TerminalActions),
+  problems: view('problems', ProblemsView),
+  output: view('output', OutputView, OutputActions),
+};

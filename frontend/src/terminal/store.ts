@@ -1,0 +1,226 @@
+/** Terminal sessions: one xterm instance per backend shell, grouped into tabs with splits. */
+import { readText, writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { openUrl } from '@tauri-apps/plugin-opener';
+import { FitAddon } from '@xterm/addon-fit';
+import { SearchAddon } from '@xterm/addon-search';
+import { WebLinksAddon } from '@xterm/addon-web-links';
+import { Terminal } from '@xterm/xterm';
+import { create } from 'zustand';
+import { api, type TerminalOptions } from '../ipc';
+import { setting, useSettings } from '../settings/store';
+import { showView } from '../state/layout';
+import { reportError } from '../state/ui';
+import { useWorkspace } from '../state/workspace';
+import { currentTheme, themeApplied } from '../themes/apply';
+
+export interface Session {
+  id: string;
+  title: string;
+  cwd: string | undefined;
+  term: Terminal;
+  fit: FitAddon;
+  search: SearchAddon;
+  /** The element xterm draws into; it is moved between containers as views change. */
+  element: HTMLDivElement;
+  backend: number | null;
+  exited: boolean;
+}
+
+export interface TerminalTab {
+  id: string;
+  sessions: string[];
+}
+
+interface TerminalState {
+  sessions: Record<string, Session>;
+  tabs: TerminalTab[];
+  activeTab: string | null;
+  activeSession: string | null;
+  finding: boolean;
+}
+
+export const useTerminals = create<TerminalState>(() => ({
+  sessions: {},
+  tabs: [],
+  activeTab: null,
+  activeSession: null,
+  finding: false,
+}));
+
+let counter = 0;
+
+function xtermTheme() {
+  const { selection, ...colors } = currentTheme().terminal;
+  return { ...colors, cursorAccent: colors.background, selectionBackground: selection };
+}
+
+function xtermOptions() {
+  return {
+    fontFamily: setting.string('terminal.fontFamily'),
+    fontSize: setting.number('terminal.fontSize'),
+    scrollback: setting.number('terminal.scrollback'),
+    cursorStyle: setting.string('terminal.cursorStyle') as 'bar' | 'block' | 'underline',
+    cursorBlink: setting.boolean('terminal.cursorBlink'),
+    theme: xtermTheme(),
+  };
+}
+
+export interface NewTerminal {
+  /** Runs this command in the shell instead of starting an interactive one. */
+  command?: string;
+  cwd?: string;
+  title?: string;
+  env?: Record<string, string>;
+  /** Adds the terminal beside the active one. */
+  split?: boolean;
+}
+
+export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
+  showView('terminal');
+  // Fonts must be ready before xterm measures its cells.
+  await document.fonts.ready;
+  const id = `t${++counter}`;
+  const element = document.createElement('div');
+  element.className = 'terminal-host';
+  const term = new Terminal({
+    ...xtermOptions(),
+    allowProposedApi: true,
+    macOptionIsMeta: false,
+  });
+  const fit = new FitAddon();
+  const search = new SearchAddon();
+  term.loadAddon(fit);
+  term.loadAddon(search);
+  term.loadAddon(new WebLinksAddon((_event, url) => void openUrl(url).catch(reportError)));
+
+  const cwd = options.cwd ?? useWorkspace.getState().roots[0];
+  const shell = setting.string('terminal.shell') || undefined;
+  const session: Session = {
+    id,
+    title: options.title ?? (shell ?? 'shell').split('/').pop()!,
+    cwd,
+    term,
+    fit,
+    search,
+    element,
+    backend: null,
+    exited: false,
+  };
+
+  useTerminals.setState((state) => {
+    const tabs = [...state.tabs];
+    const current = tabs.findIndex((t) => t.id === state.activeTab);
+    let activeTab = state.activeTab;
+    if (options.split && current >= 0) {
+      tabs[current] = { ...tabs[current]!, sessions: [...tabs[current]!.sessions, id] };
+    } else {
+      activeTab = `tab-${id}`;
+      tabs.push({ id: activeTab, sessions: [id] });
+    }
+    return {
+      sessions: { ...state.sessions, [id]: session },
+      tabs,
+      activeTab,
+      activeSession: id,
+    };
+  });
+
+  const spawn: TerminalOptions = {
+    shell,
+    command: options.command,
+    cwd,
+    env: options.env,
+    cols: 100,
+    rows: 24,
+  };
+  try {
+    session.backend = await api.terminal.spawn(
+      spawn,
+      (data) => {
+        // Acknowledging after xterm has processed the data throttles runaway programs.
+        term.write(data, () => {
+          if (session.backend !== null)
+            void api.terminal.ack(session.backend, data.byteLength).catch(() => {});
+        });
+      },
+      (code) => {
+        session.exited = true;
+        // A task keeps its output visible; a shell that was left with `exit` closes.
+        if (options.command || (code !== 0 && code !== null))
+          term.write(`\r\n\x1b[2m[process exited with code ${code ?? 'unknown'}]\x1b[0m\r\n`);
+        else closeSession(id);
+      },
+    );
+    term.onData((data) => {
+      if (!session.exited) void api.terminal.write(session.backend!, data).catch(reportError);
+    });
+    term.onResize(({ cols, rows }) => {
+      if (!session.exited) void api.terminal.resize(session.backend!, cols, rows).catch(() => {});
+    });
+    // The view may have been laid out while the shell was starting.
+    void api.terminal.resize(session.backend, term.cols, term.rows).catch(() => {});
+  } catch (error) {
+    reportError(error, 'Could not start the terminal');
+    closeSession(id);
+  }
+  term.onTitleChange((title) => {
+    if (options.title || !title) return;
+    session.title = title;
+    useTerminals.setState((s) => ({ sessions: { ...s.sessions } }));
+  });
+  term.onSelectionChange(() => {
+    if (setting.boolean('terminal.copyOnSelection') && term.hasSelection())
+      void writeText(term.getSelection()).catch(reportError);
+  });
+  return session;
+}
+
+export function closeSession(id: string): void {
+  const session = useTerminals.getState().sessions[id];
+  if (!session) return;
+  if (session.backend !== null && !session.exited)
+    void api.terminal.kill(session.backend).catch(() => {});
+  session.term.dispose();
+  session.element.remove();
+  useTerminals.setState((state) => {
+    const sessions = { ...state.sessions };
+    delete sessions[id];
+    const index = state.tabs.findIndex((t) => t.sessions.includes(id));
+    const tabs = state.tabs
+      .map((t) => ({ ...t, sessions: t.sessions.filter((s) => s !== id) }))
+      .filter((t) => t.sessions.length);
+    let { activeTab, activeSession } = state;
+    if (!tabs.some((t) => t.id === activeTab))
+      activeTab = (tabs[index] ?? tabs.at(-1))?.id ?? null;
+    if (activeSession === id)
+      activeSession = tabs.find((t) => t.id === activeTab)?.sessions.at(-1) ?? null;
+    return { sessions, tabs, activeTab, activeSession, finding: state.finding && !!activeSession };
+  });
+}
+
+export function activeSession(): Session | undefined {
+  const { sessions, activeSession } = useTerminals.getState();
+  return activeSession ? sessions[activeSession] : undefined;
+}
+
+export async function copySelection(): Promise<void> {
+  const selection = activeSession()?.term.getSelection();
+  if (selection) await writeText(selection);
+}
+
+export async function pasteClipboard(): Promise<void> {
+  const session = activeSession();
+  if (session) session.term.paste(await readText());
+}
+
+export function initTerminals(): void {
+  const restyle = () => {
+    const options = xtermOptions();
+    for (const session of Object.values(useTerminals.getState().sessions)) {
+      Object.assign(session.term.options, options);
+      if (session.element.isConnected && session.element.clientWidth) session.fit.fit();
+    }
+  };
+  useSettings.subscribe(restyle);
+  themeApplied.on(restyle);
+}

@@ -1,0 +1,282 @@
+/** Registers every command of the workbench. Menus, keys, palette and buttons all run these. */
+import { getCurrentWebview } from '@tauri-apps/api/webview';
+import { getAllWindows } from '@tauri-apps/api/window';
+import { registerCommands, type Command } from '../commands/registry';
+import {
+  closeActiveTab,
+  closeAllTabs,
+  newUntitled,
+  openDiff,
+  openFile,
+  openFileDialog,
+  openPage,
+  reopenClosedTab,
+  saveActive,
+  saveAll,
+} from '../editor/actions';
+import { documentTitle, openDocument } from '../editor/documents';
+import { activeEditor } from '../editor/instances';
+import { activeTab, activateTab, groupOrder, splitGroup, useTabs } from '../editor/tabs';
+import { api } from '../ipc';
+import { basename, dirname } from '../lib/paths';
+import { updateSetting, setting } from '../settings/store';
+import { showView, toggleContainer, toggleView, isViewVisible } from '../state/layout';
+import { showChannel } from '../state/output';
+import { closePalette, confirm, notify, openPalette, quickPick, reportError } from '../state/ui';
+import {
+  addFolderDialog,
+  openFolderDialog,
+  setRoots,
+  setTrust,
+  requestTrust,
+  useWorkspace,
+} from '../state/workspace';
+import { applyTheme } from '../themes/apply';
+import { useThemes } from '../themes/registry';
+import {
+  activeSession,
+  closeSession,
+  copySelection,
+  newTerminal,
+  pasteClipboard,
+  useTerminals,
+} from '../terminal/store';
+
+const command = (
+  id: string,
+  category: string,
+  title: string,
+  run: Command['run'],
+  extra: Partial<Command> = {},
+): Command => ({ id, category, title, run, ...extra });
+
+/** Commands that Monaco implements; they act on the active editor. */
+const EDITOR_COMMANDS: [id: string, title: string][] = [
+  ['undo', 'Undo'],
+  ['redo', 'Redo'],
+  ['actions.find', 'Find'],
+  ['editor.action.startFindReplaceAction', 'Replace'],
+  ['editor.action.commentLine', 'Toggle Line Comment'],
+  ['editor.action.blockComment', 'Toggle Block Comment'],
+  ['editor.action.addSelectionToNextFindMatch', 'Add Selection to Next Find Match'],
+  ['editor.action.selectHighlights', 'Select All Occurrences'],
+  ['expandLineSelection', 'Select Line'],
+  ['editor.action.deleteLines', 'Delete Line'],
+  ['editor.action.moveLinesUpAction', 'Move Line Up'],
+  ['editor.action.moveLinesDownAction', 'Move Line Down'],
+  ['editor.action.copyLinesUpAction', 'Copy Line Up'],
+  ['editor.action.copyLinesDownAction', 'Copy Line Down'],
+  ['editor.action.insertCursorAbove', 'Add Cursor Above'],
+  ['editor.action.insertCursorBelow', 'Add Cursor Below'],
+  ['editor.action.insertLineAfter', 'Insert Line Below'],
+  ['editor.action.insertLineBefore', 'Insert Line Above'],
+  ['editor.action.indentLines', 'Indent Line'],
+  ['editor.action.outdentLines', 'Outdent Line'],
+  ['editor.action.formatDocument', 'Format Document'],
+  ['editor.action.triggerSuggest', 'Trigger Suggestions'],
+  ['editor.action.triggerParameterHints', 'Parameter Hints'],
+  ['editor.action.quickFix', 'Quick Fix'],
+  ['editor.action.showHover', 'Show Hover'],
+  ['editor.action.revealDefinition', 'Go to Definition'],
+  ['editor.action.peekDefinition', 'Peek Definition'],
+  ['editor.action.goToReferences', 'Go to References'],
+  ['editor.action.rename', 'Rename Symbol'],
+  ['editor.action.quickOutline', 'Go to Symbol in File'],
+  ['editor.action.marker.next', 'Next Problem'],
+  ['editor.action.marker.prev', 'Previous Problem'],
+  ['editor.fold', 'Fold'],
+  ['editor.unfold', 'Unfold'],
+  ['editor.foldAll', 'Fold All'],
+  ['editor.unfoldAll', 'Unfold All'],
+];
+
+function runInEditor(id: string) {
+  const editor = activeEditor();
+  if (!editor) return;
+  editor.focus();
+  editor.trigger('command', id, null);
+}
+
+function focusGroup(index: number) {
+  const { layout, groups } = useTabs.getState();
+  const id = groupOrder(layout)[index];
+  const tab = id ? groups[id]?.active : null;
+  if (id && tab) activateTab(id, tab);
+  requestAnimationFrame(() => activeEditor()?.focus());
+}
+
+function cycleTab(step: number) {
+  const { activeGroup, groups } = useTabs.getState();
+  const group = groups[activeGroup];
+  if (!group?.tabs.length) return;
+  const at = group.tabs.findIndex((t) => t.id === group.active);
+  activateTab(group.id, group.tabs[(at + step + group.tabs.length) % group.tabs.length]!.id);
+}
+
+async function zoom(change: number | null) {
+  const current = Number(localStorage.getItem('purrsmith.zoom') ?? 1);
+  const next = change === null ? 1 : Math.min(2, Math.max(0.6, current + change));
+  localStorage.setItem('purrsmith.zoom', String(next));
+  await getCurrentWebview().setZoom(next);
+}
+
+async function selectTheme() {
+  const before = setting.string('workbench.colorTheme');
+  const picked = await quickPick(
+    'Select a color theme (arrow keys preview)',
+    useThemes.getState().themes.map((t) => ({ id: t.id, label: t.name, detail: t.description })),
+    { preview: applyTheme, selected: before },
+  );
+  if (picked) await updateSetting('workbench.colorTheme', picked);
+  applyTheme(picked ?? before);
+}
+
+async function openRecent() {
+  const recent = await api.recentList();
+  const picked = await quickPick(
+    'Open a recent folder',
+    recent.map((path) => ({ id: path, label: basename(path), detail: dirname(path) })),
+  );
+  if (picked) await setRoots([picked]);
+}
+
+async function fileHistory(path?: unknown) {
+  const target = typeof path === 'string' ? path : activeTab()?.path;
+  if (!target) return notify('Open a file first.');
+  const entries = await api.historyList(target);
+  if (!entries.length) return notify('No saved versions of this file yet.');
+  const picked = await quickPick(
+    `Versions of ${basename(target)}`,
+    entries.map((entry) => ({
+      id: String(entry.id),
+      label: new Date(entry.savedAt * 1000).toLocaleString(),
+      detail: `${entry.size} bytes`,
+    })),
+  );
+  if (!picked) return;
+  const content = await api.historyContent(Number(picked));
+  if (content === null) return;
+  const doc = await openDocument(target);
+  openDiff(
+    `history:${picked}`,
+    `${documentTitle(doc)} (earlier ↔ current)`,
+    { original: content, modifiedKey: doc.key, language: doc.model.getLanguageId() },
+    target,
+  );
+}
+
+/** Closes all windows one by one, so that each can ask about its unsaved files. */
+async function quit() {
+  for (const window of await getAllWindows()) await window.close();
+}
+
+export function registerWorkbenchCommands(): void {
+  const View = 'View';
+  const File = 'File';
+  const Terminal = 'Terminal';
+  registerCommands([
+    command('workbench.action.showCommands', View, 'Show All Commands', () => openPalette('>'), {
+      hidden: true,
+    }),
+    command('workbench.action.quickOpen', 'Go', 'Go to File…', () => openPalette('')),
+    command('editor.action.gotoLine', 'Go', 'Go to Line…', () => openPalette(':')),
+    command('workbench.action.openSettings', 'Preferences', 'Open Settings', () =>
+      openPage('settings'),
+    ),
+    command(
+      'workbench.action.openGlobalKeybindings',
+      'Preferences',
+      'Keyboard Shortcuts',
+      () => openPage('keybindings'),
+    ),
+    command('workbench.action.selectTheme', 'Preferences', 'Color Theme…', selectTheme),
+    command('workbench.action.toggleSidebarVisibility', View, 'Toggle Side Bar', () =>
+      toggleContainer('sidebar'),
+    ),
+    command('workbench.action.togglePanel', View, 'Toggle Panel', () => toggleContainer('panel')),
+    command('workbench.view.explorer', View, 'Show Explorer', () => showView('explorer')),
+    command('workbench.actions.view.problems', View, 'Show Problems', () => showView('problems')),
+    command('workbench.action.output.toggleOutput', View, 'Show Output', () => {
+      if (isViewVisible('output')) toggleContainer('panel', false);
+      else showView('output');
+      showChannel('Purrsmith');
+    }),
+    command('workbench.action.zoomIn', View, 'Zoom In', () => zoom(0.1)),
+    command('workbench.action.zoomOut', View, 'Zoom Out', () => zoom(-0.1)),
+    command('workbench.action.zoomReset', View, 'Reset Zoom', () => zoom(null)),
+    command('workbench.action.newWindow', 'Window', 'New Window', () => api.windowNew()),
+    command('workbench.action.quit', 'Window', 'Quit Purrsmith', quit),
+    command('workbench.action.files.newUntitledFile', File, 'New File', newUntitled),
+    command('workbench.action.files.openFile', File, 'Open File…', openFileDialog),
+    command('workbench.action.files.openFolder', File, 'Open Folder…', openFolderDialog),
+    command('workbench.action.addRootFolder', File, 'Add Folder to Workspace…', addFolderDialog),
+    command('workbench.action.openRecent', File, 'Open Recent…', openRecent),
+    command('workbench.action.files.save', File, 'Save', () => saveActive()),
+    command('workbench.action.files.saveAs', File, 'Save As…', () => saveActive(true)),
+    command('workbench.action.files.saveAll', File, 'Save All', saveAll),
+    command('workbench.action.closeFolder', File, 'Close Folder', () => setRoots([])),
+    command('purrsmith.fileHistory', File, 'Show File History…', fileHistory),
+    command('purrsmith.openPath', File, 'Open Path', (path) => openFile(String(path)), {
+      hidden: true,
+    }),
+    command('purrsmith.welcome', 'Help', 'Welcome', () => openPage('welcome')),
+    command('purrsmith.trustWorkspace', 'Workspace', 'Trust This Folder…', async () => {
+      if (!useWorkspace.getState().roots.length) return notify('Open a folder first.');
+      await requestTrust();
+    }),
+    command('purrsmith.untrustWorkspace', 'Workspace', 'Stop Trusting This Folder', async () => {
+      const ok = await confirm(
+        'Stop trusting this folder?',
+        'Language servers, debuggers and tasks are stopped.',
+        'Restrict',
+      );
+      if (ok) await setTrust(false);
+    }),
+    command('workbench.action.closeActiveEditor', View, 'Close Editor', () => {
+      closePalette();
+      return closeActiveTab();
+    }),
+    command('workbench.action.reopenClosedEditor', View, 'Reopen Closed Editor', reopenClosedTab),
+    command('workbench.action.closeAllEditors', View, 'Close All Editors', closeAllTabs),
+    command('workbench.action.splitEditor', View, 'Split Editor Right', () => splitGroup('row')),
+    command('workbench.action.splitEditorDown', View, 'Split Editor Down', () =>
+      splitGroup('column'),
+    ),
+    command('workbench.action.focusFirstEditorGroup', View, 'Focus First Editor Group', () =>
+      focusGroup(0),
+    ),
+    command('workbench.action.focusSecondEditorGroup', View, 'Focus Second Editor Group', () =>
+      focusGroup(1),
+    ),
+    command('workbench.action.focusThirdEditorGroup', View, 'Focus Third Editor Group', () =>
+      focusGroup(2),
+    ),
+    command('workbench.action.nextEditor', View, 'Next Editor', () => cycleTab(1)),
+    command('workbench.action.previousEditor', View, 'Previous Editor', () => cycleTab(-1)),
+    command('editor.action.toggleWordWrap', View, 'Toggle Word Wrap', () =>
+      updateSetting('editor.wordWrap', setting.string('editor.wordWrap') === 'off' ? 'on' : 'off'),
+    ),
+    ...EDITOR_COMMANDS.map(([id, title]) => command(id, 'Editor', title, () => runInEditor(id))),
+    command('workbench.action.terminal.toggleTerminal', Terminal, 'Toggle Terminal', async () => {
+      if (isViewVisible('terminal') && activeSession()?.term.textarea === document.activeElement)
+        return toggleView('terminal');
+      showView('terminal');
+      requestAnimationFrame(() => activeSession()?.term.focus());
+    }),
+    command('workbench.action.terminal.new', Terminal, 'New Terminal', () => newTerminal()),
+    command('workbench.action.terminal.split', Terminal, 'Split Terminal', () =>
+      newTerminal({ split: true }),
+    ),
+    command('workbench.action.terminal.kill', Terminal, 'Kill Terminal', () => {
+      const id = useTerminals.getState().activeSession;
+      if (id) closeSession(id);
+    }),
+    command('workbench.action.terminal.find', Terminal, 'Find in Terminal', () =>
+      useTerminals.setState({ finding: true }),
+    ),
+    command('workbench.action.terminal.copy', Terminal, 'Copy Selection', copySelection),
+    command('workbench.action.terminal.paste', Terminal, 'Paste', () =>
+      pasteClipboard().catch(reportError),
+    ),
+  ]);
+}
