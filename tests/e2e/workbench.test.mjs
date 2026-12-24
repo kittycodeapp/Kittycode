@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { after, afterEach, before, describe, it } from 'node:test';
+import { launch, output } from './harness.mjs';
+import { Key } from './webdriver.mjs';
+
+let app;
+let driver;
+
+const tabTitles = () =>
+  driver.execute(`return [...document.querySelectorAll('.tab-title')].map((t) => t.textContent)`);
+const editorText = () =>
+  driver.execute(
+    `return [...document.querySelectorAll('.monaco-editor .view-line')]
+       .sort((a, b) => parseInt(a.style.top) - parseInt(b.style.top))
+       .map((l) => l.textContent.replaceAll('\\u00a0', ' ')).join('\\n')`,
+  );
+const readProject = (name) => readFile(join(app.project, name), 'utf8');
+const eventually = async (check, what, timeout = 8000) => {
+  const end = Date.now() + timeout;
+  for (;;) {
+    try {
+      return await check();
+    } catch (error) {
+      if (Date.now() > end) throw new Error(`${what}: ${error.message}`);
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+};
+
+describe('workbench', { concurrency: false }, () => {
+  before(async () => {
+    app = await launch();
+    driver = app.driver;
+  });
+  after(async () => app?.close());
+  afterEach(async (t) => {
+    if (t.passed === false)
+      await driver.screenshot(join(output, `failed-${t.name.replace(/\W+/g, '-')}.png`));
+  });
+
+  it('starts and asks whether to trust the folder', async () => {
+    await driver.waitForSelector('.dialog');
+    await driver.execute(`
+      window.__errors = [];
+      addEventListener('error', (e) => window.__errors.push(String(e.message)));
+      addEventListener('unhandledrejection', (e) => window.__errors.push(String(e.reason)));
+      const original = console.error;
+      console.error = (...args) => { window.__errors.push(args.join(' ')); original(...args); };
+    `);
+    await driver.click('.dialog button', 'Trust folder');
+    await driver.waitFor(`return !document.querySelector('.trust-banner')`);
+  });
+
+  it('opens a file from the explorer with syntax colors', async () => {
+    await driver.click('.tree-row', 'src');
+    await driver.click('.tree-row', 'main.rs');
+    await driver.waitFor(
+      `return document.querySelector('.monaco-editor')?.textContent.includes('sum_of_squares')`,
+    );
+    const colors = await driver.waitFor(`
+      const set = new Set([...document.querySelectorAll('.view-line span span')]
+        .map((s) => getComputedStyle(s).color));
+      return set.size >= 4 ? set.size : 0;`);
+    assert.ok(colors >= 4, `expected several token colors, got ${colors}`);
+    assert.deepEqual(await tabTitles(), ['main.rs']);
+  });
+
+  it('edits and saves with the keyboard', async () => {
+    await driver.click('.view-line', 'fn main');
+    await driver.press(Key.Control, Key.End);
+    await driver.type('// saved by the test');
+    await driver.waitForSelector('.tab.dirty');
+    await driver.press(Key.Control, 's');
+    await driver.waitFor(`return !document.querySelector('.tab.dirty')`);
+    assert.match(await readProject('src/main.rs'), /\/\/ saved by the test$/);
+  });
+
+  it('runs editor commands bound to VS Code shortcuts', async () => {
+    await driver.press(Key.Control, '/');
+    await driver.press(Key.Control, 's');
+    await eventually(
+      async () => assert.match(await readProject('src/main.rs'), /\}\nsaved by the test$/),
+      'toggle comment off',
+    );
+    await driver.press(Key.Control, '/');
+    await driver.press(Key.Control, 's');
+    await eventually(
+      async () => assert.match(await readProject('src/main.rs'), /\n\/\/ saved by the test$/),
+      'toggle comment on',
+    );
+    const before = (await readProject('src/main.rs')).split('\n').length;
+    await driver.press(Key.Shift, Key.Alt, Key.Down);
+    await driver.press(Key.Control, 's');
+    await eventually(async () => {
+      assert.equal((await readProject('src/main.rs')).split('\n').length, before + 1);
+    }, 'duplicate line');
+    await driver.press(Key.Control, Key.Shift, 'k');
+    await driver.press(Key.Control, 's');
+    await eventually(async () => {
+      assert.equal((await readProject('src/main.rs')).split('\n').length, before);
+    }, 'delete line');
+  });
+
+  it('opens a file by name with quick open', async () => {
+    await driver.press(Key.Control, 'p');
+    await driver.waitForSelector('.palette');
+    await driver.type('app.ts');
+    await driver.waitFor(`return document.querySelector('.palette-row')?.textContent.includes('app.ts')`);
+    await driver.press(Key.Enter);
+    await driver.waitFor(
+      `return document.querySelector('.monaco-editor')?.textContent.includes('greet')`,
+    );
+    assert.match(await editorText(), /export interface Cat/);
+  });
+
+  it('closes and reopens a tab', async () => {
+    await driver.press(Key.Control, 'w');
+    await eventually(async () => assert.ok(!(await tabTitles()).includes('app.ts')), 'close');
+    await driver.press(Key.Control, Key.Shift, 't');
+    await eventually(async () => assert.ok((await tabTitles()).includes('app.ts')), 'reopen');
+  });
+
+  it('splits the editor', async () => {
+    await driver.press(Key.Control, '\\');
+    await driver.waitFor(`return document.querySelectorAll('.editor-group').length === 2`);
+    await driver.press(Key.Control, 'w');
+    await driver.waitFor(`return document.querySelectorAll('.editor-group').length === 1`);
+  });
+
+  it('creates a file in the explorer', async () => {
+    await driver.click('.tree-row', 'demo');
+    await driver.click('[aria-label="New file"]');
+    await driver.waitForSelector('.name-input');
+    await driver.type('notes.md');
+    await driver.press(Key.Enter);
+    await eventually(async () => assert.equal(await readProject('notes.md'), ''), 'file created');
+    await eventually(async () => assert.ok((await tabTitles()).includes('notes.md')), 'tab');
+  });
+
+  it('runs commands in the integrated terminal', async () => {
+    await driver.press(Key.Control, '`');
+    await driver.waitForSelector('.terminal-pane .xterm');
+    await driver.waitFor(`return document.querySelector('.xterm-rows')?.textContent.trim().length > 0`);
+    await driver.type('echo purr$((40+2)) > answer.txt; cat answer.txt');
+    await driver.press(Key.Enter);
+    await driver.waitFor(`return document.querySelector('.xterm-rows').textContent.includes('purr42')`);
+    assert.equal(await readProject('answer.txt'), 'purr42\n');
+  });
+
+  it('switches themes and remembers the choice', async () => {
+    await driver.press(Key.Control, Key.Shift, 'p');
+    await driver.waitForSelector('.palette');
+    await driver.type('color theme');
+    await driver.press(Key.Enter);
+    await driver.waitFor(`return document.querySelector('.palette .field')?.placeholder.includes('theme')`);
+    await driver.type('white');
+    await driver.press(Key.Enter);
+    await driver.waitFor(`return document.documentElement.dataset.theme === 'white'`);
+    await eventually(async () => {
+      const settings = JSON.parse(await readFile(join(app.home, 'config/settings.json'), 'utf8'));
+      assert.equal(settings['workbench.colorTheme'], 'white');
+    }, 'theme saved');
+    await driver.screenshot(join(output, 'theme-white.png'));
+  });
+
+  it('changes settings in the settings page', async () => {
+    await driver.press(Key.Control, ',');
+    await driver.waitForSelector('.settings-page');
+    await driver.click('.page-body nav button', 'Editor');
+    await driver.click('#setting-editor\\.minimap');
+    await eventually(async () => {
+      const settings = JSON.parse(await readFile(join(app.home, 'config/settings.json'), 'utf8'));
+      assert.equal(settings['editor.minimap'], true);
+    }, 'setting saved');
+    await driver.press(Key.Control, 'w');
+  });
+
+  it('has not logged any errors', async () => {
+    const errors = await driver.execute('return window.__errors');
+    assert.deepEqual(errors, []);
+  });
+});

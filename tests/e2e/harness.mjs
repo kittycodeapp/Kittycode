@@ -1,0 +1,129 @@
+/** Starts tauri-driver with an isolated profile and a fresh demo project. */
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Driver } from './webdriver.mjs';
+
+export const here = dirname(fileURLToPath(import.meta.url));
+export const output = join(here, 'output');
+export const binary = resolve(here, '../../target/debug/purrsmith');
+
+const FILES = {
+  'Cargo.toml': `[package]
+name = "demo"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+`,
+  'src/main.rs': `/// Adds up the squares of the first \`n\` numbers.
+fn sum_of_squares(n: u32) -> u64 {
+    let mut total = 0;
+    for value in 1..=n {
+        let square = u64::from(value) * u64::from(value);
+        total += square;
+    }
+    total
+}
+
+#[derive(Debug)]
+struct Cat {
+    name: String,
+    naps: u32,
+}
+
+fn main() {
+    let cat = Cat {
+        name: "Miso".into(),
+        naps: 3,
+    };
+    println!("{} took {} naps", cat.name, cat.naps);
+    println!("sum of squares: {}", sum_of_squares(10));
+}
+`,
+  'web/app.ts': `export interface Cat {
+  name: string;
+  naps: number;
+}
+
+export function greet(cat: Cat): string {
+  return \`\${cat.name} took \${cat.naps} naps\`;
+}
+
+console.log(greet({ name: 'Miso', naps: 3 }));
+`,
+  'scripts/stats.py': `def mean(values: list[float]) -> float:
+    total = 0.0
+    for value in values:
+        total += value
+    return total / len(values)
+
+
+if __name__ == "__main__":
+    naps = [3, 4, 5]
+    result = mean(naps)
+    print(f"mean naps: {result}")
+`,
+  'README.md': '# Demo\n\nA tiny project to try Purrsmith with.\n',
+  '.gitignore': '/target\n',
+};
+
+export async function createProject(directory) {
+  for (const [name, content] of Object.entries(FILES)) {
+    await mkdir(dirname(join(directory, name)), { recursive: true });
+    await writeFile(join(directory, name), content);
+  }
+  const git = (...args) =>
+    execFileSync('git', ['-C', directory, ...args], {
+      stdio: 'pipe',
+      env: {
+        ...process.env,
+        GIT_AUTHOR_NAME: 'Demo',
+        GIT_AUTHOR_EMAIL: 'demo@example.invalid',
+        GIT_COMMITTER_NAME: 'Demo',
+        GIT_COMMITTER_EMAIL: 'demo@example.invalid',
+      },
+    });
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.name', 'Demo');
+  git('config', 'user.email', 'demo@example.invalid');
+  git('add', '-A');
+  git('commit', '-qm', 'Initial commit');
+}
+
+export async function launch({ port = 4444 } = {}) {
+  const work = await mkdtemp(join(tmpdir(), 'purrsmith-e2e-'));
+  const project = join(work, 'demo');
+  const home = join(work, 'home');
+  await createProject(project);
+  await mkdir(output, { recursive: true });
+
+  const server = spawn('tauri-driver', ['--port', String(port), '--native-port', String(port + 1)], {
+    env: { ...process.env, PURRSMITH_HOME: home },
+    stdio: ['ignore', 'inherit', 'inherit'],
+  });
+  const driver = new Driver(`http://127.0.0.1:${port}`);
+  const end = Date.now() + 15000;
+  for (;;) {
+    try {
+      await driver.request('GET', '/status');
+      break;
+    } catch (error) {
+      if (Date.now() > end) throw error;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+  await driver.start(binary, [project]);
+  return {
+    driver,
+    project,
+    home,
+    async close() {
+      await driver.stop().catch(() => {});
+      server.kill();
+      await rm(work, { recursive: true, force: true });
+    },
+  };
+}
