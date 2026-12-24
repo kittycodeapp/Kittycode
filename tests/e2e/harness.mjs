@@ -8,7 +8,8 @@ import { Driver } from './webdriver.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url));
 export const output = join(here, 'output');
-export const binary = resolve(here, '../../target/debug/purrsmith');
+// PURRSMITH_BINARY runs the tests against another build, an installed package say.
+export const binary = process.env.PURRSMITH_BINARY ?? resolve(here, '../../target/debug/purrsmith');
 
 const FILES = {
   'Cargo.toml': `[package]

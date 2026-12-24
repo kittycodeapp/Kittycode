@@ -1,0 +1,57 @@
+name: Release
+
+# Creates a draft release for a version tag. A person reads it and publishes it.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --title "Purrsmith $GITHUB_REF_NAME" \
+            --notes "See CHANGELOG.md. The macOS build is not notarized."
+
+  build:
+    needs: draft
+    strategy:
+      matrix:
+        include:
+          - runner: macos-15
+            arguments: --target universal-apple-darwin --bundles app,dmg
+            files: target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          - runner: ubuntu-24.04
+            arguments: --bundles deb
+            files: target/release/bundle/deb/*.deb
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: System packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Targets for a universal binary
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npm ci
+      - run: npx tauri build ${{ matrix.arguments }}
+      - name: Attach to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.files }}

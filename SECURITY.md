@@ -1,0 +1,40 @@
+# Security
+
+## Reporting a problem
+
+Please report vulnerabilities privately, through *Security → Report a vulnerability* on the
+repository's GitHub page, not in a public issue. There is no bounty, and no guaranteed response
+time for a project of this size.
+
+## What protects you
+
+- **Workspace trust.** An untrusted folder gets no language server, debugger, task or Git hook.
+  Starting a process is refused in Rust, whatever the interface asks. `core.fsmonitor` is always
+  off, so that a repository cannot run a program just by being opened.
+- **Content security policy.** The window runs only the application's own scripts.
+- **Extensions** run in a Web Worker each. Network, storage, thread and messaging globals are
+  removed before their code runs. What they may do is checked by the host and, for files, in
+  Rust. An automated test tries to get around this from inside an extension.
+
+## What it does not cover
+
+- **The content security policy does not stop a worker from reaching Tauri's IPC address**
+  (`connect-src` allows `ipc:`). The barrier for extensions is that the means to make a request
+  are removed from the worker. Treat installing an extension like installing any program: the
+  permissions limit the API, they are not a proof against a determined attacker who finds a gap
+  in the web engine.
+- **A trusted folder can run code.** Trusting it allows its build scripts, tasks, debug
+  configurations and language server plugins to run with your rights.
+- **Language servers, debug adapters, Git and your shell** run with your rights and may use the
+  network themselves.
+
+## Known advisories
+
+`npm audit` reports two issues in the DOMPurify copy that Monaco bundles (version 3.4.17 in Monaco
+0.58). Both concern the `SAFE_FOR_TEMPLATES` option, which Monaco does not use. They will be
+resolved by the next Monaco release that updates it.
+
+## Distribution
+
+Builds are signed ad hoc and not notarized. Do not turn off Gatekeeper or SIP to run software,
+this one included.

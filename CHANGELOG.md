@@ -1,0 +1,25 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+First version, not published yet.
+
+### Added
+
+- Editor with tabs, splits, diff view, breadcrumbs, local file history and multi-root workspaces.
+- Explorer, quick open, command palette, search and replace across files.
+- Ten themes with live preview, and a settings page.
+- Rebindable keyboard shortcuts with conflict detection, import and export.
+- Integrated terminal with tabs, splits and search.
+- Git: changes, diffs, commits, branches, conflicts, history, blame, fetch, pull, push.
+- Language server support and a debugger for LLDB, debugpy, GDB and Delve.
+- Tasks from `tasks.json`, npm scripts and Cargo.
+- Extensions in sandboxed workers with declared permissions.
+- Workspace trust.
+
+### Known limitations
+
+See [docs/status.md](docs/status.md). macOS builds have not been run.

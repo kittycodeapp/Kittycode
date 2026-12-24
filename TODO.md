@@ -1,17 +1,42 @@
 # TODO
 
-Stand wird während der Entwicklung aktualisiert.
+Stand: 24.12.2026. Details zum Prüfstand jeder Funktion stehen in [docs/status.md](docs/status.md).
 
-- [x] Phase 1: Umgebung prüfen, KittyCord-Quellcode/Lizenz ansehen, Name, Architektur
-- [ ] Phase 1: kittycord.dev, zed.dev, code.visualstudio.com ansehen (Netzfreigabe nötig)
-- [ ] Rust-Crates
-- [ ] Tauri-App
-- [ ] Frontend: Layout, Editor, Explorer
-- [ ] Befehle, Shortcuts, Einstellungen
-- [ ] Themes
-- [ ] Terminal, Suche, Git
-- [ ] LSP
-- [ ] Debugger
-- [ ] Extensions
-- [ ] Branding, Doku, CI
-- [ ] End-to-End-Test der echten App, Messwerte
+## Erledigt
+
+- [x] Rust-Crates, Tauri-App, Layout, Editor, Explorer, Multi-Root
+- [x] Command Palette, Shortcut-Editor, Einstellungen, zehn Themes
+- [x] Terminal, globale Suche, Git
+- [x] LSP, Debugger (DAP), Tasks
+- [x] Extension-System mit Rechten
+- [x] Branding, README, Doku, CI-Workflows, Vorlagen
+- [x] End-to-End-Tests der echten App (Linux), Messwerte
+
+## Offen: braucht einen Mac
+
+- [ ] App auf macOS bauen und starten (`npm run build`)
+- [ ] Menüleiste, Cmd-Kürzel, Undo/Redo im Editor über das Menü
+- [ ] `PATH` und Sprachserver beim Start aus dem Finder
+- [ ] Terminal mit zsh, Umlaute
+- [ ] Debugger mit dem `lldb-dap` der Command Line Tools
+- [ ] `.dmg` und Ad-hoc-Signatur
+- [ ] Speicher und Startzeit messen
+
+## Offen: braucht ein GitHub-Repository
+
+- [ ] Workflows erstmals laufen lassen
+- [ ] Privates Melden von Sicherheitslücken aktivieren
+
+## Offen: Design
+
+- [ ] kittycord.dev, zed.dev, code.visualstudio.com ansehen (in der Entwicklungsumgebung gesperrt)
+
+## Offen: Funktionen
+
+- [ ] Geöffnete Editoren nach Neustart wiederherstellen
+- [ ] Debugging für JavaScript/TypeScript (js-debug)
+- [ ] Problem Matcher, Hintergrund-Tasks, Task-Abhängigkeiten
+- [ ] Tasks und Debugger in weiteren Workspace-Ordnern
+- [ ] Ordner per Drop auf das Dock-Symbol öffnen
+- [ ] Editor erst bei Bedarf laden (weniger Speicher)
+- [ ] Marketplace (siehe docs/marketplace.md), optionale KI (docs/ai-providers.md)

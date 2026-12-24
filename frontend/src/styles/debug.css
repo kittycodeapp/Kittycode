@@ -210,3 +210,8 @@
 .debug-line.caller {
   opacity: 0.5;
 }
+
+.debug-view .list-row.wrap {
+  height: auto;
+  white-space: normal;
+}

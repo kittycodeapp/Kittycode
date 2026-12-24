@@ -29,6 +29,7 @@ import {
   restartDebugging,
   startDebugging,
   stopDebugging,
+  useDebug,
 } from '../debug/store';
 import { installFromFolder } from '../extensions/store';
 import { api } from '../ipc';
@@ -186,6 +187,10 @@ async function quit() {
   for (const window of await getAllWindows()) await window.close();
 }
 
+// The palette only offers what can be done right now.
+const whilePaused = { enabled: () => useDebug.getState().status === 'stopped' };
+const whileDebugging = { enabled: () => useDebug.getState().status !== 'inactive' };
+
 export function registerWorkbenchCommands(): void {
   const View = 'View';
   const File = 'File';
@@ -244,16 +249,54 @@ export function registerWorkbenchCommands(): void {
     command('workbench.debug.action.toggleRepl', View, 'Show Debug Console', () =>
       showView('debugConsole'),
     ),
-    command('workbench.action.debug.start', 'Debug', 'Start Debugging', () => startDebugging()),
-    command('workbench.action.debug.continue', 'Debug', 'Continue', () => control('continue')),
-    command('workbench.action.debug.pause', 'Debug', 'Pause', () => control('pause')),
-    command('workbench.action.debug.stepOver', 'Debug', 'Step Over', () => control('stepOver')),
-    command('workbench.action.debug.stepInto', 'Debug', 'Step Into', () => control('stepInto')),
-    command('workbench.action.debug.stepOut', 'Debug', 'Step Out', () => control('stepOut')),
-    command('workbench.action.debug.restart', 'Debug', 'Restart Debugging', () =>
-      restartDebugging(),
+    command('workbench.action.debug.start', 'Debug', 'Start Debugging', () => startDebugging(), {
+      enabled: () => useDebug.getState().status === 'inactive',
+    }),
+    command(
+      'workbench.action.debug.continue',
+      'Debug',
+      'Continue',
+      () => control('continue'),
+      whilePaused,
     ),
-    command('workbench.action.debug.stop', 'Debug', 'Stop Debugging', () => stopDebugging()),
+    command('workbench.action.debug.pause', 'Debug', 'Pause', () => control('pause'), {
+      enabled: () => useDebug.getState().status === 'running',
+    }),
+    command(
+      'workbench.action.debug.stepOver',
+      'Debug',
+      'Step Over',
+      () => control('stepOver'),
+      whilePaused,
+    ),
+    command(
+      'workbench.action.debug.stepInto',
+      'Debug',
+      'Step Into',
+      () => control('stepInto'),
+      whilePaused,
+    ),
+    command(
+      'workbench.action.debug.stepOut',
+      'Debug',
+      'Step Out',
+      () => control('stepOut'),
+      whilePaused,
+    ),
+    command(
+      'workbench.action.debug.restart',
+      'Debug',
+      'Restart Debugging',
+      () => restartDebugging(),
+      whileDebugging,
+    ),
+    command(
+      'workbench.action.debug.stop',
+      'Debug',
+      'Stop Debugging',
+      () => stopDebugging(),
+      whileDebugging,
+    ),
     command('editor.debug.action.toggleBreakpoint', 'Debug', 'Toggle Breakpoint', () =>
       toggleBreakpointAtCursor(),
     ),

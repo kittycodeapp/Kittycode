@@ -98,6 +98,8 @@ describe('saving, moving and coming back', () => {
     const paused = `return !!document.querySelector('.debug-view .frame')`;
     // The button is disabled until the program runs.
     await driver.waitForSelector('.debug-toolbar button[aria-label^="Pause"]:not(:disabled)');
+    // Paused in the first moments, only the debugger's own start-up code is on the stack.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     await driver.click('.debug-toolbar button[aria-label^="Pause"]');
     await driver.waitFor(paused, { what: 'a paused program' });
     await driver.click('.debug-toolbar button[aria-label^="Restart"]');

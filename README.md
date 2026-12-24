@@ -130,6 +130,7 @@ Linux. The full table is in [docs/status.md](docs/status.md).
 
 - Everything on macOS: the menu bar, keyboard behaviour, the app bundle, signing.
 - The GitHub workflows in `.github/`, which have never run.
+- The Rust code type checks for Apple silicon Macs, but nothing was linked or run there.
 
 ## Documentation
 

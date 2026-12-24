@@ -41,5 +41,12 @@ Entscheidungen:
 
 ## Verifikation
 
-Entwickelt wird in einem Linux-Container. Alles macOS-Spezifische ist dort **nicht** lauffähig
-getestet. Der macOS-Build läuft über `.github/workflows/`, sobald das Repo auf GitHub liegt.
+Entwickelt und geprüft wird in einem Linux-Container: Unit-Tests gegen echte Sprachserver und
+Debug-Adapter, End-to-End-Tests gegen die gebaute App. Alles macOS-Spezifische ist dort **nicht**
+lauffähig getestet. Die Workflows unter `.github/workflows/` sind geschrieben, aber noch nie
+gelaufen.
+
+## Stand
+
+Die Scheiben 1 bis 9 sind umgesetzt. Offene Punkte stehen in [TODO.md](TODO.md), der Prüfstand
+jeder Funktion in [docs/status.md](docs/status.md).

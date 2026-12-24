@@ -99,6 +99,11 @@ export function defineMonacoTheme(theme: Theme): void {
       'editor.findMatchBackground': c.findMatch,
       'editor.findMatchHighlightBackground': c.findMatch,
       'editorIndentGuide.background1': c.border,
+      // Nested brackets take turns through three of the theme's syntax colors.
+      'editorBracketHighlight.foreground1': theme.syntax.keyword,
+      'editorBracketHighlight.foreground2': theme.syntax.function,
+      'editorBracketHighlight.foreground3': theme.syntax.type,
+      'editorBracketHighlight.unexpectedBracket.foreground': c.error,
       'editorWhitespace.foreground': c.border,
       'editorWidget.background': popup,
       'editorWidget.border': c.border,

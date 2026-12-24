@@ -103,6 +103,8 @@ function Variables() {
   const scopes = useDebug((s) => s.scopes);
   const expanded = useDebug((s) => s.expanded);
   const status = useDebug((s) => s.status);
+  // Paused while only the debugger's own code was running: there is no frame to show.
+  const nothingOfOurs = useDebug((s) => s.threads.length > 0 && !s.frames.length);
   return (
     <Section title="Variables">
       {scopes.map((scope) => {
@@ -125,7 +127,11 @@ function Variables() {
       })}
       {!scopes.length && (
         <p className="muted list-row">
-          {status === 'stopped' ? 'Loading…' : 'Shown while the program is paused.'}
+          {status !== 'stopped'
+            ? 'Shown while the program is paused.'
+            : nothingOfOurs
+              ? 'No variables.'
+              : 'Loading…'}
         </p>
       )}
     </Section>
@@ -190,6 +196,11 @@ function CallStack() {
             </option>
           ))}
         </select>
+      )}
+      {status === 'stopped' && threads.length > 0 && !frames.length && (
+        <p className="muted list-row wrap">
+          None of your code is running at this moment. Continue, then pause again.
+        </p>
       )}
       <ul>
         {frames.map((frame) => (

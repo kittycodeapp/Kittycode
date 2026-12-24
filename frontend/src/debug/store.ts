@@ -525,7 +525,7 @@ export async function selectThread(threadId: number): Promise<void> {
   if (!session) return;
   session.threadId = threadId;
   const frames = await session.stackTrace(threadId);
-  useDebug.setState({ threadId, frames });
+  useDebug.setState({ threadId, frames, frameId: null, scopes: [], children: {} });
   if (frames[0]) await selectFrame(frames[0].id);
 }
 

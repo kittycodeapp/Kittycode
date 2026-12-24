@@ -61,6 +61,9 @@ Nothing on this page has been checked on macOS.
 
 lldb-dap 18 on Linux crashes while it exits. Purrsmith hides what it prints at that point.
 
+Pausing a Python program in its first moments can show no call stack, because only debugpy's own
+start-up code is running then. The view says so; continue and pause again.
+
 ## Extensions
 
 | Feature | State |
@@ -74,5 +77,12 @@ lldb-dap 18 on Linux crashes while it exits. Purrsmith hides what it prints at t
 | Feature | State |
 | --- | --- |
 | Linux build from source | Checked |
+| macOS: Rust code type checks and passes Clippy for Apple silicon | Checked (nothing linked or run) |
 | macOS build, menu bar, signing, `.dmg` | Untested |
+| Linux `.deb` package | App |
 | Windows | Missing (not a goal yet) |
+
+## Seen once
+
+- Under software rendering, a screenshot of the Glass Pink theme showed the command palette as an
+  empty box. Its rows were not missing when asked for again, and four further tries drew them.

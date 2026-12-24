@@ -1,0 +1,13 @@
+name: Feature request
+description: Something you would like Purrsmith to do
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What you want to do
+      description: The task, rather than the button you imagine for it.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How you do it today
