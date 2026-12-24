@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use purrsmith_extensions::{Installed, Listing, Permission};
-use tauri::{State, Window};
+use tauri::{Emitter, Manager, State, Window};
 
 use crate::error::CommandResult;
 use crate::state::{AppState, lock};
@@ -11,23 +11,47 @@ pub async fn ext_list(state: State<'_, AppState>) -> CommandResult<Listing> {
     Ok(lock(&state.extensions).list())
 }
 
-#[tauri::command]
-pub async fn ext_install(state: State<'_, AppState>, source: PathBuf) -> CommandResult<Installed> {
-    Ok(lock(&state.extensions).install(&source)?)
+/// Extensions run in every window: the others must follow what was done in this one.
+fn tell_other_windows(window: &Window) {
+    for label in window.app_handle().webview_windows().into_keys() {
+        if label != window.label() {
+            let _ = window.emit_to(label.as_str(), "extensions-changed", ());
+        }
+    }
 }
 
 #[tauri::command]
-pub async fn ext_uninstall(state: State<'_, AppState>, id: String) -> CommandResult<()> {
-    Ok(lock(&state.extensions).uninstall(&id)?)
+pub async fn ext_install(
+    window: Window,
+    state: State<'_, AppState>,
+    source: PathBuf,
+) -> CommandResult<Installed> {
+    let installed = lock(&state.extensions).install(&source)?;
+    tell_other_windows(&window);
+    Ok(installed)
+}
+
+#[tauri::command]
+pub async fn ext_uninstall(
+    window: Window,
+    state: State<'_, AppState>,
+    id: String,
+) -> CommandResult<()> {
+    lock(&state.extensions).uninstall(&id)?;
+    tell_other_windows(&window);
+    Ok(())
 }
 
 #[tauri::command]
 pub async fn ext_set_enabled(
+    window: Window,
     state: State<'_, AppState>,
     id: String,
     enabled: bool,
 ) -> CommandResult<Installed> {
-    Ok(lock(&state.extensions).set_enabled(&id, enabled)?)
+    let installed = lock(&state.extensions).set_enabled(&id, enabled)?;
+    tell_other_windows(&window);
+    Ok(installed)
 }
 
 #[tauri::command]

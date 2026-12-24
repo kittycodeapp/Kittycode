@@ -15,6 +15,8 @@ pub enum SettingsError {
         file: String,
         source: serde_json::Error,
     },
+    #[error("{0} does not contain a JSON object")]
+    NotAnObject(String),
     #[error("{0}")]
     Serialize(#[from] serde_json::Error),
     #[error("database error: {0}")]

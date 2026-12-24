@@ -61,6 +61,14 @@ export class Driver {
     return this.request(method, `/session/${this.session}${path}`, body);
   }
 
+  windows() {
+    return this.call('GET', '/window/handles');
+  }
+
+  switchTo(handle) {
+    return this.call('POST', '/window', { handle });
+  }
+
   execute(script, ...args) {
     return this.call('POST', '/execute/sync', { script, args });
   }

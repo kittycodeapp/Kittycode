@@ -1,13 +1,14 @@
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::{Result, SettingsError};
 
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ConfigFile {
     Settings,
@@ -25,12 +26,15 @@ impl ConfigFile {
 
 pub struct ConfigStore {
     directory: PathBuf,
+    /// Held while a file is read, changed and written again.
+    changing: Mutex<()>,
 }
 
 impl ConfigStore {
     pub fn new(directory: impl Into<PathBuf>) -> Self {
         Self {
             directory: directory.into(),
+            changing: Mutex::new(()),
         }
     }
 
@@ -59,6 +63,22 @@ impl ConfigStore {
             file: file.name().into(),
             source,
         })
+    }
+
+    /// Sets one key, or removes it, in the file as it is now on disk, so that changes made by
+    /// hand or by another window since it was last read are kept. Returns the new contents.
+    pub fn update(&self, file: ConfigFile, key: &str, value: Option<Value>) -> Result<Value> {
+        let _changing = self.changing.lock().unwrap_or_else(PoisonError::into_inner);
+        let Value::Object(mut entries) = self.load(file)? else {
+            return Err(SettingsError::NotAnObject(file.name().into()));
+        };
+        match value {
+            Some(value) => entries.insert(key.into(), value),
+            None => entries.remove(key),
+        };
+        let entries = Value::Object(entries);
+        self.save(file, &entries)?;
+        Ok(entries)
     }
 
     pub fn save(&self, file: ConfigFile, value: &Value) -> Result<()> {

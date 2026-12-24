@@ -40,7 +40,15 @@ export async function loadSettings(): Promise<void> {
   }
 }
 
+/** Reads and writes of the file happen one after the other. */
 let pending = Promise.resolve();
+let revision = 0;
+
+/** Takes over what another window, or an edit of the file, has changed. */
+export function reloadSettings(): Promise<void> {
+  pending = pending.then(loadSettings);
+  return pending;
+}
 
 export function updateSetting(key: string, value: SettingValue | undefined): Promise<void> {
   const { values, broken } = useSettings.getState();
@@ -53,10 +61,14 @@ export function updateSetting(key: string, value: SettingValue | undefined): Pro
   if (value === undefined || JSON.stringify(value) === JSON.stringify(definition?.default))
     delete next[key];
   else next[key] = value;
+  // Shown at once; the file is then changed by this one key only.
   useSettings.setState({ values: next });
-  // Writes are chained so that a fast series of changes cannot be saved out of order.
+  const own = ++revision;
   pending = pending
-    .then(() => api.configSave('settings', next))
+    .then(async () => {
+      const saved = await api.configUpdate('settings', key, next[key]);
+      if (own === revision) useSettings.setState({ values: saved });
+    })
     .catch((error: unknown) => reportError(error, 'Settings were not saved'));
   return pending;
 }

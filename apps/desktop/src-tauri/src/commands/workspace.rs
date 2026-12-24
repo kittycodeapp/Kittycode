@@ -6,6 +6,9 @@ use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State, Window};
 
 use super::blocking;
+use purrsmith_settings::ConfigFile;
+
+use super::storage::config_changed;
 use crate::error::{CommandError, CommandResult};
 use crate::state::{AppState, lock};
 
@@ -141,6 +144,12 @@ pub async fn fs_write(
         }
         if record_history {
             let _ = state.db.record_history(&key, &content);
+        }
+        // Editing a configuration file by hand takes effect right away.
+        for file in [ConfigFile::Settings, ConfigFile::Keybindings] {
+            if path == state.config.path(file) {
+                config_changed(&app, file);
+            }
         }
         Ok(stamp)
     })

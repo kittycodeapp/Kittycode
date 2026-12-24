@@ -63,3 +63,35 @@ fn history_deduplicates_and_is_capped() {
         Some("v59")
     );
 }
+
+#[test]
+fn an_update_keeps_what_changed_on_disk_meanwhile() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = ConfigStore::new(dir.path());
+    store
+        .update(ConfigFile::Settings, "a", Some(json!(1)))
+        .unwrap();
+    // Edited by hand in between.
+    std::fs::write(
+        store.path(ConfigFile::Settings),
+        r#"{"a":1,"by.hand":true}"#,
+    )
+    .unwrap();
+    let saved = store
+        .update(ConfigFile::Settings, "b", Some(json!(2)))
+        .unwrap();
+    assert_eq!(saved, json!({ "a": 1, "b": 2, "by.hand": true }));
+    let saved = store.update(ConfigFile::Settings, "a", None).unwrap();
+    assert_eq!(saved, json!({ "b": 2, "by.hand": true }));
+
+    std::fs::write(store.path(ConfigFile::Settings), "[]").unwrap();
+    assert!(
+        store
+            .update(ConfigFile::Settings, "a", Some(json!(1)))
+            .is_err()
+    );
+    assert_eq!(
+        std::fs::read_to_string(store.path(ConfigFile::Settings)).unwrap(),
+        "[]"
+    );
+}

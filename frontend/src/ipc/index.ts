@@ -287,6 +287,8 @@ export const api = {
 
   configLoad: (file: ConfigFile) => invoke<Record<string, unknown>>('config_load', { file }),
   configSave: (file: ConfigFile, value: unknown) => invoke<void>('config_save', { file, value }),
+  configUpdate: (file: ConfigFile, key: string, value: unknown) =>
+    invoke<Record<string, unknown>>('config_update', { file, key, value: value ?? null }),
   configPath: (file: ConfigFile) => invoke<string>('config_path', { file }),
   recentList: () => invoke<string[]>('recent_list'),
   recentRemove: (path: string) => invoke<void>('recent_remove', { path }),

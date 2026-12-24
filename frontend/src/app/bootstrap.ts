@@ -13,11 +13,12 @@ import { initDebugEditor } from '../debug/editor';
 import { initDebugger, isDebugging } from '../debug/store';
 import { initGitEditor } from '../git/editor';
 import { initGit } from '../git/store';
-import { initExtensions } from '../extensions/store';
+import { initExtensions, refreshExtensions } from '../extensions/store';
 import { initLanguageServers } from '../lsp/manager';
 import { initSearch } from '../search/store';
 import { api, type AppInfo } from '../ipc';
-import { loadSettings, setting, useSettings } from '../settings/store';
+import type { Platform } from '../commands/keys';
+import { loadSettings, reloadSettings, setting, useSettings } from '../settings/store';
 import { persistLayout } from '../state/layout';
 import { watchMarkers } from '../state/problems';
 import { reportError } from '../state/ui';
@@ -54,8 +55,12 @@ function autoSave() {
   });
 }
 
-async function wireWindow() {
+async function wireWindow(platform: Platform) {
   const webview = getCurrentWebviewWindow();
+  await webview.listen<'settings' | 'keybindings'>('config-changed', ({ payload }) => {
+    void (payload === 'settings' ? reloadSettings() : loadKeybindings(platform));
+  });
+  await webview.listen('extensions-changed', () => void refreshExtensions());
   await webview.listen<string>('menu-command', (event) => void executeCommand(event.payload));
   await getCurrentWindow().onCloseRequested(async (event) => {
     if (!(await confirmClose())) event.preventDefault();
@@ -116,7 +121,7 @@ export async function bootstrap(): Promise<AppInfo> {
   await initLanguageServers();
   await initExtensions();
   await persistLayout();
-  await wireWindow();
+  await wireWindow(platform);
 
   const zoom = Number(localStorage.getItem('purrsmith.zoom') ?? 1);
   if (zoom !== 1) await getCurrentWebview().setZoom(zoom);

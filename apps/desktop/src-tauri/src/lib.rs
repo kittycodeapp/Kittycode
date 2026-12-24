@@ -113,6 +113,7 @@ pub fn run() {
             protocol::process_stop,
             storage::config_load,
             storage::config_save,
+            storage::config_update,
             storage::config_path,
             storage::recent_list,
             storage::recent_remove,

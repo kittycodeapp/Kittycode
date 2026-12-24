@@ -2,7 +2,7 @@
 
 use purrsmith_settings::{ConfigFile, HistoryEntry};
 use serde_json::Value;
-use tauri::State;
+use tauri::{AppHandle, Emitter, State};
 
 use crate::error::CommandResult;
 use crate::state::AppState;
@@ -12,13 +12,35 @@ pub async fn config_load(state: State<'_, AppState>, file: ConfigFile) -> Comman
     Ok(state.config.load(file)?)
 }
 
+/// Every window has its own copy of the configuration, so all of them are told to reload it.
+pub(crate) fn config_changed(app: &AppHandle, file: ConfigFile) {
+    let _ = app.emit("config-changed", file);
+}
+
 #[tauri::command]
 pub async fn config_save(
+    app: AppHandle,
     state: State<'_, AppState>,
     file: ConfigFile,
     value: Value,
 ) -> CommandResult<()> {
-    Ok(state.config.save(file, &value)?)
+    state.config.save(file, &value)?;
+    config_changed(&app, file);
+    Ok(())
+}
+
+/// Sets or (without a value) removes one setting and returns all settings as saved.
+#[tauri::command]
+pub async fn config_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    file: ConfigFile,
+    key: String,
+    value: Option<Value>,
+) -> CommandResult<Value> {
+    let saved = state.config.update(file, &key, value)?;
+    config_changed(&app, file);
+    Ok(saved)
 }
 
 /// Path of a configuration file, creating it if needed so that it can be opened in the editor.
