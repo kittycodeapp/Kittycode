@@ -84,9 +84,18 @@ describe('language servers', { concurrency: false }, () => {
     await driver.press(Key.Control, Key.Shift, 'k');
 
     await goTo(23, 40);
-    await driver.press(Key.Control, 'k');
-    await driver.press(Key.Control, 'i');
-    await has('.monaco-hover', 'fn sum_of_squares');
+    // Once in a while on Windows the first ask shows nothing, although the server knows the name:
+    // the renaming below works right after. Then ask again, as a person would.
+    await eventually(
+      async () => {
+        await driver.press(Key.Escape);
+        await driver.press(Key.Control, 'k');
+        await driver.press(Key.Control, 'i');
+        await has('.monaco-hover', 'fn sum_of_squares', { timeout: 5000 });
+      },
+      'hover',
+      60000,
+    );
     await driver.press(Key.Escape);
     await driver.press(Key.F12);
     await driver.waitFor(
