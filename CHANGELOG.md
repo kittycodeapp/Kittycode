@@ -3,6 +3,18 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-25
+
+### Changed
+
+- macOS: the disk image opens as a designed window, with the way into Applications drawn and the
+  first start explained.
+
+### Fixed
+
+- Opening the list of color themes no longer switches to the first theme for a moment, which
+  showed as a flash and a short freeze.
+
 ## [0.1.0] - 2026-12-25
 
 The first version.

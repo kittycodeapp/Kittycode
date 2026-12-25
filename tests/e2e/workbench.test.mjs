@@ -144,6 +144,27 @@ describe('workbench', { concurrency: false }, () => {
     assert.equal((await readProject('answer.txt')).replaceAll('\r', ''), 'purr42\n');
   });
 
+  it('opens the theme list on the current theme without switching', async () => {
+    // Switching on opening showed as a flash and a short freeze.
+    await driver.execute(`
+      window.__themes = [];
+      window.__watch = new MutationObserver(() =>
+        window.__themes.push(document.documentElement.dataset.theme));
+      window.__watch.observe(document.documentElement, { attributeFilter: ['data-theme'] });`);
+    await driver.click('button[aria-label="Color theme"]');
+    await driver.waitFor(
+      `return document.querySelector('.palette-row.selected')?.textContent.includes('Glass Pink')`,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    assert.deepEqual(await driver.execute('return window.__themes'), []);
+    // The arrow keys still preview, and leaving the list brings the old theme back.
+    await driver.press(Key.Down);
+    await driver.waitFor(`return window.__themes.length === 1`);
+    await driver.press(Key.Escape);
+    await driver.waitFor(`return document.documentElement.dataset.theme === 'glass-pink'`);
+    await driver.execute('window.__watch.disconnect()');
+  });
+
   it('switches themes and remembers the choice', async () => {
     await driver.press(Key.Control, Key.Shift, 'p');
     await driver.waitForSelector('.palette');

@@ -1,5 +1,10 @@
 A small, soft, fast code editor: terminal, Git, a debugger, ten themes and Discord presence.
 
+## New in 0.1.1
+
+- macOS: a designed install window.
+- Opening the list of color themes no longer flashes and freezes for a moment.
+
 ## Which file
 
 | System | File |

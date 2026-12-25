@@ -99,10 +99,14 @@ function useFiles(query: string | null): Item[] {
 }
 
 function PaletteBox({ state }: { state: PaletteState }) {
-  const [query, setQuery] = useState(state.initial);
-  const [index, setIndex] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
   const pick = state.pick;
+  const [query, setQuery] = useState(state.initial);
+  // A list with a current choice opens on it: starting at the top would preview the first
+  // entry for a moment.
+  const [index, setIndex] = useState(() =>
+    Math.max(0, pick?.items.findIndex((i) => i.id === pick.selected) ?? 0),
+  );
+  const input = useRef<HTMLInputElement>(null);
   const commandMode = !pick && query.startsWith('>');
   const lineMode = !pick && query.startsWith(':');
   const files = useFiles(!pick && !commandMode && !lineMode ? query : null);
@@ -141,10 +145,6 @@ function PaletteBox({ state }: { state: PaletteState }) {
 
   useEffect(() => {
     input.current?.focus();
-    const at = pick?.items.findIndex((i) => i.id === pick.selected) ?? -1;
-    if (at >= 0) setIndex(at);
-    // Only when the palette opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
