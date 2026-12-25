@@ -27,16 +27,24 @@ Stand: 25.12.2026. Details zum Prüfstand jeder Funktion stehen in [docs/status.
 
 ## Offen: Windows
 
-- [ ] Unit-Tests auf Windows vollständig grün
-- [ ] End-to-End-Tests auf Windows grün, dann `continue-on-error` in `package.yml` entfernen
+- [x] Unit-Tests auf Windows vollständig grün
+- [ ] End-to-End-Tests auf Windows grün, dann `continue-on-error` in `package.yml` entfernen.
+      Stand: auch mit passendem `msedgedriver` scheitert der Start mit `DevToolsActivePort file
+      doesn't exist`. Außerdem macht der Treiber aus dem Ordner-Argument den Schalter `--c:\...`,
+      den die App ignoriert.
 - [ ] Installer und App an einem echten Windows-PC durchklicken
 
 ## Offen: Veröffentlichen (braucht die Freigabe des Eigentümers)
 
 - [ ] Release `v0.1.0` erstellen und veröffentlichen
-- [ ] GitHub Pages einschalten und den Workflow `Website` starten
+- [ ] `deploy/install.sh` auf dem eigenen Server ausführen, damit kittycode.dev online geht
 - [ ] Private Kontaktadresse in CODE_OF_CONDUCT.md eintragen
 - [ ] Privates Melden von Sicherheitslücken aktivieren
+
+## Offen: Discord
+
+- [ ] Discord Application ID eintragen (`DISCORD_APPLICATION` in `frontend/src/settings/schema.ts`)
+- [ ] Mit der echten Discord-App ansehen
 
 ## Offen: Sonstiges
 

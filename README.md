@@ -147,7 +147,8 @@ Linux. The full table is in [docs/status.md](docs/status.md).
 - Using the app on macOS and Windows: menu bar, keyboard, terminal, debugger. There the
   installers were only installed and started by a script.
 - The Apple silicon build.
-- The release and website workflows, which have never run.
+- Discord presence with the real Discord app: it was tested against a stand-in.
+- The release workflow, which has never run.
 
 ## Website
 
@@ -164,7 +165,8 @@ npm run build:site
 npm run preview -w website
 ```
 
-The `Website` workflow puts it on GitHub Pages when it is started by hand.
+The `Website` workflow builds it into the branch `site`; [deploy/README.md](deploy/README.md) says
+how an own server shows it at kittycode.dev.
 
 ## Documentation
 
