@@ -1,8 +1,8 @@
 # Marketplace
 
-The marketplace hands out extensions that were reviewed and merged into this repository. It has no
-server of its own: GitHub checks and stores, and <https://marketplace.kittycode.dev/> reads from
-there.
+The marketplace hands out extensions that were reviewed and merged into this repository. GitHub
+checks and stores them, and <https://marketplace.kittycode.dev/> reads from there. The page's only
+server of its own takes a submitted link and starts the check on GitHub.
 
 ## From a submission to "Add to KittyCode"
 
@@ -27,7 +27,7 @@ there.
 - Text files only: `.js`, `.json`, `.md`, `.txt` and `LICENSE`; at most 100 files and 2 MB.
 - No line of a script longer than 1000 characters: what cannot be read is not merged.
 - `publisher` is the GitHub name of the repository's owner in lowercase, and the marketplace shows
-  it. `extensions/publishers.json` records which account that is.
+  it. `extensions/<publisher>.publisher.json` records which account that is.
 - Only a branch or a tag of the repository is taken, not a commit id: GitHub serves the commits of
   forks under the repository's address too.
 - The pull request says whose repository the code is from. Who sent it is not known, so check that

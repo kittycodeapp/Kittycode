@@ -21,6 +21,11 @@ const ACTIONS = { login: 'github-actions[bot]', id: 41898282 };
 const NOT_RUN = '**Not run:**';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+/**
+ * The account a publisher name belongs to. A file for each, so that two open pull requests
+ * never change the same one; with its two dots it cannot be taken for a plugin's folder.
+ */
+const publisherFile = (publisher) => join(root, 'extensions', `${publisher}.publisher.json`);
 
 const json = async (path, missing) => {
   try {
@@ -93,11 +98,14 @@ async function check(out) {
     Object.assign(report, { owner, url, commit, skipped });
     const manifest = checkPlugin(files).manifest;
     const id = `${manifest?.publisher}.${manifest?.name}`;
-    const extensions = join(root, 'extensions');
-    const previous = ID.test(id)
-      ? await json(join(extensions, id, 'extension.json'), undefined)
-      : undefined;
-    const publishers = await json(join(extensions, 'publishers.json'), {});
+    let previous;
+    let known;
+    // Only a well-formed id names a path.
+    if (ID.test(id)) {
+      previous = await json(join(root, 'extensions', id, 'extension.json'), undefined);
+      known = await json(publisherFile(manifest.publisher), undefined);
+    }
+    const publishers = known ? { [manifest.publisher]: known.id } : {};
     const result = judge(files, owner, { previous, publishers });
     report.errors = result.errors;
     report.warnings = result.warnings;
@@ -205,12 +213,9 @@ async function propose(out) {
   run('git', 'switch', '-C', branch);
   await rm(target, { recursive: true, force: true });
   await cp(join(out, 'plugin'), target, { recursive: true });
-  const registry = join(root, 'extensions', 'publishers.json');
-  const publishers = await json(registry, {});
-  publishers[report.id.split('.')[0]] = report.owner.id;
-  const sorted = Object.fromEntries(Object.entries(publishers).sort());
-  await writeFile(registry, `${JSON.stringify(sorted, null, 2)}\n`);
-  run('git', 'add', '--all', target, registry);
+  const ownerFile = publisherFile(report.id.split('.')[0]);
+  await writeFile(ownerFile, `${JSON.stringify({ id: report.owner.id }, null, 2)}\n`);
+  run('git', 'add', '--all', target, ownerFile);
   const identity = ['-c', `user.name=${account.login}`, '-c', `user.email=${email}`];
   run('git', ...identity, 'commit', '-m', title);
   run('git', 'push', '--force', 'origin', branch);
