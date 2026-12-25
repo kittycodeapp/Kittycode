@@ -18,6 +18,21 @@ public static class Win {
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)]
   public static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+  public delegate bool Visit(IntPtr window, IntPtr data);
+  [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr window, Visit visit, IntPtr data);
+
+  // What a page shows in words, for the log. Text inside input fields is not readable this way.
+  public static string Words(IntPtr window) {
+    var found = new StringBuilder();
+    EnumChildWindows(window, (child, data) => {
+      var text = new StringBuilder(160);
+      if (IsWindowVisible(child) && GetWindowText(child, text, 160) > 0)
+        found.Append(" | ").Append(text.ToString().Replace("\r", " ").Replace("\n", " "));
+      return true;
+    }, IntPtr.Zero);
+    return found.ToString();
+  }
 }
 '@
 
@@ -52,6 +67,7 @@ for ($attempt = 0; $attempt -lt 30 -and $page -lt 10; $attempt++) {
   $graphics.Dispose()
   $bitmap.Dispose()
   "page ${page}: $(Get-Text $window), button '$(Get-Text $button)'"
+  "  shows$([Win]::Words($window))"
 
   [void][Win]::PostMessage($window, 0x0111, [IntPtr]1, $button)
 }

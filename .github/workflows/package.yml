@@ -46,11 +46,16 @@ jobs:
         shell: pwsh
         run: |
           cargo install tauri-driver --locked
-          $env:PURRSMITH_NATIVE_DRIVER = "$env:EDGEWEBDRIVER\msedgedriver.exe"
-          # The driver only works with a web view of its own version.
-          & $env:PURRSMITH_NATIVE_DRIVER --version
+          # The driver only works with a web view of its own version, and the machine's driver
+          # follows the Edge browser instead. Microsoft publishes one per version.
           $webview = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
-          "WebView2 runtime $((Get-ItemProperty $webview -ErrorAction SilentlyContinue).pv)"
+          $version = (Get-ItemProperty $webview).pv
+          "WebView2 runtime $version"
+          Invoke-WebRequest "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip" `
+            -OutFile "$env:RUNNER_TEMP\edgedriver.zip"
+          Expand-Archive "$env:RUNNER_TEMP\edgedriver.zip" "$env:RUNNER_TEMP\edgedriver" -Force
+          $env:PURRSMITH_NATIVE_DRIVER = "$env:RUNNER_TEMP\edgedriver\msedgedriver.exe"
+          & $env:PURRSMITH_NATIVE_DRIVER --version
           # One run per file, so that a hanging one does not hide what the others found.
           $failed = @()
           foreach ($suite in 'workbench', 'search-git', 'windows', 'extensions') {
@@ -86,15 +91,17 @@ jobs:
           path: wizard
           if-no-files-found: ignore
 
+  # Both disk images are built on an Intel Mac, which can build for Apple silicon too. GitHub
+  # often has no Apple silicon machine free, and a release must not wait for one.
   macos:
     name: macOS ${{ matrix.arch }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { runner: macos-15, arch: arm64 }
-          - { runner: macos-15-intel, arch: x64 }
-    runs-on: ${{ matrix.runner }}
+          - { arch: x64, target: x86_64-apple-darwin }
+          - { arch: arm64, target: aarch64-apple-darwin }
+    runs-on: macos-15-intel
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -103,19 +110,28 @@ jobs:
           node-version: 22
           cache: npm
       - name: Rust
-        run: rustup toolchain install
+        run: |
+          rustup toolchain install
+          rustup target add ${{ matrix.target }}
       - run: npm ci
-      - run: npx tauri build --bundles app,dmg
-      - name: Open the disk image and start the application
+      - run: npx tauri build --target ${{ matrix.target }} --bundles app,dmg
+      - name: Open the disk image and check the application
         run: |
           mount="$(mktemp -d)"
-          hdiutil attach target/release/bundle/dmg/*.dmg -mountpoint "$mount" -nobrowse -quiet
+          hdiutil attach target/${{ matrix.target }}/release/bundle/dmg/*.dmg -mountpoint "$mount" \
+            -nobrowse -quiet
           cp -R "$mount/Purrsmith.app" "$RUNNER_TEMP/"
           hdiutil detach "$mount" -quiet
           codesign --verify --deep --strict "$RUNNER_TEMP/Purrsmith.app"
-          node scripts/smoke.mjs "$RUNNER_TEMP/Purrsmith.app/Contents/MacOS/purrsmith"
+          lipo -archs "$RUNNER_TEMP/Purrsmith.app/Contents/MacOS/purrsmith"
+      # This machine cannot run the Apple silicon build.
+      - name: Start the application
+        if: matrix.arch == 'x64'
+        run: node scripts/smoke.mjs "$RUNNER_TEMP/Purrsmith.app/Contents/MacOS/purrsmith"
       - name: Keep the disk image
-        run: cp target/release/bundle/dmg/*.dmg Purrsmith-macos-${{ matrix.arch }}.dmg
+        run: |
+          cp target/${{ matrix.target }}/release/bundle/dmg/*.dmg \
+            Purrsmith-macos-${{ matrix.arch }}.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: purrsmith-macos-${{ matrix.arch }}
