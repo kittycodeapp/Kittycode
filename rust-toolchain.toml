@@ -1,0 +1,5 @@
+# One version for everyone, so that a new rustfmt or clippy does not fail the checks on its own.
+# Raise it on purpose.
+[toolchain]
+channel = "1.97.0"
+components = ["rustfmt", "clippy"]

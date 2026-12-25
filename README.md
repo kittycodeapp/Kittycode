@@ -52,7 +52,7 @@ There are no published releases yet. Build it from source.
 
 ### Requirements
 
-- Rust 1.90 or newer ([rustup](https://rustup.rs))
+- Rust through [rustup](https://rustup.rs), which installs the version named in `rust-toolchain.toml`
 - Node.js 22 or newer
 - **macOS 13.3 or newer** with Xcode Command Line Tools (`xcode-select --install`). The interface
   needs the WebKit of Safari 16.4; this minimum is derived from that and has not been tried.
