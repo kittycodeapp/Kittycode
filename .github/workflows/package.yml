@@ -53,7 +53,8 @@ jobs:
         timeout-minutes: 3
         shell: pwsh
         run: |
-          ./scripts/window.ps1 -Program $env:KITTYCODE_BINARY -Out window.jpg
+          $line = 'let wide = "MMMMMMMMMMiiiiiiiiiiwwwwwwwwww"; // the cursor belongs right here'
+          ./scripts/window.ps1 -Program $env:KITTYCODE_BINARY -Out window.jpg -Type $line
           '::group::The picture, as base64'
           [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\window.jpg"), 'InsertLineBreaks')
           '::endgroup::'

@@ -1,9 +1,12 @@
-# Starts KittyCode and takes a picture of its window as Windows shows it, top row included:
-#   pwsh scripts/window.ps1 -Program <path to kittycode.exe> -Out <picture.jpg>
-param([Parameter(Mandatory)][string]$Program, [string]$Out = 'window.jpg')
+# Starts KittyCode and takes a picture of its window as Windows shows it, top row included.
+# With -Type, it opens a new file first and types that line, to see where the cursor stands:
+#   pwsh scripts/window.ps1 -Program <path to kittycode.exe> -Out <picture.jpg> [-Type <line>]
+# -Type goes to SendKeys, so the line must not contain + ^ % ~ ( ) { } [ ].
+param([Parameter(Mandatory)][string]$Program, [string]$Out = 'window.jpg', [string]$Type)
 $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Windows.Forms
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -11,6 +14,7 @@ public static class Shot {
   [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr window, IntPtr hdc, uint flags);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
 }
 '@
 
@@ -23,6 +27,18 @@ try {
   if ($process.MainWindowHandle -eq [IntPtr]::Zero) { throw 'no window appeared' }
   # The window comes first, the application draws into it a moment later.
   Start-Sleep -Seconds 12
+
+  if ($Type) {
+    [void][Shot]::SetForegroundWindow($process.MainWindowHandle)
+    Start-Sleep -Milliseconds 500
+    [System.Windows.Forms.SendKeys]::SendWait('^n')
+    Start-Sleep -Seconds 2
+    [System.Windows.Forms.SendKeys]::SendWait($Type)
+    Start-Sleep -Seconds 1
+    # The cursor does not blink right after it moved: close suggestions, move away and back.
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}{LEFT}{RIGHT}')
+    Start-Sleep -Milliseconds 150
+  }
 
   $rect = New-Object Shot+Rect
   [void][Shot]::GetWindowRect($process.MainWindowHandle, [ref]$rect)
