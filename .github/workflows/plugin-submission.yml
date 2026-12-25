@@ -40,13 +40,12 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           SUBMITTER: ${{ github.event.issue.user.login }}
           SUBMITTER_ID: ${{ github.event.issue.user.id }}
-      - name: Install the review's one dependency
-        run: npm ci --prefix .github/review --ignore-scripts --no-audit --no-fund
       - name: Review by AI
         run: node .github/review/review.mjs "$RUNNER_TEMP/submission"
         env:
-          # Without this secret the pull request says that no AI review ran.
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Without these two secrets the pull request says that no AI review ran.
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
           name: submission

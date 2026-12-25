@@ -10,8 +10,8 @@ there.
    folder in one.
 2. `plugin-submission.yml` reads the files through GitHub's API, never running them, and checks
    them with [`scripts/plugin-rules.mjs`](../scripts/plugin-rules.mjs).
-3. An AI reads the code, through the Anthropic API, and writes what it noticed. This is advice
-   for the reviewer and merges nothing.
+3. An AI reads the code and writes what it noticed. This is advice for the reviewer and merges
+   nothing.
 4. The plugin becomes a pull request that adds `extensions/<publisher>.<name>/`.
 5. A person reviews and merges it.
 6. `plugins-publish.yml` packs it and uploads it to the release named `extensions`, together with
@@ -34,14 +34,27 @@ there.
 - *Settings, Actions, General*: allow GitHub Actions to create pull requests. For a repository of
   an organization, allow it in the organization's settings first. Without that, the issue gets a
   link from which a maintainer opens the pull request.
-- *Settings, Secrets and variables, Actions*: add `ANTHROPIC_API_KEY` for the AI review. Without
-  it, pull requests say that none ran. A review of a small plugin costs a few cents, of the
-  largest about 60, so set a spend limit in the Anthropic Console. Plugins over 200,000
-  characters and accounts that submit a lot get none.
+- The AI review, below.
 - Start *Publish plugins* by hand once. Until then, merging publishes nothing.
 
 Pull requests that a workflow opens do not start the CI. The structure check has run by then;
 CI runs on `main` after the merge.
+
+## The AI review
+
+[`review.mjs`](../.github/review/review.mjs) sends the plugin's files to Cloudflare Workers AI,
+which runs the open model `gpt-oss-120b`. Cloudflare says that it does not train on what is sent
+there and does not keep it.
+
+1. In the Cloudflare dashboard, open *Workers AI*, then *Use REST API*. Create a Workers AI API
+   token there and note the account ID.
+2. In the repository, under *Settings, Secrets and variables, Actions*, add the secrets
+   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+Without them, pull requests say that no review ran. Cloudflare gives 10,000 neurons a day for
+free: a small plugin takes around 100 of them, the largest a few thousand. On the free Workers
+plan, a review beyond that is refused and the pull request says so. On the paid Workers plan it
+would be billed. Plugins over 200,000 characters and accounts that submit a lot get no review.
 
 ## What the checks do not do
 

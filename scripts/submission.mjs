@@ -16,7 +16,7 @@ import { belongs, checkPlugin, LIMITS } from './plugin-rules.mjs';
 /** Names that only the project itself publishes under. */
 const RESERVED_PUBLISHERS = ['kittycode', 'examples'];
 const ID = /^[a-z0-9][a-z0-9-]{0,63}\.[a-z0-9][a-z0-9-]{0,63}$/;
-/** An AI review costs money, so there are limits to asking for one. */
+/** The AI review has a free allowance per day, so there are limits to asking for one. */
 const REVIEWS_PER_ISSUE = 5;
 const ISSUES_PER_DAY = 5;
 
@@ -127,7 +127,7 @@ async function api(path) {
   );
 }
 
-/** Why no AI review should be bought for this submission, if so. */
+/** Why no AI review should be asked for this submission, if so. */
 export async function reviewLimit({ repository, issue, login }, ask, now = Date.now()) {
   const comments = await ask(`repos/${repository}/issues/${issue}/comments?per_page=100`);
   // Only the oldest hundred are read, so a full page counts as too many.

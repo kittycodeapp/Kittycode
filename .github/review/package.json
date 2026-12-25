@@ -1,9 +1,0 @@
-{
-  "name": "kittycode-plugin-review",
-  "private": true,
-  "type": "module",
-  "license": "MIT",
-  "dependencies": {
-    "@anthropic-ai/sdk": "1.25.0"
-  }
-}
