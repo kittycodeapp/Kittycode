@@ -1,13 +1,13 @@
 /** The language client against the real language servers installed on this machine. */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Diagnostic, Hover, Location, WorkspaceEdit } from 'vscode-languageserver-protocol';
 import { LanguageClient } from '../src/lsp/client';
-import { processTransport } from './helpers/process-transport';
+import { discard, processTransport } from './helpers/process-transport';
 
 const installed = (program: string) => {
   try {
@@ -117,8 +117,7 @@ describe.each(CASES)('$name', (server) => {
 
     afterAll(async () => {
       await client?.stop();
-      // Windows keeps a folder locked until the server's process is really gone.
-      rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
+      await discard(root);
     });
 
     const at = () => ({ textDocument: { uri }, position: server.call });

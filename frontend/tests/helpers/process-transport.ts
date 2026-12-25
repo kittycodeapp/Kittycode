@@ -1,5 +1,6 @@
 /** `Content-Length` framing, as the Rust backend does it in the app. */
 import { spawn } from 'node:child_process';
+import { rm } from 'node:fs/promises';
 import { connect } from 'node:net';
 import type { Readable, Writable } from 'node:stream';
 import type { Transport } from '../../src/transport/transport';
@@ -31,6 +32,13 @@ function framed(input: Readable, output: Writable) {
     },
   };
 }
+
+/**
+ * Removes a test's temporary folder. Windows keeps it locked while a program the server started
+ * is still ending; a folder left behind in the temporary directory fails nothing.
+ */
+export const discard = (folder: string) =>
+  rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
 
 export function processTransport(command: string, args: string[], cwd: string): Transport {
   const child = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] });

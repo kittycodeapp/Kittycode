@@ -54,8 +54,18 @@ jobs:
           Invoke-WebRequest "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip" `
             -OutFile "$env:RUNNER_TEMP\edgedriver.zip"
           Expand-Archive "$env:RUNNER_TEMP\edgedriver.zip" "$env:RUNNER_TEMP\edgedriver" -Force
-          $env:PURRSMITH_NATIVE_DRIVER = "$env:RUNNER_TEMP\edgedriver\msedgedriver.exe"
-          & $env:PURRSMITH_NATIVE_DRIVER --version
+          $driver = "$env:RUNNER_TEMP\edgedriver\msedgedriver.exe"
+          & $driver --version
+          # The same driver, writing down what it does, for when no session can be created.
+          $log = "$PWD\tests\e2e\output\msedgedriver.log"
+          New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
+          "@`"$driver`" --verbose --append-log --log-path=`"$log`" %*" |
+            Set-Content -Encoding ascii "$env:RUNNER_TEMP\msedgedriver.cmd"
+          $env:PURRSMITH_NATIVE_DRIVER = "$env:RUNNER_TEMP\msedgedriver.cmd"
+          # A web view left over from the start test would take over the new one's profile.
+          $left = @(Get-Process msedgewebview2 -ErrorAction SilentlyContinue)
+          "web view processes left over: $($left.Count)"
+          $left | Stop-Process -Force -ErrorAction SilentlyContinue
           # One run per file, so that a hanging one does not hide what the others found.
           $failed = @()
           foreach ($suite in 'workbench', 'search-git', 'windows', 'extensions') {
@@ -63,7 +73,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed += $suite }
           }
           if ($failed) {
-            Get-Content tests/e2e/output/driver.log -Tail 60 -ErrorAction SilentlyContinue
+            Get-Content tests/e2e/output/driver.log -Tail 20 -ErrorAction SilentlyContinue
+            Select-String -Path $log -Pattern 'Launching|binary|DevTools|ERROR|SEVERE|exited|crash|user-data|WEBVIEW2' `
+              -ErrorAction SilentlyContinue | Select-Object -First 60 | ForEach-Object { $_.Line }
             throw "failed: $($failed -join ', ')"
           }
       - uses: actions/upload-artifact@v4

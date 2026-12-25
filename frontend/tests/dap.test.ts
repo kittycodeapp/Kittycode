@@ -1,6 +1,6 @@
 /** The debug session against the real debug adapters installed on this machine. */
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ import { serverPort, type LaunchConfig } from '../src/dap/adapters';
 import { DebugSession, type SessionEvents } from '../src/dap/session';
 import type { BreakpointSpec, Capabilities } from '../src/dap/types';
 import type { Transport } from '../src/transport/transport';
-import { processTransport, socketTransport } from './helpers/process-transport';
+import { discard, processTransport, socketTransport } from './helpers/process-transport';
 
 const works = (command: string, args: string[]) => {
   try {
@@ -124,7 +124,7 @@ describe.each(CASES)('$name', (adapter) => {
       writeFileSync(path, adapter.source);
       program = adapter.build ? adapter.build(dir, path) : path;
     }, 60_000);
-    afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }));
+    afterAll(() => discard(dir));
 
     /** A session whose stops can be awaited one after the other. */
     function start(breakpoints: BreakpointSpec[], extra: Partial<LaunchConfig> = {}) {
@@ -295,7 +295,7 @@ describe('attaching', () => {
         await alive(target);
       } finally {
         target.kill('SIGKILL');
-        rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
+        await discard(dir);
       }
     },
     60_000,
