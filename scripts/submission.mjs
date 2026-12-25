@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkPlugin, LIMITS } from './plugin-rules.mjs';
+import { belongs, checkPlugin, LIMITS } from './plugin-rules.mjs';
 
 /** Names that only the project itself publishes under. */
 const RESERVED_PUBLISHERS = ['kittycode', 'examples'];
@@ -40,11 +40,6 @@ export function parseSource(body) {
     );
   return { url, owner, repo, ref, path: folder.join('/') };
 }
-
-/** Whether a file of the repository is part of the plugin. */
-const belongs = (path) =>
-  !path.split('/').some((part) => part.startsWith('.') || part === 'node_modules') &&
-  /(\.(js|json|md|txt)|(^|\/)LICENSE)$/.test(path);
 
 /** The plugin's files as texts, from one commit. `api` asks GitHub. */
 export async function fetchPlugin({ owner, repo, ref, path }, api) {

@@ -49,6 +49,14 @@ export function isPortable(path) {
     );
 }
 
+/**
+ * Whether a file of a repository or folder is part of the plugin. Hidden files, dependencies and
+ * other kinds of files, such as screenshots, are left out.
+ */
+export const belongs = (path) =>
+  !path.split('/').some((part) => part.startsWith('.') || part === 'node_modules') &&
+  /(\.(js|json|md|txt)|(^|\/)LICENSE)$/.test(path);
+
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
 /** `RegExp.test` alone would accept a list that holds one fitting text. */
 const matches = (pattern, value) => typeof value === 'string' && pattern.test(value);
