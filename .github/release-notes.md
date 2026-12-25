@@ -1,13 +1,13 @@
 A small, soft, fast code editor: terminal, Git, a debugger, themes with Liquid Glass and Discord
 presence.
 
-## New in 0.3.0
+## New in 0.4.0
 
-- **Liquid Glass:** click it under *Settings, Themes* to choose its color and strength.
-- Eight more themes: Ocean, Neon, Sunset, Mocha, Matcha, Peach, Mint and Arctic.
-- Choose your file icons (letters or language logos) and folder icons (with cat ears, too).
+- **Updates have a window of their own:** it opens at start when a new version is out, shows what it
+  brings and how far the download is, and says what is new after the restart.
+- Saving again right after a save no longer reports that another program changed the file.
 
-Version 0.2.0 offers this update by itself. **From 0.1.0, install it by hand once.**
+Versions 0.2.0 and 0.3.0 offer this update by themselves. **From 0.1.0, install it by hand once.**
 
 ## Which file
 
