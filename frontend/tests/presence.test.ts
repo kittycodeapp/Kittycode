@@ -35,4 +35,14 @@ suite('what Discord gets to see', () => {
   it('uses the default logos for a theme that has none', () => {
     expect(describe({ ...shown, theme: 'sunrise' }).theme).toBe('glass-pink');
   });
+
+  it('borrows the nearest pictures for themes that have none of their own', () => {
+    expect(describe({ ...shown, theme: 'ocean' }).theme).toBe('black');
+    expect(describe({ ...shown, theme: 'liquid-glass', glassColor: 'purple' }).theme).toBe(
+      'purple',
+    );
+    expect(describe({ ...shown, theme: 'liquid-glass', glassColor: 'clear' }).theme).toBe(
+      'mono-glass',
+    );
+  });
 });

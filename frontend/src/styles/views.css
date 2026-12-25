@@ -144,6 +144,11 @@ button.list-row:hover {
   display: flex;
   background: var(--color-terminal-bg);
 }
+/* xterm.css paints this black. The theme's color comes from the layer above it, which a glass
+   theme leaves clear. */
+.terminal-panes .xterm .xterm-viewport {
+  background-color: transparent;
+}
 .terminal-panes {
   position: relative;
   flex: 1;

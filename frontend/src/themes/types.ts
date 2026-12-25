@@ -7,6 +7,8 @@ export interface Theme {
   syntax: Record<SyntaxKey, string>;
   terminal: Record<TerminalKey, string>;
   effects: { radius: number; blur: number; backdrop: string };
+  /** Surfaces drawn as glass: a bright rim, a sheen and stronger blur behind popups. */
+  glass?: { rim: number; sheen: number; saturate: number };
 }
 
 export const COLOR_KEYS = [

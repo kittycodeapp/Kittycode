@@ -1,5 +1,6 @@
 /** Built in themes plus those contributed by extensions. */
 import { create } from 'zustand';
+import { DEFAULT_GLASS, liquidGlass } from './liquidGlass';
 import type { Theme } from './types';
 import { themeProblems } from './validate';
 
@@ -10,6 +11,7 @@ const files = import.meta.glob<Theme>('../../../themes/*/theme.json', {
 
 /** The order in which the theme picker lists the built in themes. */
 const ORDER = [
+  'liquid-glass',
   'candy',
   'glass-pink',
   'sakura',
@@ -18,11 +20,19 @@ const ORDER = [
   'mono-glass',
   'amoled-black',
   'purple',
+  'ocean',
+  'neon',
+  'sunset',
+  'mocha',
+  'matcha',
   'white',
+  'peach',
+  'mint',
+  'arctic',
   'black',
 ];
 
-export const BUILTIN_THEMES: Theme[] = Object.values(files).sort(
+export const BUILTIN_THEMES: Theme[] = [...Object.values(files), liquidGlass(DEFAULT_GLASS)].sort(
   (a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id),
 );
 

@@ -1,4 +1,5 @@
-A small, soft, fast code editor: terminal, Git, a debugger, ten themes and Discord presence.
+A small, soft, fast code editor: terminal, Git, a debugger, themes with Liquid Glass and Discord
+presence.
 
 ## New in 0.2.0
 

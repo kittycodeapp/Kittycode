@@ -5,6 +5,7 @@ import { executeCommand } from '../commands/registry';
 import { IconButton } from '../components/IconButton';
 import { api } from '../ipc';
 import { reportError } from '../state/ui';
+import { IconGallery } from '../themes/IconGallery';
 import { ThemeGallery } from '../themes/ThemeGallery';
 import {
   CATEGORIES,
@@ -109,8 +110,24 @@ function Row({ definition }: { definition: SettingDefinition }) {
   );
 }
 
+/** Chosen with pictures on the Themes page, so not listed again below them. */
+const IN_GALLERY = [
+  'workbench.colorTheme',
+  'workbench.liquidGlass.color',
+  'workbench.liquidGlass.strength',
+  'workbench.fileIcons',
+  'workbench.folderIcons',
+];
+
 function Extra({ category }: { category: Category }) {
-  if (category === 'Themes') return <ThemeGallery />;
+  if (category === 'Themes')
+    return (
+      <>
+        <IconGallery />
+        <h3>Color theme</h3>
+        <ThemeGallery />
+      </>
+    );
   if (category === 'Keyboard Shortcuts')
     return (
       <button
@@ -187,7 +204,7 @@ export function SettingsEditor() {
               <h2>{c}</h2>
               <Extra category={c} />
               {all
-                .filter((d) => d.category === c && d.key !== 'workbench.colorTheme' && matches(d))
+                .filter((d) => d.category === c && !IN_GALLERY.includes(d.key) && matches(d))
                 .map((d) => (
                   <Row key={d.key} definition={d} />
                 ))}

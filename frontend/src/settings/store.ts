@@ -51,22 +51,31 @@ export function reloadSettings(): Promise<void> {
 }
 
 export function updateSetting(key: string, value: SettingValue | undefined): Promise<void> {
+  return updateSettings({ [key]: value });
+}
+
+/** Several settings at once, so that nothing reacts to a state in between. */
+export function updateSettings(changes: Record<string, SettingValue | undefined>): Promise<void> {
   const { values, broken } = useSettings.getState();
   if (broken) {
     reportError('Fix settings.json before changing settings here.');
     return Promise.resolve();
   }
   const next = { ...values };
-  const definition = DEFINITIONS.get(key);
-  if (value === undefined || JSON.stringify(value) === JSON.stringify(definition?.default))
-    delete next[key];
-  else next[key] = value;
-  // Shown at once; the file is then changed by this one key only.
+  for (const [key, value] of Object.entries(changes)) {
+    const definition = DEFINITIONS.get(key);
+    if (value === undefined || JSON.stringify(value) === JSON.stringify(definition?.default))
+      delete next[key];
+    else next[key] = value;
+  }
+  // Shown at once; the file is then changed by these keys only.
   useSettings.setState({ values: next });
   const own = ++revision;
   pending = pending
     .then(async () => {
-      const saved = await api.configUpdate('settings', key, next[key]);
+      let saved = next;
+      for (const key of Object.keys(changes))
+        saved = await api.configUpdate('settings', key, next[key]);
       if (own === revision) useSettings.setState({ values: saved });
     })
     .catch((error: unknown) => reportError(error, 'Settings were not saved'));

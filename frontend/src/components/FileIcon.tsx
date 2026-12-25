@@ -1,40 +1,43 @@
-/** A small colored badge per file type. */
-import { extname } from '../lib/paths';
+/** The icon of a file: letters, the language's logo, or that logo in the theme's color. */
+import { Database, File, FileLock2, FileText, Image, SquareTerminal } from 'lucide-react';
+import { useSetting } from '../settings/store';
+import { fileKind } from './fileKinds';
 
-const ICONS: Record<string, [label: string, color: string]> = {
-  rs: ['RS', '#e8825a'],
-  ts: ['TS', '#4c93e6'],
-  tsx: ['TX', '#38b6d6'],
-  js: ['JS', '#d9b51f'],
-  jsx: ['JX', '#2fb4c9'],
-  mjs: ['JS', '#d9b51f'],
-  cjs: ['JS', '#d9b51f'],
-  json: ['{}', '#c99b2e'],
-  html: ['<>', '#e0703f'],
-  css: ['#', '#4c7fe0'],
-  scss: ['#', '#d0669a'],
-  py: ['PY', '#4a8fc7'],
-  md: ['M↓', '#7c8ba1'],
-  yaml: ['YM', '#c4607a'],
-  yml: ['YM', '#c4607a'],
-  toml: ['TL', '#a86f4c'],
-  c: ['C', '#6386c9'],
-  h: ['H', '#8f79c9'],
-  cpp: ['C+', '#5c7fd6'],
-  hpp: ['H+', '#8f79c9'],
-  go: ['GO', '#2ea8bf'],
-  sh: ['$_', '#4fae6d'],
-  lock: ['🔒', '#8a8a8a'],
-  svg: ['SV', '#d98b2b'],
-  png: ['IM', '#9b6fc4'],
-  jpg: ['IM', '#9b6fc4'],
+const SYMBOLS = {
+  image: Image,
+  lock: FileLock2,
+  database: Database,
+  text: FileText,
+  terminal: SquareTerminal,
 };
 
-export function FileIcon({ path }: { path: string }) {
-  const [label, color] = ICONS[extname(path)] ?? ['≡', 'var(--color-text-muted)'];
+/** `look` overrides the chosen icons, for the previews in the settings. */
+export function FileIcon({ path, look }: { path: string; look?: string }) {
+  const chosen = useSetting<string>('workbench.fileIcons');
+  const style = look ?? chosen;
+  const kind = fileKind(path);
+  if (style === 'letters')
+    return (
+      <span
+        className="file-icon"
+        style={{ color: kind?.color ?? 'var(--color-text-muted)' }}
+        aria-hidden="true"
+      >
+        {kind?.label ?? '≡'}
+      </span>
+    );
+  const Symbol = kind?.symbol ? SYMBOLS[kind.symbol] : File;
+  const color =
+    style === 'mono' ? 'var(--color-accent)' : (kind?.color ?? 'var(--color-text-muted)');
   return (
     <span className="file-icon" style={{ color }} aria-hidden="true">
-      {label}
+      {kind?.logo ? (
+        <svg className="logo" viewBox="0 0 24 24" width="14" height="14">
+          <path d={kind.logo} fill="currentColor" />
+        </svg>
+      ) : (
+        <Symbol size={14} />
+      )}
     </span>
   );
 }

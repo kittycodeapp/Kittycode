@@ -39,7 +39,7 @@ import { api } from '../ipc';
 import { editTasks, pickAndRunTask, runGroup } from '../tasks/run';
 import { restartLanguageServers } from '../lsp/manager';
 import { basename, dirname } from '../lib/paths';
-import { updateSetting, setting } from '../settings/store';
+import { updateSetting, updateSettings, setting } from '../settings/store';
 import { showView, toggleContainer, toggleView, isViewVisible } from '../state/layout';
 import { showChannel } from '../state/output';
 import {
@@ -59,7 +59,8 @@ import {
   requestTrust,
   useWorkspace,
 } from '../state/workspace';
-import { applyTheme } from '../themes/apply';
+import { applyTheme, liquidOptions } from '../themes/apply';
+import { LIQUID_COLORS, LIQUID_GLASS } from '../themes/liquidGlass';
 import { useThemes } from '../themes/registry';
 import {
   activeSession,
@@ -171,8 +172,42 @@ async function selectTheme() {
     useThemes.getState().themes.map((t) => ({ id: t.id, label: t.name, detail: t.description })),
     { preview: applyTheme, selected: before },
   );
-  if (picked) await updateSetting('workbench.colorTheme', picked);
-  applyTheme(picked ?? before);
+  if (picked === LIQUID_GLASS) await selectGlass();
+  else if (picked) await updateSetting('workbench.colorTheme', picked);
+  // Whatever was only previewed goes away again.
+  applyTheme(setting.string('workbench.colorTheme'));
+}
+
+const STRENGTHS = [
+  { id: '25', label: 'Subtle', detail: 'Almost solid' },
+  { id: '50', label: 'Medium' },
+  { id: '75', label: 'Strong' },
+  { id: '100', label: 'Full', detail: 'As clear as it gets' },
+];
+
+/** Color, then strength. Nothing is saved unless both are chosen. */
+async function selectGlass() {
+  const options = liquidOptions();
+  const color = await quickPick(
+    'Liquid Glass: choose a color (arrow keys preview)',
+    LIQUID_COLORS.map((c) => ({ id: c.id, label: c.name })),
+    {
+      preview: (id) => applyTheme(LIQUID_GLASS, { ...options, color: id }),
+      selected: options.color,
+    },
+  );
+  if (!color) return;
+  const nearest = Math.min(4, Math.max(1, Math.round(options.strength / 25))) * 25;
+  const strength = await quickPick('Liquid Glass: choose the strength', STRENGTHS, {
+    preview: (id) => applyTheme(LIQUID_GLASS, { color, strength: Number(id) }),
+    selected: String(nearest),
+  });
+  if (!strength) return;
+  await updateSettings({
+    'workbench.colorTheme': LIQUID_GLASS,
+    'workbench.liquidGlass.color': color,
+    'workbench.liquidGlass.strength': Number(strength),
+  });
 }
 
 async function openRecent() {

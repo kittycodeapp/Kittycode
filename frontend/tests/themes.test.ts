@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { LIQUID_COLORS, liquidGlass } from '../src/themes/liquidGlass';
 import type { Theme } from '../src/themes/types';
 import { themeProblems } from '../src/themes/validate';
 
@@ -33,21 +34,27 @@ const contrast = (a: Color, b: Color) => {
 };
 
 describe('built in themes', () => {
-  it('are the ten requested ones', () => {
-    expect(themes.map((t) => t.id).sort()).toEqual(
-      [
-        'amoled-black',
-        'black',
-        'candy',
-        'glass-pink',
-        'lavender',
-        'midnight',
-        'mono-glass',
-        'purple',
-        'sakura',
-        'white',
-      ].sort(),
-    );
+  it('are the ones this version ships', () => {
+    expect(themes.map((t) => t.id).sort()).toEqual([
+      'amoled-black',
+      'arctic',
+      'black',
+      'candy',
+      'glass-pink',
+      'lavender',
+      'matcha',
+      'midnight',
+      'mint',
+      'mocha',
+      'mono-glass',
+      'neon',
+      'ocean',
+      'peach',
+      'purple',
+      'sakura',
+      'sunset',
+      'white',
+    ]);
   });
 
   describe.each(themes)('$name', (theme) => {
@@ -90,5 +97,56 @@ describe('built in themes', () => {
       for (const [name, color] of readable)
         expect(ratio(color, background), name).toBeGreaterThanOrEqual(3);
     });
+  });
+});
+
+describe('Liquid Glass', () => {
+  // The worst case for reading: a surface over the brightest light behind it, under the sheen.
+  const worst = (theme: Theme, surface: string): Color => {
+    const bg = parse(theme.colors.bg);
+    const lights = theme.effects.backdrop
+      .match(/#[0-9a-f]{8}/g)!
+      .map((light) => over(parse(light), bg))
+      .sort((a, b) => luminance(b) - luminance(a));
+    const sheen: Color = [255, 255, 255, theme.glass!.sheen];
+    return over(sheen, over(parse(surface), lights[0]!));
+  };
+
+  it.each(LIQUID_COLORS.map((c) => c.id))('stays readable in %s at every strength', (color) => {
+    for (let strength = 0; strength <= 100; strength += 5) {
+      const theme = liquidGlass({ color, strength });
+      const c = theme.colors;
+      expect(themeProblems(theme)).toEqual([]);
+      const on = (foreground: string, surface: string) => {
+        const background = worst(theme, surface);
+        return contrast(over(parse(foreground), background), background);
+      };
+      const at = (name: string) => `${name} at ${strength}`;
+      for (const key of ['sidebar', 'editor', 'panel', 'popup', 'tabBar'] as const) {
+        expect(on(c.text, c[key]), at(`text on ${key}`)).toBeGreaterThanOrEqual(4.5);
+        expect(on(c.textMuted, c[key]), at(`muted on ${key}`)).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const [name, value] of Object.entries(theme.syntax)) {
+        const minimum = name === 'comment' || name === 'punctuation' ? 3 : 4.5;
+        expect(on(value, c.editor), at(name)).toBeGreaterThanOrEqual(minimum);
+      }
+      for (const [name, value] of Object.entries(theme.terminal))
+        if (!/background|selection|black|white|Black|White/.test(name))
+          expect(on(value, c.panel), at(name)).toBeGreaterThanOrEqual(3);
+      expect(on(c.statusBarText, c.statusBar), at('status bar')).toBeGreaterThanOrEqual(4.5);
+      expect(on(c.accentText, c.accent), at('button')).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('falls back and clamps, and gives the same theme for the same choice', () => {
+    expect(liquidGlass({ color: 'plaid', strength: 500 })).toBe(
+      liquidGlass({ color: 'blue', strength: 100 }),
+    );
+    expect(liquidGlass({ color: 'pink', strength: Number.NaN })).toBe(
+      liquidGlass({ color: 'pink', strength: 60 }),
+    );
+    expect(liquidGlass({ color: 'pink', strength: 40 })).not.toBe(
+      liquidGlass({ color: 'blue', strength: 40 }),
+    );
   });
 });

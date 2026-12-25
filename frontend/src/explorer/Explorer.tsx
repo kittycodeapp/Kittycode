@@ -4,6 +4,7 @@ import { ChevronRight, CopyMinus, FilePlus2, FolderPlus, RefreshCw } from 'lucid
 import { useMemo, useRef, useState } from 'react';
 import { executeCommand } from '../commands/registry';
 import { FileIcon } from '../components/FileIcon';
+import { FolderIcon } from '../components/FolderIcon';
 import { IconButton } from '../components/IconButton';
 import { VirtualList } from '../components/VirtualList';
 import { openFile, openToSide } from '../editor/actions';
@@ -286,7 +287,7 @@ function TreeRow({
       <span className={`chevron${open ? ' open' : ''}`}>
         {row.dir && <ChevronRight size={14} />}
       </span>
-      {!row.dir && <FileIcon path={row.name} />}
+      {row.dir ? <FolderIcon name={row.name} open={!!open} /> : <FileIcon path={row.name} />}
       {row.draft || renaming ? (
         <NameInput initial={row.name} onDone={finishName} />
       ) : (

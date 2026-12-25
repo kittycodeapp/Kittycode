@@ -3,6 +3,15 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Liquid Glass, a theme with nine colors and an adjustable strength.
+- Eight themes: Ocean, Neon, Sunset, Mocha, Matcha, Peach, Mint and Arctic.
+- File icons to choose from: letters, language logos, or logos in the theme's color.
+- Folder icons to choose from: outline, filled, colored by purpose, or with cat ears.
+
 ## [0.2.0] - 2026-12-25
 
 Versions before this one cannot update themselves: install this one by hand, once.

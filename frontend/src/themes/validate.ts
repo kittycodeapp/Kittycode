@@ -29,5 +29,8 @@ export function themeProblems(value: unknown): string[] {
   // The backdrop goes into CSS, so only gradients and colors are allowed, never url().
   if (typeof effects?.backdrop !== 'string' || /url\s*\(|[;{}]/i.test(effects.backdrop))
     problems.push('effects.backdrop must be a color or gradients');
+  const glass = theme.glass;
+  if (glass !== undefined && ![glass.rim, glass.sheen, glass.saturate].every(Number.isFinite))
+    problems.push('glass.rim, glass.sheen and glass.saturate must be numbers');
   return problems;
 }

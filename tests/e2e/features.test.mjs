@@ -1,6 +1,6 @@
 /** The workbench features that the other suites do not reach. Needs debugpy. */
 import assert from 'node:assert/strict';
-import { access, readFile, writeFile } from 'node:fs/promises';
+import { access, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { eventually, here, launch, output } from './harness.mjs';
@@ -299,7 +299,7 @@ describe('workbench features', () => {
     await driver.waitFor(`return !document.querySelector('.status-bar.debugging')`);
   });
 
-  it('applies all ten themes', long, async () => {
+  it('applies every theme that is a file', long, async () => {
     await driver.press(Key.Control, ',');
     await driver.waitForSelector('.settings-page');
     await driver.click('.settings-page nav button', 'Themes');
@@ -307,8 +307,10 @@ describe('workbench features', () => {
       `const cards = [...document.querySelectorAll('.theme-card')];
        return cards.length ? cards.map((c) => c.dataset.themeId) : null`,
     );
-    assert.equal(ids.length, 10);
-    for (const id of ids) {
+    // Liquid Glass is computed, not a file; appearance.test.mjs covers it.
+    const files = await readdir(resolve(here, '../../themes'));
+    assert.deepEqual(ids.toSorted(), [...files, 'liquid-glass'].toSorted());
+    for (const id of files) {
       await driver.execute(
         `document.querySelector(arguments[0]).scrollIntoView({ block: 'center' })`,
         `.theme-card[data-theme-id="${id}"]`,

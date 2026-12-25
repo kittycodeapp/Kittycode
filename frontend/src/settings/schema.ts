@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { FILE_ICON_STYLES, FOLDER_ICON_STYLES } from '../components/iconStyles';
+import { DEFAULT_GLASS, LIQUID_COLORS } from '../themes/liquidGlass';
 
 /** Every setting the IDE has. The settings screen is generated from this list. */
 export const CATEGORIES = [
@@ -78,6 +80,26 @@ export const SETTINGS: SettingDefinition[] = [
   define('Appearance', 'workbench.breadcrumbs', 'Show breadcrumbs', true),
   define('Appearance', 'workbench.statusBar', 'Show status bar', true),
   define('Themes', 'workbench.colorTheme', 'Color theme', 'glass-pink'),
+  define('Themes', 'workbench.liquidGlass.color', 'Liquid Glass color', DEFAULT_GLASS.color, {
+    options: LIQUID_COLORS.map((c) => ({ value: c.id, label: c.name })),
+  }),
+  define(
+    'Themes',
+    'workbench.liquidGlass.strength',
+    'Liquid Glass strength',
+    DEFAULT_GLASS.strength,
+    {
+      min: 0,
+      max: 100,
+      step: 5,
+    },
+  ),
+  define('Themes', 'workbench.fileIcons', 'File icons', FILE_ICON_STYLES[0]!.value, {
+    options: FILE_ICON_STYLES,
+  }),
+  define('Themes', 'workbench.folderIcons', 'Folder icons', FOLDER_ICON_STYLES[0]!.value, {
+    options: FOLDER_ICON_STYLES,
+  }),
   define('Editor', 'editor.fontFamily', 'Font family', MONO),
   define('Editor', 'editor.fontSize', 'Font size', 13.5, { min: 8, max: 32, step: 0.5 }),
   define('Editor', 'editor.fontLigatures', 'Font ligatures', true),

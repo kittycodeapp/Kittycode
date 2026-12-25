@@ -5,7 +5,7 @@
 # KittyCode
 
 **The code editor that purrs.**<br>
-A small, soft, fast IDE with a terminal, Git, a debugger and ten hand-made themes.
+A small, soft, fast IDE with a terminal, Git, a debugger, hand-made themes and Liquid Glass.
 
 [![Latest release](https://img.shields.io/github/v/release/kittycodeapp/kittycode?color=ff6fb5&label=release)](https://github.com/kittycodeapp/kittycode/releases/latest)
 [![CI](https://github.com/kittycodeapp/kittycode/actions/workflows/ci.yml/badge.svg)](https://github.com/kittycodeapp/kittycode/actions/workflows/ci.yml)
@@ -47,18 +47,39 @@ A small, soft, fast IDE with a terminal, Git, a debugger and ten hand-made theme
 
 Under the hood: Rust, Tauri 2, React and Monaco.
 
-## Ten themes
+## Themes
 
-| Candy | Glass Pink | Sakura | Lavender | Midnight |
-| --- | --- | --- | --- | --- |
-| ![Candy](assets/screenshots/candy.png) | ![Glass Pink](assets/screenshots/glass-pink.png) | ![Sakura](assets/screenshots/sakura.png) | ![Lavender](assets/screenshots/lavender.png) | ![Midnight](assets/screenshots/midnight.png) |
-| **Mono Glass** | **AMOLED Black** | **Purple** | **White** | **Black** |
-| ![Mono Glass](assets/screenshots/mono-glass.png) | ![AMOLED Black](assets/screenshots/amoled-black.png) | ![Purple](assets/screenshots/purple.png) | ![White](assets/screenshots/white.png) | ![Black](assets/screenshots/black.png) |
+**Liquid Glass** is clear glass over colored light. Click it and choose one of nine colors and how
+strong the effect is. It is drawn inside the window; the desktop does not show through.
+
+![Liquid Glass](assets/screenshots/liquid-glass.png)
+
+Eighteen more, each with a live preview:
+
+| **Candy** | **Glass Pink** | **Sakura** |
+| --- | --- | --- |
+| ![Candy](assets/screenshots/candy.png) | ![Glass Pink](assets/screenshots/glass-pink.png) | ![Sakura](assets/screenshots/sakura.png) |
+| **Lavender** | **Midnight** | **Mono Glass** |
+| ![Lavender](assets/screenshots/lavender.png) | ![Midnight](assets/screenshots/midnight.png) | ![Mono Glass](assets/screenshots/mono-glass.png) |
+| **AMOLED Black** | **Purple** | **Ocean** |
+| ![AMOLED Black](assets/screenshots/amoled-black.png) | ![Purple](assets/screenshots/purple.png) | ![Ocean](assets/screenshots/ocean.png) |
+| **Neon** | **Sunset** | **Mocha** |
+| ![Neon](assets/screenshots/neon.png) | ![Sunset](assets/screenshots/sunset.png) | ![Mocha](assets/screenshots/mocha.png) |
+| **Matcha** | **White** | **Peach** |
+| ![Matcha](assets/screenshots/matcha.png) | ![White](assets/screenshots/white.png) | ![Peach](assets/screenshots/peach.png) |
+| **Mint** | **Arctic** | **Black** |
+| ![Mint](assets/screenshots/mint.png) | ![Arctic](assets/screenshots/arctic.png) | ![Black](assets/screenshots/black.png) |
+
+## Icons
+
+Under *Settings, Themes*: files as letters, language logos or logos in the theme's color, and
+folders plain, outlined, filled, colored by what they hold, or with cat ears.
 
 ## Discord presence
 
 While KittyCode and the Discord desktop app are open, your profile shows the folder's name, the
-line you are on and the language's logo in your theme's colors, with a "Download now" button. It is
+line you are on and the language's logo in your theme's colors (newer themes borrow the closest
+ones), with a "Download now" button. It is
 on by default. File names and paths are never sent, and each part can be switched off under
 *Settings, Privacy*.
 

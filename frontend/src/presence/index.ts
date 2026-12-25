@@ -21,6 +21,7 @@ function current() {
     roots: useWorkspace.getState().roots,
     showFolder: setting.boolean('privacy.discordFolderName'),
     theme: setting.string('workbench.colorTheme'),
+    glassColor: setting.string('workbench.liquidGlass.color'),
     file: model
       ? {
           path,

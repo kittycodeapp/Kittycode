@@ -53,7 +53,8 @@ try {
     .catch(() => {});
   await sleep(6000);
 
-  const themes = await readdir(join(here, '../../themes'));
+  // Liquid Glass is computed, so it has no folder of its own.
+  const themes = [...(await readdir(join(here, '../../themes'))), 'liquid-glass'];
   for (const id of themes) {
     // From the editor: in the terminal, Ctrl chords belong to the shell outside macOS.
     await driver.click('.view-line', 'fn sum_of_squares');

@@ -193,3 +193,87 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.liquid-card {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+.liquid-card > .theme-card {
+  width: 240px;
+}
+.liquid-options {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px 14px;
+  flex: 1;
+  min-width: 280px;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow:
+    inset 1px 2px 3px rgb(255 255 255 / 0.55),
+    inset -1px -2px 4px rgb(0 0 0 / 0.25);
+}
+.swatch[aria-checked='true'] {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.strength input {
+  width: min(280px, 100%);
+  accent-color: var(--color-accent);
+}
+.strength output {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-page h3 {
+  margin: 6px 0 8px;
+  font-size: 0.95em;
+}
+.icon-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.icon-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 140px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-input);
+  text-align: left;
+}
+.icon-card:hover {
+  background: var(--color-hover);
+}
+.icon-card.active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.icon-sample {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 18px;
+}

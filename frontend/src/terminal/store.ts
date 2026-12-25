@@ -53,8 +53,11 @@ export const useTerminals = create<TerminalState>(() => ({
 let counter = 0;
 
 function xtermTheme() {
-  const { selection, ...colors } = currentTheme().terminal;
-  return { ...colors, cursorAccent: colors.background, selectionBackground: selection };
+  const theme = currentTheme();
+  const { selection, ...colors } = theme.terminal;
+  // A clear background cannot also color the letter under a block cursor.
+  const cursorAccent = colors.background.length > 7 ? theme.colors.bg : colors.background;
+  return { ...colors, cursorAccent, selectionBackground: selection };
 }
 
 function xtermOptions() {
@@ -91,6 +94,8 @@ export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
   const term = new Terminal({
     ...xtermOptions(),
     allowProposedApi: true,
+    // For glass themes; xterm cannot change this once the terminal is open.
+    allowTransparency: true,
     macOptionIsMeta: false,
   });
   const fit = new FitAddon();
