@@ -61,6 +61,9 @@ Nothing on this page has been checked on macOS.
 
 lldb-dap 18 on Linux crashes while it exits. Purrsmith hides what it prints at that point.
 
+Attaching to a running process needs the system to allow it. Ubuntu and others forbid it by
+default (`kernel.yama.ptrace_scope`); the debugger's message says so.
+
 Pausing a Python program in its first moments can show no call stack, because only debugpy's own
 start-up code is running then. The view says so; continue and pause again.
 

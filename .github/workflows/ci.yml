@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   linux:
     name: Linux, all checks
@@ -36,6 +40,9 @@ jobs:
           npm install -g typescript-language-server typescript@6 pyright
           python3 -m pip install --break-system-packages debugpy
           cargo install tauri-driver --locked
+      # One test attaches the debugger to a running process, which this runner forbids by default.
+      - name: Allow attaching a debugger
+        run: echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
       - run: npm ci
       # The desktop crate embeds the built frontend, so it has to exist before cargo runs.
       - run: npm run build -w frontend
