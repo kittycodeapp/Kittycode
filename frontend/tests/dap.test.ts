@@ -69,7 +69,8 @@ const rustc = (dir: string, file: string) => {
   return output;
 };
 
-const lldb = ['lldb-dap', 'lldb-dap-18'].find((c) => works('which', [c]));
+// Being on the PATH is not enough: on Windows it may lack the libraries it was built with.
+const lldb = ['lldb-dap', 'lldb-dap-18'].find((c) => works(c, ['--help']));
 
 const CASES: Case[] = [
   {
@@ -86,7 +87,9 @@ const CASES: Case[] = [
   },
   {
     name: 'gdb',
-    available: works('gdb', ['--batch', '--interpreter=dap', '-ex', 'quit']),
+    // Rust on Windows builds for MSVC, whose debug information GDB cannot read.
+    available:
+      process.platform !== 'win32' && works('gdb', ['--batch', '--interpreter=dap', '-ex', 'quit']),
     command: 'gdb',
     args: ['--interpreter=dap'],
     type: 'gdb',
@@ -121,7 +124,7 @@ describe.each(CASES)('$name', (adapter) => {
       writeFileSync(path, adapter.source);
       program = adapter.build ? adapter.build(dir, path) : path;
     }, 60_000);
-    afterAll(() => rmSync(dir, { recursive: true, force: true }));
+    afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }));
 
     /** A session whose stops can be awaited one after the other. */
     function start(breakpoints: BreakpointSpec[], extra: Partial<LaunchConfig> = {}) {
@@ -292,7 +295,7 @@ describe('attaching', () => {
         await alive(target);
       } finally {
         target.kill('SIGKILL');
-        rmSync(dir, { recursive: true, force: true });
+        rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
       }
     },
     60_000,

@@ -86,6 +86,10 @@ const CASES: Case[] = [
   },
 ];
 
+/** Servers write addresses their own way; rust-analyzer, for one, lowers the drive letter. */
+const comparable = (address: string) =>
+  decodeURIComponent(address).replace(/^file:\/\/\/[A-Z]:/, (start) => start.toLowerCase());
+
 describe.each(CASES)('$name', (server) => {
   describe.skipIf(!installed(server.command))('with the real server', () => {
     let root: string;
@@ -104,7 +108,7 @@ describe.each(CASES)('$name', (server) => {
       client = new LanguageClient(processTransport(server.command, server.args, root), {
         folders: [{ uri: pathToFileURL(root).href, name: 'demo' }],
         handlers: {
-          diagnostics: (file, list) => diagnostics.set(decodeURIComponent(file), list),
+          diagnostics: (file, list) => diagnostics.set(comparable(file), list),
         },
       });
       await client.start();
@@ -113,14 +117,15 @@ describe.each(CASES)('$name', (server) => {
 
     afterAll(async () => {
       await client?.stop();
-      rmSync(root, { recursive: true, force: true });
+      // Windows keeps a folder locked until the server's process is really gone.
+      rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
     });
 
     const at = () => ({ textDocument: { uri }, position: server.call });
 
     it('reports the type error', async () => {
       const found = await until(
-        () => diagnostics.get(decodeURIComponent(uri))?.find((d) => d.severity === 1),
+        () => diagnostics.get(comparable(uri))?.find((d) => d.severity === 1),
         'diagnostics',
       );
       expect(JSON.stringify(found.message).toLowerCase()).toMatch(/type|expected|assignable/);
