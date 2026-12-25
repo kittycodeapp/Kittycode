@@ -128,6 +128,12 @@ mod tests {
         assert_eq!(env.len(), 1);
     }
 
+    /// The tests that write a shell and then run it take turns. A process started by one while the
+    /// other is still writing its script holds that script open, and it cannot be run ("Text file
+    /// busy").
+    #[cfg(unix)]
+    static ONE_SCRIPT_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     /// A shell whose configuration runs `setup` before the requested command.
     #[cfg(unix)]
     fn shell(directory: &std::path::Path, setup: &str) -> String {
@@ -144,6 +150,9 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn reads_the_login_shell_even_when_it_leaves_a_program_running() {
+        let _turn = ONE_SCRIPT_AT_A_TIME
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let directory = tempfile::tempdir().unwrap();
         // The background sleep keeps the output pipe open.
         let shell = shell(directory.path(), "sleep 20 &\nexport FROM_SHELL=yes");
@@ -156,6 +165,9 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn gives_up_on_a_shell_that_hangs() {
+        let _turn = ONE_SCRIPT_AT_A_TIME
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let directory = tempfile::tempdir().unwrap();
         let shell = shell(directory.path(), "sleep 20");
         let started = Instant::now();
