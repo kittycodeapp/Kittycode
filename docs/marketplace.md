@@ -6,13 +6,15 @@ there.
 
 ## From a submission to "Add to KittyCode"
 
-1. Someone opens an issue with the *Submit a plugin* form and names a public repository, or a
-   folder in one.
+1. Someone enters a public repository, or a folder of one, on the marketplace page. Nobody has to
+   sign in. The page runs the structure check in the browser and sends on the link.
 2. `plugin-submission.yml` reads the files through GitHub's API, never running them, and checks
-   them with [`scripts/plugin-rules.mjs`](../scripts/plugin-rules.mjs).
+   them with [`scripts/plugin-rules.mjs`](../scripts/plugin-rules.mjs) and
+   [`scripts/submission-rules.mjs`](../scripts/submission-rules.mjs).
 3. An AI reads the code and writes what it noticed. This is advice for the reviewer and merges
    nothing.
-4. The plugin becomes a pull request that adds `extensions/<publisher>.<name>/`.
+4. The plugin becomes a pull request that adds `extensions/<publisher>.<name>/`. Sending a newer
+   version updates the same pull request.
 5. A person reviews and merges it.
 6. `plugins-publish.yml` packs it and uploads it to the release named `extensions`, together with
    `index.json`.
@@ -24,20 +26,29 @@ there.
 
 - Text files only: `.js`, `.json`, `.md`, `.txt` and `LICENSE`; at most 100 files and 2 MB.
 - No line of a script longer than 1000 characters: what cannot be read is not merged.
-- `publisher` is the submitter's GitHub name in lowercase. `extensions/publishers.json` records
-  which account that is.
+- `publisher` is the GitHub name of the repository's owner in lowercase, and the marketplace shows
+  it. `extensions/publishers.json` records which account that is.
+- Only a branch or a tag of the repository is taken, not a commit id: GitHub serves the commits of
+  forks under the repository's address too.
+- The pull request says whose repository the code is from. Who sent it is not known, so check that
+  the license allows publishing it, and ask the owner when in doubt.
 - An update needs a higher version. Published packages are never replaced.
 - To withdraw a plugin, delete its folder. It leaves the index; installed copies stay.
 
 ## Setting up the repository
 
-- *Settings, Actions, General*: allow GitHub Actions to create pull requests. For a repository of
-  an organization, allow it in the organization's settings first. Without that, the issue gets a
-  link from which a maintainer opens the pull request.
+- The pull requests come from the account whose token is in the Actions secret
+  `PLUGIN_PR_TOKEN`: a fine-grained token for this repository with *Actions* and *Pull requests*
+  set to *Read and write*. It cannot push or merge. It expires, so renew it in time.
+- The server behind the marketplace page starts the workflow with the same token. It is not part
+  of this repository.
+- Without the secret, a workflow started by hand opens the pull request as GitHub Actions, if
+  *Settings, Actions, General* allows that.
 - The AI review, below.
 - Start *Publish plugins* by hand once. Until then, merging publishes nothing.
 
-Pull requests that a workflow opens do not start the CI. The structure check has run by then;
+GitHub does not let you approve a pull request of your own account. Merge it directly. A pull
+request that only adds a plugin does not start the CI; the structure check has run by then, and
 CI runs on `main` after the merge.
 
 ## The AI review
@@ -54,7 +65,8 @@ there and does not keep it.
 Without them, pull requests say that no review ran. Cloudflare gives 10,000 neurons a day for
 free: a small plugin takes around 100 of them, the largest a few thousand. On the free Workers
 plan, a review beyond that is refused and the pull request says so. On the paid Workers plan it
-would be billed. Plugins over 200,000 characters and accounts that submit a lot get no review.
+would be billed. Plugins over 200,000 characters get no review, and neither does a submission
+after twenty others within a day.
 
 ## What the checks do not do
 

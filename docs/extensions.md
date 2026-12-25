@@ -6,9 +6,9 @@ Extensions view with *Install from folder*. Two examples are in
 
 ## Offering it in the marketplace
 
-Put the extension in a public GitHub repository and fill in the
-[*Submit a plugin*](https://github.com/kittycodeapp/Kittycode/issues/new?template=plugin.yml) form.
-In the marketplace, `publisher` is your GitHub name in lowercase, `displayName` (50 characters),
+Put the extension in a public GitHub repository and enter its link on the
+[marketplace page](https://marketplace.kittycode.dev/#submit). In the marketplace, `publisher` is
+the GitHub name of the repository's owner in lowercase, `displayName` (50 characters),
 `description` (200) and `license` are required, and only text files are taken. See
 [marketplace.md](marketplace.md).
 

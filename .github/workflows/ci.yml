@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+    # A plugin's pull request holds no code of the application. The submission checked it, and
+    # "Publish plugins" checks it again before it appears anywhere.
+    paths-ignore: ['extensions/**']
 
 permissions:
   contents: read

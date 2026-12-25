@@ -20,6 +20,9 @@ time for a project of this size.
 
 - An extension is merged by a person before it is offered. The structure check and the AI review
   before that are aids: submitted code can be written to get past both.
+- Anyone can send a repository link to the marketplace, without signing in. The publisher name is
+  the repository owner's, and only a branch or tag of that repository is taken. It says whose code
+  it is, not who sent it.
 - The application installs only what the marketplace's index names, checks size, SHA-256, paths
   and manifest, and shows the permissions first. A `kittycode://` link alone installs nothing.
 - The index and the packages are trusted as far as this repository's releases are: there are no
