@@ -1,7 +1,8 @@
 # Marketplace
 
 The marketplace hands out extensions that were reviewed and merged into this repository. It has no
-server of its own: GitHub checks and stores, and the website reads from there.
+server of its own: GitHub checks and stores, and <https://marketplace.kittycode.dev/> reads from
+there.
 
 ## From a submission to "Add to KittyCode"
 
@@ -15,7 +16,7 @@ server of its own: GitHub checks and stores, and the website reads from there.
 5. A person reviews and merges it.
 6. `plugins-publish.yml` packs it and uploads it to the release named `extensions`, together with
    `index.json`.
-7. *Add to KittyCode* on the website opens `kittycode://install/<publisher>.<name>`. The
+7. *Add to KittyCode* on the marketplace page opens `kittycode://install/<publisher>.<name>`. The
    application reads the index, shows publisher and permissions, and installs the package after
    you agree, if its size, SHA-256 and manifest match.
 

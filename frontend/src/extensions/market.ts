@@ -5,7 +5,7 @@ import { confirm, notify, reportError, useUi } from '../state/ui';
 import { PERMISSIONS } from './manifest';
 import { refreshExtensions } from './store';
 
-export const MARKETPLACE = 'https://kittycode.dev/marketplace/';
+export const MARKETPLACE = 'https://marketplace.kittycode.dev/';
 
 export function openMarketplace(): void {
   void openUrl(MARKETPLACE).catch(reportError);
