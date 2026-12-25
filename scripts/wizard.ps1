@@ -73,7 +73,7 @@ for ($attempt = 0; $attempt -lt 30 -and $page -lt 10; $attempt++) {
 }
 # The last page starts the application.
 Start-Sleep -Seconds 5
-Get-Process purrsmith -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process kittycode -ErrorAction SilentlyContinue | Stop-Process -Force
 if (!$process.HasExited) {
   $process | Stop-Process -Force
   throw "the wizard did not finish after $page pages"

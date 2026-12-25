@@ -12,7 +12,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
     let application = Submenu::with_items(
         app,
-        "Purrsmith",
+        "KittyCode",
         true,
         &[
             &PredefinedMenuItem::about(app, None, None)?,
@@ -23,7 +23,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &PredefinedMenuItem::hide_others(app, None)?,
             &PredefinedMenuItem::show_all(app, None)?,
             &separator()?,
-            &MenuItemBuilder::with_id("workbench.action.quit", "Quit Purrsmith")
+            &MenuItemBuilder::with_id("workbench.action.quit", "Quit KittyCode")
                 .accelerator("Cmd+Q")
                 .build(app)?,
         ],

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <title>Purrsmith</title>
+  <title>KittyCode</title>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ff9ccb"/>
@@ -35,6 +35,6 @@
     <path d="M200 596 L300 612 M208 664 L304 650"/>
     <path d="M824 596 L724 612 M816 664 L720 650"/>
   </g>
-  <!-- forge spark -->
+  <!-- spark -->
   <path fill="#fff6c9" d="M792 168 Q804 222 858 234 Q804 246 792 300 Q780 246 726 234 Q780 222 792 168 Z"/>
 </svg>

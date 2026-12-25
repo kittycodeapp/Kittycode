@@ -20,7 +20,7 @@ pub enum Permission {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Engines {
-    pub purrsmith: String,
+    pub kittycode: String,
 }
 
 /// Contents of `extension.json`.
@@ -49,7 +49,7 @@ pub struct Manifest {
 pub enum ManifestError {
     #[error("invalid {field}: {reason}")]
     Invalid { field: &'static str, reason: String },
-    #[error("needs Purrsmith {required}, this is {actual}")]
+    #[error("needs KittyCode {required}, this is {actual}")]
     Incompatible { required: String, actual: String },
 }
 
@@ -102,13 +102,13 @@ impl Manifest {
                 "must be a relative path inside the extension",
             ));
         }
-        let required = VersionReq::parse(&self.engines.purrsmith)
-            .map_err(|e| invalid("engines.purrsmith", e.to_string()))?;
+        let required = VersionReq::parse(&self.engines.kittycode)
+            .map_err(|e| invalid("engines.kittycode", e.to_string()))?;
         let actual =
             Version::parse(host_version).map_err(|e| invalid("host version", e.to_string()))?;
         if !required.matches(&actual) {
             return Err(ManifestError::Incompatible {
-                required: self.engines.purrsmith.clone(),
+                required: self.engines.kittycode.clone(),
                 actual: host_version.into(),
             });
         }

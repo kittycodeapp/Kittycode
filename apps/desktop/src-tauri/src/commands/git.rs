@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use purrsmith_git::{BlameLine, Branch, Commit, CommitFile, Git, Status};
+use kittycode_git::{BlameLine, Branch, Commit, CommitFile, Git, Status};
 use tauri::{State, Window};
 
 use crate::error::CommandResult;

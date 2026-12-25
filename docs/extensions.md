@@ -14,7 +14,7 @@ Extensions view with *Install from folder*. Two examples are in
   "displayName": "Text Tools",
   "description": "Sorts the selected lines and counts words.",
   "license": "MIT",
-  "engines": { "purrsmith": ">=0.1.0" },
+  "engines": { "kittycode": ">=0.1.0" },
   "main": "main.js",
   "permissions": ["editor.read", "editor.write", "notifications"],
   "contributes": {
@@ -36,12 +36,12 @@ Extensions view with *Install from folder*. Two examples are in
 ## The script
 
 `main` is a single CommonJS-style file. It runs in its own Web Worker and sees one global,
-`purrsmith`. It cannot import other files.
+`kittycode`. It cannot import other files.
 
 ```js
 exports.activate = () => {
-  purrsmith.commands.registerCommand('examples.text-tools.sortLines', async () => {
-    const document = await purrsmith.editor.getActiveDocument();
+  kittycode.commands.registerCommand('examples.text-tools.sortLines', async () => {
+    const document = await kittycode.editor.getActiveDocument();
     // ...
   });
 };
@@ -59,7 +59,7 @@ exports.activate = () => {
 | `workspace.writeFile(path, content)` | `workspace.write` |
 
 Paths are relative to the open folder and cannot leave it. Writing to `.git`, `.vscode` and
-`.purrsmith` is refused, because files there can make the IDE or Git run programs.
+`.kittycode` is refused, because files there can make the IDE or Git run programs.
 
 `activate` has ten seconds. `console.log` goes to the Output view.
 

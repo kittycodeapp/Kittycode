@@ -121,7 +121,7 @@ export const clearConsole = () => useDebug.setState({ console: [] });
 
 /* ---------- configurations ---------- */
 
-const LAUNCH_FILES = ['.purrsmith/launch.json', '.vscode/launch.json'];
+const LAUNCH_FILES = ['.kittycode/launch.json', '.vscode/launch.json'];
 
 export function activeFilePath(): string | null {
   return activeTab()?.path ?? null;

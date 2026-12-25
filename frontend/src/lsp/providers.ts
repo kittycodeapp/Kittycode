@@ -41,7 +41,7 @@ export interface Server {
 }
 
 const servers = new Map<string, Server>();
-const COMMAND = 'purrsmith.lsp.run';
+const COMMAND = 'kittycode.lsp.run';
 
 /** Runs a code action or command that a server offered. */
 async function runAction(server: Server, action: CodeAction | Command): Promise<void> {

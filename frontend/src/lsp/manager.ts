@@ -260,7 +260,7 @@ async function ensure(definition: DetectedServer): Promise<void> {
     if (!hinted.has(definition.id)) {
       hinted.add(definition.id);
       log(
-        'Purrsmith',
+        'KittyCode',
         `${definition.name} is not installed. To enable it: ${definition.installHint}`,
       );
     }

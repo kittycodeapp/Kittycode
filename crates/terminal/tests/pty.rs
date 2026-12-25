@@ -4,7 +4,7 @@
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
-use purrsmith_terminal::{SpawnOptions, TerminalEvent, TerminalManager};
+use kittycode_terminal::{SpawnOptions, TerminalEvent, TerminalManager};
 
 fn spawn(manager: &TerminalManager, options: SpawnOptions) -> (u64, Receiver<TerminalEvent>) {
     let (sender, receiver) = mpsc::channel();

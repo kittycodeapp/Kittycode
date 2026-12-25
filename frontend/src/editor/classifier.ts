@@ -73,7 +73,7 @@ function marker(index: number): string {
 }
 
 export const CLASSIFIER_THEME: ThemeRegistration = {
-  name: 'purrsmith-classifier',
+  name: 'kittycode-classifier',
   type: 'dark',
   colors: { 'editor.foreground': '#ffffff', 'editor.background': '#000000' },
   settings: [

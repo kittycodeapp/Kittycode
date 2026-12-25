@@ -1,12 +1,12 @@
 use std::path::PathBuf;
 
-use purrsmith_fs::{DirEntry, TextFile, WorkspaceWatcher};
+use kittycode_fs::{DirEntry, TextFile, WorkspaceWatcher};
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State, Window};
 
 use super::blocking;
-use purrsmith_settings::ConfigFile;
+use kittycode_settings::ConfigFile;
 
 use super::storage::config_changed;
 use crate::error::{CommandError, CommandResult};
@@ -111,12 +111,12 @@ pub async fn workspace_set_trust(
 
 #[tauri::command]
 pub async fn fs_list_dir(path: PathBuf) -> CommandResult<Vec<DirEntry>> {
-    blocking(move || Ok(purrsmith_fs::list_dir(&path)?)).await
+    blocking(move || Ok(kittycode_fs::list_dir(&path)?)).await
 }
 
 #[tauri::command]
 pub async fn fs_read(path: PathBuf) -> CommandResult<TextFile> {
-    blocking(move || Ok(purrsmith_fs::read_text(&path)?)).await
+    blocking(move || Ok(kittycode_fs::read_text(&path)?)).await
 }
 
 /// Saves a file. With `record_history`, the previous and the new contents go into the local
@@ -133,10 +133,10 @@ pub async fn fs_write(
     blocking(move || {
         let state = app.state::<AppState>();
         let previous = record_history
-            .then(|| purrsmith_fs::read_text(&path).ok())
+            .then(|| kittycode_fs::read_text(&path).ok())
             .flatten()
             .map(|file| file.content);
-        let stamp = purrsmith_fs::write_text(&path, &content, bom, expected_stamp.as_deref())?;
+        let stamp = kittycode_fs::write_text(&path, &content, bom, expected_stamp.as_deref())?;
         let key = path.to_string_lossy();
         // History is a convenience: failing to record it must not fail the save.
         if let Some(previous) = previous {
@@ -158,22 +158,22 @@ pub async fn fs_write(
 
 #[tauri::command]
 pub async fn fs_stamp(path: PathBuf) -> CommandResult<Option<String>> {
-    Ok(purrsmith_fs::stamp_of(&path).ok())
+    Ok(kittycode_fs::stamp_of(&path).ok())
 }
 
 #[tauri::command]
 pub async fn fs_create_file(path: PathBuf) -> CommandResult<()> {
-    Ok(purrsmith_fs::create_file(&path)?)
+    Ok(kittycode_fs::create_file(&path)?)
 }
 
 #[tauri::command]
 pub async fn fs_create_dir(path: PathBuf) -> CommandResult<()> {
-    Ok(purrsmith_fs::create_dir(&path)?)
+    Ok(kittycode_fs::create_dir(&path)?)
 }
 
 #[tauri::command]
 pub async fn fs_rename(from: PathBuf, to: PathBuf) -> CommandResult<()> {
-    blocking(move || Ok(purrsmith_fs::rename(&from, &to)?)).await
+    blocking(move || Ok(kittycode_fs::rename(&from, &to)?)).await
 }
 
 /// Copies `from` into `directory`, choosing a free name. Returns the new path.
@@ -183,8 +183,8 @@ pub async fn fs_copy(from: PathBuf, directory: PathBuf) -> CommandResult<String>
         let name = from
             .file_name()
             .ok_or_else(|| CommandError::new("invalid", "nothing to copy"))?;
-        let target = purrsmith_fs::unique_sibling(&directory.join(name));
-        purrsmith_fs::copy(&from, &target)?;
+        let target = kittycode_fs::unique_sibling(&directory.join(name));
+        kittycode_fs::copy(&from, &target)?;
         Ok(target.to_string_lossy().into_owned())
     })
     .await
@@ -192,7 +192,7 @@ pub async fn fs_copy(from: PathBuf, directory: PathBuf) -> CommandResult<String>
 
 #[tauri::command]
 pub async fn fs_trash(path: PathBuf) -> CommandResult<()> {
-    blocking(move || Ok(purrsmith_fs::trash_path(&path)?)).await
+    blocking(move || Ok(kittycode_fs::trash_path(&path)?)).await
 }
 
 /// Lets the UI distinguish dropped folders from dropped files.

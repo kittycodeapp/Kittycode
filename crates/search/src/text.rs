@@ -64,7 +64,7 @@ pub enum SearchError {
     #[error("invalid glob: {0}")]
     Glob(#[from] globset::Error),
     #[error("{0}")]
-    File(#[from] purrsmith_fs::FsError),
+    File(#[from] kittycode_fs::FsError),
 }
 
 const DEFAULT_MAX_RESULTS: usize = 5_000;
@@ -249,7 +249,7 @@ pub fn replace_in_files(
         .map_err(|error| SearchError::Pattern(error.to_string()))?;
 
     for path in files {
-        let file = purrsmith_fs::read_text(path)?;
+        let file = kittycode_fs::read_text(path)?;
         let count = regex
             .find_iter(&file.content)
             .filter(|m| !m.is_empty())
@@ -262,7 +262,7 @@ pub fn replace_in_files(
         } else {
             regex.replace_all(&file.content, regex::NoExpand(replacement))
         };
-        purrsmith_fs::write_text(path, &replaced, file.bom, Some(&file.stamp))?;
+        kittycode_fs::write_text(path, &replaced, file.bom, Some(&file.stamp))?;
         summary.files += 1;
         summary.replacements += count;
     }

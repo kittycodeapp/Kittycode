@@ -36,8 +36,8 @@ pub fn app_init(window: Window, state: State<'_, AppState>) -> AppInfo {
 #[tauri::command]
 pub fn app_ready(state: State<'_, AppState>) -> u64 {
     let elapsed = state.started.elapsed().as_millis() as u64;
-    if std::env::var_os("PURRSMITH_PERF").is_some() {
-        println!("purrsmith: ui ready after {elapsed} ms");
+    if std::env::var_os("KITTYCODE_PERF").is_some() {
+        println!("kittycode: ui ready after {elapsed} ms");
     }
     elapsed
 }
@@ -58,7 +58,7 @@ pub fn open_window(app: &AppHandle, folder: Option<String>) -> tauri::Result<()>
             .initial_folders = vec![folder];
     }
     let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App("index.html".into()))
-        .title("Purrsmith")
+        .title("KittyCode")
         .inner_size(1360.0, 860.0)
         .min_inner_size(760.0, 480.0);
     #[cfg(target_os = "macos")]

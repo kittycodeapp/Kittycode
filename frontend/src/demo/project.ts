@@ -4,7 +4,7 @@ export const ROOT = '/demo/cat-cafe';
 export const PROJECT: Record<string, string> = {
   'README.md': `# Cat café
 
-A tiny project to try Purrsmith with. Everything lives in this browser tab.
+A tiny project to try KittyCode with. Everything lives in this browser tab.
 
 - Open \`src/main.rs\`, or press the quick open shortcut and type a name.
 - In the terminal, try \`node hello.js\`, \`ls\` or \`git status\`.

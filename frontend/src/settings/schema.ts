@@ -129,7 +129,7 @@ export const SETTINGS: SettingDefinition[] = [
     }),
   ),
   define('Privacy', 'privacy.localHistory', 'Keep local file history', true, {
-    description: 'Stored on this computer only. Purrsmith has no telemetry.',
+    description: 'Stored on this computer only. KittyCode has no telemetry.',
   }),
   define('Performance', 'search.maxResults', 'Maximum search results', 5000, {
     min: 100,

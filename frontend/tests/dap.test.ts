@@ -119,7 +119,7 @@ describe.each(CASES)('$name', (adapter) => {
     let program: string;
 
     beforeAll(() => {
-      dir = mkdtempSync(join(tmpdir(), 'purrsmith-dap-'));
+      dir = mkdtempSync(join(tmpdir(), 'kittycode-dap-'));
       path = join(dir, adapter.file);
       writeFileSync(path, adapter.source);
       program = adapter.build ? adapter.build(dir, path) : path;
@@ -269,7 +269,7 @@ describe('attaching', () => {
   it.skipIf(!works('python3', ['-c', 'import debugpy']))(
     'connects to debugpy and leaves the program running when stopped',
     async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'purrsmith-attach-'));
+      const dir = mkdtempSync(join(tmpdir(), 'kittycode-attach-'));
       const path = join(dir, 'server.py');
       writeFileSync(
         path,

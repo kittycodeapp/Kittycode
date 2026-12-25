@@ -1,8 +1,8 @@
 //! Language servers and debug adapters. Both are processes that speak a framed JSON protocol.
 
-use purrsmith_debugger::DetectedAdapter;
-use purrsmith_language_server::DetectedServer;
-use purrsmith_protocol::{Event, LaunchSpec};
+use kittycode_debugger::DetectedAdapter;
+use kittycode_language_server::DetectedServer;
+use kittycode_protocol::{Event, LaunchSpec};
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{State, Window};
@@ -22,13 +22,13 @@ pub enum ProcessEvent {
 #[tauri::command]
 pub async fn lsp_detect(state: State<'_, AppState>) -> CommandResult<Vec<DetectedServer>> {
     let path = state.path().to_string();
-    blocking(move || Ok(purrsmith_language_server::detect(&path))).await
+    blocking(move || Ok(kittycode_language_server::detect(&path))).await
 }
 
 #[tauri::command]
 pub async fn dap_detect(state: State<'_, AppState>) -> CommandResult<Vec<DetectedAdapter>> {
     let path = state.path().to_string();
-    blocking(move || Ok(purrsmith_debugger::detect(&path))).await
+    blocking(move || Ok(kittycode_debugger::detect(&path))).await
 }
 
 /// Starts a language server or debug adapter. Both can execute code from the project (build
@@ -50,7 +50,7 @@ pub async fn process_start(
     let mut env = state.env().clone();
     env.extend(spec.env.drain());
     spec.env = env;
-    let connection = purrsmith_protocol::launch(spec, move |event| {
+    let connection = kittycode_protocol::launch(spec, move |event| {
         let event = match event {
             Event::Message(message) => ProcessEvent::Message(message),
             Event::Log(line) => ProcessEvent::Log(line),

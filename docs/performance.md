@@ -27,7 +27,7 @@ made.
 
 A generated project of 50 000 files (about 90 MB of source), warm disk cache:
 
-`cargo test --release -p purrsmith-search --test performance -- --ignored --nocapture`
+`cargo test --release -p kittycode-search --test performance -- --ignored --nocapture`
 
 | Operation | Result |
 | --- | --- |

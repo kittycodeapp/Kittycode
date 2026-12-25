@@ -127,7 +127,7 @@ function Extra({ category }: { category: Category }) {
         onClick={() =>
           void api
             .configPath('settings')
-            .then((path) => executeCommand('purrsmith.openPath', path))
+            .then((path) => executeCommand('kittycode.openPath', path))
             .catch(reportError)
         }
       >

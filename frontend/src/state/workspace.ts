@@ -22,7 +22,7 @@ export const workspaceOpened = new Emitter<string[]>();
 export const trustChanged = new Emitter<boolean>();
 
 export function workspaceName(roots = useWorkspace.getState().roots): string {
-  if (!roots.length) return 'Purrsmith';
+  if (!roots.length) return 'KittyCode';
   return roots.length === 1 ? basename(roots[0]!) : `${basename(roots[0]!)} (+${roots.length - 1})`;
 }
 

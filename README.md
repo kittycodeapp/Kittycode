@@ -1,18 +1,18 @@
 <div align="center">
 
-<img src="assets/logos/purrsmith-icon.svg" width="112" alt="Purrsmith logo">
+<img src="assets/logos/kittycode-icon.svg" width="112" alt="KittyCode logo">
 
-# Purrsmith
+# KittyCode
 
 **A small, soft, fast IDE.** Rust and Tauri underneath, Monaco on top, ten hand-made themes.
 
 </div>
 
-![Purrsmith with the Glass Pink theme](assets/screenshots/glass-pink.png)
+![KittyCode with the Glass Pink theme](assets/screenshots/glass-pink.png)
 
 > **Status: early (0.1.0), nothing released yet.** Developed and tested on **Linux**. The
 > installers for Windows, macOS (Intel) and Linux were built and started once on GitHub's
-> machines; nobody has used Purrsmith on a real Windows PC or Mac yet. Details:
+> machines; nobody has used KittyCode on a real Windows PC or Mac yet. Details:
 > [docs/status.md](docs/status.md).
 
 ## What it does
@@ -53,9 +53,9 @@ There are no published releases yet. Once there are, each one has these files:
 
 | System | File | How |
 | --- | --- | --- |
-| Windows 10 and 11 | `Purrsmith-windows-x64-setup.exe` | An installer wizard: license, folder, install |
-| macOS 13.3 or newer | `Purrsmith-macos-arm64.dmg` or `-x64.dmg` | Drag Purrsmith into Applications |
-| Linux | `Purrsmith-linux-x86_64.AppImage` or `-amd64.deb` | Make it executable, or `apt install` it |
+| Windows 10 and 11 | `KittyCode-windows-x64-setup.exe` | An installer wizard: license, folder, install |
+| macOS 13.3 or newer | `KittyCode-macos-arm64.dmg` or `-x64.dmg` | Drag KittyCode into Applications |
+| Linux | `KittyCode-linux-x86_64.AppImage` or `-amd64.deb` | Make it executable, or `apt install` it |
 
 The builds are **not signed with a paid certificate**, so the system warns at the first start.
 Windows: *More info*, then *Run anyway*. macOS: *System Settings → Privacy & Security → Open
@@ -79,11 +79,11 @@ sudo apt-get install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo
 ### Build
 
 ```bash
-git clone https://github.com/realryz/purrsmith.git
+git clone https://github.com/realryz/kittycode.git
 ```
 
 ```bash
-cd purrsmith && npm install
+cd kittycode && npm install
 ```
 
 ```bash
@@ -96,7 +96,7 @@ The application is written to `target/release/bundle/`. To run it while developi
 npm run dev
 ```
 
-### Tools Purrsmith uses when they are installed
+### Tools KittyCode uses when they are installed
 
 | For | Install |
 | --- | --- |
@@ -191,5 +191,5 @@ npx tauri build --debug --no-bundle && node --test --test-concurrency=1 tests/e2
 [MIT](LICENSE). Dependencies and their licenses are listed in
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
-Purrsmith's design is its own. [KittyCord](https://github.com/KittyCord-Production/kittycord)
+KittyCode's design is its own. [KittyCord](https://github.com/KittyCord-Production/kittycord)
 (GPL-3.0) was read for inspiration; no code, style sheet or asset of it is used.

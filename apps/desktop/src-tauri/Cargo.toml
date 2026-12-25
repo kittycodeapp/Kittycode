@@ -1,6 +1,6 @@
 [package]
-name = "purrsmith-desktop"
-description = "Purrsmith desktop application"
+name = "kittycode-desktop"
+description = "KittyCode desktop application"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,11 +8,11 @@ license.workspace = true
 authors.workspace = true
 
 [lib]
-name = "purrsmith_lib"
+name = "kittycode_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "purrsmith"
+name = "kittycode"
 path = "src/main.rs"
 
 [build-dependencies]
@@ -20,15 +20,15 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 dunce.workspace = true
-purrsmith-debugger.workspace = true
-purrsmith-extensions.workspace = true
-purrsmith-fs.workspace = true
-purrsmith-git.workspace = true
-purrsmith-language-server.workspace = true
-purrsmith-protocol.workspace = true
-purrsmith-search.workspace = true
-purrsmith-settings.workspace = true
-purrsmith-terminal.workspace = true
+kittycode-debugger.workspace = true
+kittycode-extensions.workspace = true
+kittycode-fs.workspace = true
+kittycode-git.workspace = true
+kittycode-language-server.workspace = true
+kittycode-protocol.workspace = true
+kittycode-search.workspace = true
+kittycode-settings.workspace = true
+kittycode-terminal.workspace = true
 
 serde.workspace = true
 serde_json.workspace = true

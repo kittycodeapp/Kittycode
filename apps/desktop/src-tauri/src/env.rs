@@ -9,8 +9,8 @@ use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
 
-const MARKER: &str = "__PURRSMITH_ENV__";
-const END: &str = "__PURRSMITH_END__";
+const MARKER: &str = "__KITTYCODE_ENV__";
+const END: &str = "__KITTYCODE_END__";
 /// A shell configuration that hangs or waits for input must not stop the IDE from working.
 const PATIENCE: Duration = Duration::from_secs(4);
 
@@ -111,13 +111,13 @@ mod tests {
     #[test]
     fn ignores_shell_noise_around_the_markers() {
         let env =
-            parse("welcome!\n__PURRSMITH_ENV__PATH=/a:/b\0X=1=2\0__PURRSMITH_END__bye").unwrap();
+            parse("welcome!\n__KITTYCODE_ENV__PATH=/a:/b\0X=1=2\0__KITTYCODE_END__bye").unwrap();
         assert_eq!(env["PATH"], "/a:/b");
         assert_eq!(env["X"], "1=2");
         assert_eq!(env.len(), 2);
         assert!(parse("no marker").is_none());
         // Cut off before the end, the last value could be half a value.
-        assert!(parse("__PURRSMITH_ENV__PATH=/a").is_none());
+        assert!(parse("__KITTYCODE_ENV__PATH=/a").is_none());
     }
 
     #[test]

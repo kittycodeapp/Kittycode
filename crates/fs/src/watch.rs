@@ -38,7 +38,7 @@ pub fn is_noise_path(path: &Path) -> bool {
         }
     }
     path.extension().is_some_and(|extension| extension == "tmp")
-        && path.to_string_lossy().contains(".purrsmith-")
+        && path.to_string_lossy().contains(".kittycode-")
 }
 
 pub struct WorkspaceWatcher {

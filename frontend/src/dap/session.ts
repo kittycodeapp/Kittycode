@@ -150,8 +150,8 @@ export class DebugSession {
     ready.catch(() => {});
 
     this.capabilities = await client.request<Capabilities>('initialize', {
-      clientID: 'purrsmith',
-      clientName: 'Purrsmith',
+      clientID: 'kittycode',
+      clientName: 'KittyCode',
       adapterID: this.adapter,
       locale: 'en',
       linesStartAt1: true,

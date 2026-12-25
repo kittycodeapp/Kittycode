@@ -1,11 +1,11 @@
 //! Timings on a large generated project. Not part of the normal run:
-//! `cargo test --release -p purrsmith-search --test performance -- --ignored --nocapture`
+//! `cargo test --release -p kittycode-search --test performance -- --ignored --nocapture`
 
 use std::fs;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
-use purrsmith_search::{SearchOptions, fuzzy_files, list_files, search};
+use kittycode_search::{SearchOptions, fuzzy_files, list_files, search};
 
 const FOLDERS: usize = 500;
 const FILES_PER_FOLDER: usize = 100;

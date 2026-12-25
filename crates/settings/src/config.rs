@@ -85,7 +85,7 @@ impl ConfigStore {
         fs::create_dir_all(&self.directory)?;
         let mut text = serde_json::to_string_pretty(value)?;
         text.push('\n');
-        purrsmith_fs::write_atomic(&self.path(file), text.as_bytes())?;
+        kittycode_fs::write_atomic(&self.path(file), text.as_bytes())?;
         Ok(())
     }
 }

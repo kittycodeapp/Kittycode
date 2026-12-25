@@ -274,7 +274,7 @@ impl TerminalManager {
         }
         command.env("TERM", "xterm-256color");
         command.env("COLORTERM", "truecolor");
-        command.env("TERM_PROGRAM", "Purrsmith");
+        command.env("TERM_PROGRAM", "KittyCode");
         if let Some(cwd) = options.cwd.as_ref().filter(|cwd| cwd.is_dir()) {
             command.cwd(cwd);
         }

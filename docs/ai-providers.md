@@ -1,6 +1,6 @@
 # AI providers: a plan, not a feature
 
-Purrsmith contains no AI features and sends nothing anywhere. This is how an optional interface
+KittyCode contains no AI features and sends nothing anywhere. This is how an optional interface
 could be added without changing that for people who do not want it.
 
 ## Rules

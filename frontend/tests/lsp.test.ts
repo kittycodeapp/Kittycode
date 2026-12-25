@@ -99,7 +99,7 @@ describe.each(CASES)('$name', (server) => {
     const source = server.files[server.main]!;
 
     beforeAll(async () => {
-      root = mkdtempSync(join(tmpdir(), 'purrsmith-lsp-'));
+      root = mkdtempSync(join(tmpdir(), 'kittycode-lsp-'));
       for (const [name, content] of Object.entries(server.files)) {
         mkdirSync(dirname(join(root, name)), { recursive: true });
         writeFileSync(join(root, name), content);

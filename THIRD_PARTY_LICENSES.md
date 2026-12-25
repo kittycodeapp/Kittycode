@@ -1,7 +1,7 @@
 # Third-party licenses
 
-Purrsmith is MIT licensed. It is built from the following packages, each under its own license.
-The license texts are part of each package's source. Where a package offers a choice, Purrsmith
+KittyCode is MIT licensed. It is built from the following packages, each under its own license.
+The license texts are part of each package's source. Where a package offers a choice, KittyCode
 uses it under one of the permissive options. The fonts (Inter, JetBrains Mono, Fredoka) are under
 the SIL Open Font License 1.1. The editor (Monaco) includes a copy of DOMPurify (Apache-2.0 or
 MPL-2.0).

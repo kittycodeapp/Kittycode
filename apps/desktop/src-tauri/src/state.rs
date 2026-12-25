@@ -4,11 +4,11 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Instant;
 
-use purrsmith_extensions::Registry;
-use purrsmith_fs::WorkspaceWatcher;
-use purrsmith_protocol::Connection;
-use purrsmith_settings::{ConfigStore, StateDb};
-use purrsmith_terminal::TerminalManager;
+use kittycode_extensions::Registry;
+use kittycode_fs::WorkspaceWatcher;
+use kittycode_protocol::Connection;
+use kittycode_settings::{ConfigStore, StateDb};
+use kittycode_terminal::TerminalManager;
 
 /// Locks a mutex; a panic elsewhere must not take the whole IDE down with it.
 pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -44,7 +44,7 @@ impl AppState {
         config_dir: PathBuf,
         data_dir: &Path,
         started: Instant,
-    ) -> Result<Self, purrsmith_settings::SettingsError> {
+    ) -> Result<Self, kittycode_settings::SettingsError> {
         Ok(Self {
             env: OnceLock::new(),
             db: StateDb::open(&data_dir.join("state.db"))?,

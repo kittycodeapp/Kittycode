@@ -23,5 +23,5 @@ bootstrap()
   .catch((error: unknown) => {
     // Shown instead of an empty window so that a failed start can be reported.
     console.error(error);
-    container.textContent = `Purrsmith could not start: ${errorMessage(error)}`;
+    container.textContent = `KittyCode could not start: ${errorMessage(error)}`;
   });

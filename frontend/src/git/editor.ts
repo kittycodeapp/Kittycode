@@ -155,7 +155,7 @@ function attachBlame(editor: CodeEditorInstance): () => void {
 }
 
 function registerConflictActions(): void {
-  const resolve = 'purrsmith.resolveConflictBlock';
+  const resolve = 'kittycode.resolveConflictBlock';
   monaco.editor.registerCommand(
     resolve,
     (_accessor, model: monaco.editor.ITextModel, start: number, side: Side) => {

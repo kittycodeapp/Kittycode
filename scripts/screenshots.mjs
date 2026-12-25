@@ -17,7 +17,7 @@ const target = resolve(
 );
 
 // A home of its own, so that the pictures show a short prompt and nothing of this machine.
-const home = await mkdtemp(join(tmpdir(), 'purrsmith-shot-'));
+const home = await mkdtemp(join(tmpdir(), 'kittycode-shot-'));
 await writeFile(join(home, '.profile'), "PS1='demo $ '\n");
 await writeFile(join(home, '.bashrc'), "PS1='demo $ '\n");
 process.env.RUSTUP_HOME ??= join(homedir(), '.rustup');

@@ -24,8 +24,8 @@ export function Welcome() {
     <div className="welcome">
       <div className="welcome-inner">
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={84} height={84} />
-        <h1>purrsmith</h1>
-        <p className="muted">Forge code. Purr a little.</p>
+        <h1>kittycode</h1>
+        <p className="muted">Write code. Purr a little.</p>
         <div className="welcome-columns">
           <section>
             <h2>Start</h2>

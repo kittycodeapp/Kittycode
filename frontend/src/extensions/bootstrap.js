@@ -1,6 +1,6 @@
 /*
  * The first part of every extension worker. It takes away everything that reaches the
- * network, storage or new threads, and offers `purrsmith`, whose calls are messages to the
+ * network, storage or new threads, and offers `kittycode`, whose calls are messages to the
  * host. The host decides what an extension may do; nothing here is relied on for that.
  */
 (() => {
@@ -69,7 +69,7 @@
   for (const level of ['log', 'info', 'warn', 'error', 'debug'])
     console[level] = (...values) => post({ type: 'log', text: format(values) });
 
-  const purrsmith = Object.freeze({
+  const kittycode = Object.freeze({
     commands: Object.freeze({
       registerCommand(id, run) {
         commands.set(id, run);
@@ -134,7 +134,7 @@
           .catch((error) => console.error(String(error?.message ?? error)));
   });
 
-  Object.defineProperty(self, 'purrsmith', { value: purrsmith });
+  Object.defineProperty(self, 'kittycode', { value: kittycode });
   Object.defineProperty(self, '__activate', {
     value(exports) {
       activation = Promise.resolve()

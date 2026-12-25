@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use purrsmith_protocol::*;
+use kittycode_protocol::*;
 use tokio::io::BufReader;
 use tokio::sync::mpsc;
 
@@ -61,7 +61,7 @@ async fn talks_to_a_process_and_reports_its_exit() {
 #[cfg(windows)]
 #[tokio::test]
 async fn a_script_and_the_server_it_started_are_both_stopped() {
-    let directory = std::env::temp_dir().join(format!("purrsmith-cmd-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("kittycode-cmd-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let script = directory.join("echo.cmd");
     std::fs::write(
@@ -102,7 +102,7 @@ async fn a_script_and_the_server_it_started_are_both_stopped() {
 #[tokio::test]
 async fn missing_program_is_a_clear_error() {
     let spec = LaunchSpec {
-        command: "purrsmith-does-not-exist".into(),
+        command: "kittycode-does-not-exist".into(),
         args: Vec::new(),
         cwd: None,
         env: Default::default(),
@@ -110,7 +110,7 @@ async fn missing_program_is_a_clear_error() {
         port: None,
     };
     let error = launch(spec, |_| {}).await.unwrap_err();
-    assert!(error.to_string().contains("purrsmith-does-not-exist"));
+    assert!(error.to_string().contains("kittycode-does-not-exist"));
 }
 
 #[tokio::test]

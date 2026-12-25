@@ -8,13 +8,13 @@ export const en = {
 
   'hero.title': 'The code editor that purrs.',
   'hero.text':
-    'Purrsmith is a free, open source IDE for Windows, macOS and Linux, with a terminal, Git, a debugger and ten themes.',
+    'KittyCode is a free, open source IDE for Windows, macOS and Linux, with a terminal, Git, a debugger and ten themes.',
   'hero.try': 'Try it in your browser',
   'hero.fine': 'MIT license. No account, no telemetry.',
 
   'download.for': 'Download for {system}',
-  'download.mobile': 'Purrsmith runs on computers',
-  'download.unknown': 'Download Purrsmith',
+  'download.mobile': 'KittyCode runs on computers',
+  'download.unknown': 'Download KittyCode',
   'download.more': 'Other downloads',
   'download.all': 'All releases v{version}',
 
@@ -24,14 +24,14 @@ export const en = {
   'note.mac-intel':
     'Not notarized yet: allow the first start under System Settings, Privacy & Security, “Open Anyway”.',
   'note.appimage': 'Make the file executable, then start it.',
-  'note.deb': 'Install it with: sudo apt install ./Purrsmith-linux-amd64.deb',
+  'note.deb': 'Install it with: sudo apt install ./KittyCode-linux-amd64.deb',
   'note.mobile': 'Open this page on your computer to get it.',
   'note.unknown': 'For Windows, macOS and Linux.',
 
   'demo.start': 'Start the demo',
   'demo.small': 'The demo needs a wider screen. Open this page on a computer.',
   'demo.full': 'Full screen',
-  'demo.alt': 'Purrsmith with a Rust file, the file explorer and a terminal open',
+  'demo.alt': 'KittyCode with a Rust file, the file explorer and a terminal open',
   'demo.can':
     'This is the real interface on a small made-up project: edit, split, search, commit, change themes, run JavaScript in the terminal. Nothing leaves your browser.',
   'demo.cannot':
@@ -42,7 +42,7 @@ export const en = {
 
   'languages.title': 'Not only Rust',
   'languages.text':
-    'Purrsmith is written in Rust, and you can write whatever you like in it. Completion and debugging come from programs you install once; Purrsmith finds them.',
+    'KittyCode is written in Rust, and you can write whatever you like in it. Completion and debugging come from programs you install once; KittyCode finds them.',
   'languages.language': 'Language',
   'languages.colors': 'Colors',
   'languages.completion': 'Completion and errors',
@@ -74,13 +74,13 @@ export const en = {
   'install.windows.1': 'Download the setup file and open it.',
   'install.windows.2': 'If SmartScreen appears, choose “More info”, then “Run anyway”.',
   'install.windows.3': 'Click through the steps: license, folder, install, done.',
-  'install.mac.1': 'Open the .dmg and drag Purrsmith into Applications.',
+  'install.mac.1': 'Open the .dmg and drag KittyCode into Applications.',
   'install.mac.2': 'Start it once. macOS refuses, because the app is not notarized.',
   'install.mac.3': 'Open System Settings, Privacy & Security, and choose “Open Anyway”.',
   'install.linux.1': 'Download the AppImage, or the .deb for Debian and Ubuntu.',
   'install.linux.2':
     'AppImage: run chmod +x on it. Package: sudo apt install ./ followed by its name.',
-  'install.linux.3': 'Start Purrsmith.',
+  'install.linux.3': 'Start KittyCode.',
   'install.needs':
     'Needs Windows 10 or 11, macOS 13.3 or newer, or a Linux from 2022 or newer with WebKitGTK 4.1.',
 
@@ -95,7 +95,7 @@ export const en = {
   'faq.data.a':
     'No telemetry, no account, no update check. The network is used when you do, for example by git push or by a command in your terminal.',
   'faq.vscode.q': 'Can I use my VS Code extensions?',
-  'faq.vscode.a': 'No. Purrsmith has its own, smaller extension system.',
+  'faq.vscode.a': 'No. KittyCode has its own, smaller extension system.',
 
   'foot.source': 'Source code',
   'foot.bug': 'Report a bug',
@@ -113,13 +113,13 @@ export const de: Record<Key, string> = {
 
   'hero.title': 'Der Code-Editor, der schnurrt.',
   'hero.text':
-    'Purrsmith ist eine kostenlose Open-Source-IDE für Windows, macOS und Linux, mit Terminal, Git, Debugger und zehn Themes.',
+    'KittyCode ist eine kostenlose Open-Source-IDE für Windows, macOS und Linux, mit Terminal, Git, Debugger und zehn Themes.',
   'hero.try': 'Im Browser ausprobieren',
   'hero.fine': 'MIT-Lizenz. Kein Konto, keine Telemetrie.',
 
   'download.for': 'Für {system} herunterladen',
-  'download.mobile': 'Purrsmith läuft auf Computern',
-  'download.unknown': 'Purrsmith herunterladen',
+  'download.mobile': 'KittyCode läuft auf Computern',
+  'download.unknown': 'KittyCode herunterladen',
   'download.more': 'Andere Downloads',
   'download.all': 'Alle Versionen v{version}',
 
@@ -130,14 +130,14 @@ export const de: Record<Key, string> = {
   'note.mac-intel':
     'Noch nicht notarisiert: Erlaube den ersten Start unter Systemeinstellungen, Datenschutz & Sicherheit, „Dennoch öffnen“.',
   'note.appimage': 'Die Datei ausführbar machen und dann starten.',
-  'note.deb': 'Installieren mit: sudo apt install ./Purrsmith-linux-amd64.deb',
-  'note.mobile': 'Öffne diese Seite auf deinem Computer, um Purrsmith zu laden.',
+  'note.deb': 'Installieren mit: sudo apt install ./KittyCode-linux-amd64.deb',
+  'note.mobile': 'Öffne diese Seite auf deinem Computer, um KittyCode zu laden.',
   'note.unknown': 'Für Windows, macOS und Linux.',
 
   'demo.start': 'Demo starten',
   'demo.small': 'Die Demo braucht einen breiteren Bildschirm. Öffne die Seite am Computer.',
   'demo.full': 'Vollbild',
-  'demo.alt': 'Purrsmith mit einer Rust-Datei, dem Explorer und einem Terminal',
+  'demo.alt': 'KittyCode mit einer Rust-Datei, dem Explorer und einem Terminal',
   'demo.can':
     'Das ist die echte Oberfläche mit einem kleinen erfundenen Projekt: bearbeiten, teilen, suchen, committen, Themes wechseln, JavaScript im Terminal ausführen. Nichts verlässt deinen Browser.',
   'demo.cannot':
@@ -148,7 +148,7 @@ export const de: Record<Key, string> = {
 
   'languages.title': 'Nicht nur Rust',
   'languages.text':
-    'Purrsmith ist in Rust geschrieben, aber du kannst darin schreiben, was du willst. Vervollständigung und Debugging kommen von Programmen, die du einmal installierst; Purrsmith findet sie.',
+    'KittyCode ist in Rust geschrieben, aber du kannst darin schreiben, was du willst. Vervollständigung und Debugging kommen von Programmen, die du einmal installierst; KittyCode findet sie.',
   'languages.language': 'Sprache',
   'languages.colors': 'Farben',
   'languages.completion': 'Vervollständigung und Fehler',
@@ -181,14 +181,14 @@ export const de: Record<Key, string> = {
   'install.windows.2':
     'Erscheint SmartScreen, klick auf „Weitere Informationen“ und dann „Trotzdem ausführen“.',
   'install.windows.3': 'Klick dich durch: Lizenz, Ordner, Installieren, Fertig.',
-  'install.mac.1': 'Öffne die .dmg und zieh Purrsmith in den Ordner „Programme“.',
+  'install.mac.1': 'Öffne die .dmg und zieh KittyCode in den Ordner „Programme“.',
   'install.mac.2': 'Starte es einmal. macOS lehnt ab, weil die App nicht notarisiert ist.',
   'install.mac.3':
     'Öffne Systemeinstellungen, Datenschutz & Sicherheit, und wähle „Dennoch öffnen“.',
   'install.linux.1': 'Lade das AppImage oder für Debian und Ubuntu das .deb herunter.',
   'install.linux.2':
     'AppImage: mit chmod +x ausführbar machen. Paket: sudo apt install ./ und dahinter der Dateiname.',
-  'install.linux.3': 'Starte Purrsmith.',
+  'install.linux.3': 'Starte KittyCode.',
   'install.needs':
     'Braucht Windows 10 oder 11, macOS 13.3 oder neuer, oder ein Linux ab 2022 mit WebKitGTK 4.1.',
 
@@ -203,7 +203,7 @@ export const de: Record<Key, string> = {
   'faq.data.a':
     'Keine Telemetrie, kein Konto, keine Update-Prüfung. Das Netz wird genutzt, wenn du es nutzt, etwa mit git push oder einem Befehl im Terminal.',
   'faq.vscode.q': 'Kann ich meine VS-Code-Erweiterungen verwenden?',
-  'faq.vscode.a': 'Nein. Purrsmith hat ein eigenes, kleineres Erweiterungssystem.',
+  'faq.vscode.a': 'Nein. KittyCode hat ein eigenes, kleineres Erweiterungssystem.',
 
   'foot.source': 'Quellcode',
   'foot.bug': 'Fehler melden',

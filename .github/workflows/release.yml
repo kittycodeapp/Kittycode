@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: purrsmith-*
+          pattern: kittycode-*
           merge-multiple: true
           path: downloads
       - name: The tag has to match the version of the application
@@ -39,9 +39,9 @@ jobs:
           [ "$TAG" = "$version" ] || { echo "Tag $TAG does not match version $version."; exit 1; }
       - name: Create the draft
         run: |
-          (cd downloads && sha256sum Purrsmith-* > SHA256SUMS.txt)
+          (cd downloads && sha256sum KittyCode-* > SHA256SUMS.txt)
           gh release create "$TAG" downloads/* --draft --target "$GITHUB_SHA" \
-            --title "Purrsmith $TAG" --notes "See CHANGELOG.md.
+            --title "KittyCode $TAG" --notes "See CHANGELOG.md.
 
           These builds are not signed with a paid certificate. Windows shows a SmartScreen warning
           (More info, then Run anyway). macOS refuses the first start; allow it once under

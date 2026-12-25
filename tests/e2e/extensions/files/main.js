@@ -8,7 +8,7 @@ const attempt = async (name, run) => {
 };
 
 exports.activate = async () => {
-  const { editor, workspace } = purrsmith;
+  const { editor, workspace } = kittycode;
   await attempt('read inside', () => workspace.readFile('README.md'));
   await attempt('write inside', () => workspace.writeFile('generated.txt', 'made by a test'));
   await attempt('read parent', () => workspace.readFile('../outside.txt'));

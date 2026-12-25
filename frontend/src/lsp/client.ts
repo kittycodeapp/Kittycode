@@ -145,7 +145,7 @@ export class LanguageClient {
     const [first] = this.options.folders;
     const params: InitializeParams = {
       processId: null,
-      clientInfo: { name: 'Purrsmith' },
+      clientInfo: { name: 'KittyCode' },
       rootUri: first?.uri ?? null,
       workspaceFolders: this.options.folders,
       capabilities: capabilities(),

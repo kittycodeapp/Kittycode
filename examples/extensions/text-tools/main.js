@@ -1,6 +1,6 @@
-// An extension is one script. `purrsmith` is its whole view of the IDE, and every call that
+// An extension is one script. `kittycode` is its whole view of the IDE, and every call that
 // reads or changes something needs a permission listed in extension.json.
-const { commands, configuration, editor, window } = purrsmith;
+const { commands, configuration, editor, window } = kittycode;
 
 exports.activate = () => {
   commands.registerCommand('examples.text-tools.sortLines', async () => {

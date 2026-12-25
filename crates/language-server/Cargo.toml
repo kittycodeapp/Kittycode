@@ -1,5 +1,5 @@
 [package]
-name = "purrsmith-language-server"
+name = "kittycode-language-server"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

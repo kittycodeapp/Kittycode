@@ -107,7 +107,7 @@ describe.skipIf(!powershell)('quoting against a real PowerShell', () => {
       '@a',
       '&',
     ];
-    const directory = mkdtempSync(path.join(tmpdir(), 'purrsmith-quote-'));
+    const directory = mkdtempSync(path.join(tmpdir(), 'kittycode-quote-'));
     const script = 'console.log(JSON.stringify(process.argv.slice(2)))';
     writeFileSync(path.join(directory, 'args.cjs'), script);
     const line = ['node', path.join(directory, 'args.cjs'), ...words].map(quote).join(' ');

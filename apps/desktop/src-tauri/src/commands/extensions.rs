@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use purrsmith_extensions::{Installed, Listing, Permission};
+use kittycode_extensions::{Installed, Listing, Permission};
 use tauri::{Emitter, Manager, State, Window};
 
 use crate::error::CommandResult;
@@ -88,7 +88,7 @@ pub async fn ext_read_workspace(
     let roots = state.roots(window.label());
     let path =
         lock(&state.extensions).workspace_path(&id, Permission::WorkspaceRead, &roots, &path)?;
-    Ok(purrsmith_fs::read_text(&path)?.content)
+    Ok(kittycode_fs::read_text(&path)?.content)
 }
 
 #[tauri::command]
@@ -102,11 +102,11 @@ pub async fn ext_write_workspace(
     let roots = state.roots(window.label());
     let path =
         lock(&state.extensions).workspace_path(&id, Permission::WorkspaceWrite, &roots, &path)?;
-    if let Ok(previous) = purrsmith_fs::read_text(&path) {
+    if let Ok(previous) = kittycode_fs::read_text(&path) {
         let _ = state
             .db
             .record_history(&path.to_string_lossy(), &previous.content);
     }
-    purrsmith_fs::write_text(&path, &content, false, None)?;
+    kittycode_fs::write_text(&path, &content, false, None)?;
     Ok(())
 }

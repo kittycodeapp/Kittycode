@@ -2338,6 +2338,130 @@ dependencies = [
 ]
 
 [[package]]
+name = "kittycode-debugger"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "which",
+]
+
+[[package]]
+name = "kittycode-desktop"
+version = "0.1.0"
+dependencies = [
+ "dunce",
+ "kittycode-debugger",
+ "kittycode-extensions",
+ "kittycode-fs",
+ "kittycode-git",
+ "kittycode-language-server",
+ "kittycode-protocol",
+ "kittycode-search",
+ "kittycode-settings",
+ "kittycode-terminal",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tempfile",
+]
+
+[[package]]
+name = "kittycode-extensions"
+version = "0.1.0"
+dependencies = [
+ "dunce",
+ "kittycode-fs",
+ "semver",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.24",
+]
+
+[[package]]
+name = "kittycode-fs"
+version = "0.1.0"
+dependencies = [
+ "dunce",
+ "ignore",
+ "notify",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.24",
+ "trash",
+]
+
+[[package]]
+name = "kittycode-git"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tempfile",
+ "thiserror 2.0.24",
+ "tokio",
+]
+
+[[package]]
+name = "kittycode-language-server"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "which",
+]
+
+[[package]]
+name = "kittycode-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror 2.0.24",
+ "tokio",
+]
+
+[[package]]
+name = "kittycode-search"
+version = "0.1.0"
+dependencies = [
+ "fuzzy-matcher",
+ "globset",
+ "grep-matcher",
+ "grep-regex",
+ "grep-searcher",
+ "ignore",
+ "kittycode-fs",
+ "regex",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.24",
+]
+
+[[package]]
+name = "kittycode-settings"
+version = "0.1.0"
+dependencies = [
+ "kittycode-fs",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.24",
+]
+
+[[package]]
+name = "kittycode-terminal"
+version = "0.1.0"
+dependencies = [
+ "portable-pty",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.24",
+]
+
+[[package]]
 name = "kqueue"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3316,130 +3440,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
-]
-
-[[package]]
-name = "purrsmith-debugger"
-version = "0.1.0"
-dependencies = [
- "serde",
- "which",
-]
-
-[[package]]
-name = "purrsmith-desktop"
-version = "0.1.0"
-dependencies = [
- "dunce",
- "purrsmith-debugger",
- "purrsmith-extensions",
- "purrsmith-fs",
- "purrsmith-git",
- "purrsmith-language-server",
- "purrsmith-protocol",
- "purrsmith-search",
- "purrsmith-settings",
- "purrsmith-terminal",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-clipboard-manager",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tempfile",
-]
-
-[[package]]
-name = "purrsmith-extensions"
-version = "0.1.0"
-dependencies = [
- "dunce",
- "purrsmith-fs",
- "semver",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.24",
-]
-
-[[package]]
-name = "purrsmith-fs"
-version = "0.1.0"
-dependencies = [
- "dunce",
- "ignore",
- "notify",
- "serde",
- "tempfile",
- "thiserror 2.0.24",
- "trash",
-]
-
-[[package]]
-name = "purrsmith-git"
-version = "0.1.0"
-dependencies = [
- "serde",
- "tempfile",
- "thiserror 2.0.24",
- "tokio",
-]
-
-[[package]]
-name = "purrsmith-language-server"
-version = "0.1.0"
-dependencies = [
- "serde",
- "which",
-]
-
-[[package]]
-name = "purrsmith-protocol"
-version = "0.1.0"
-dependencies = [
- "serde",
- "thiserror 2.0.24",
- "tokio",
-]
-
-[[package]]
-name = "purrsmith-search"
-version = "0.1.0"
-dependencies = [
- "fuzzy-matcher",
- "globset",
- "grep-matcher",
- "grep-regex",
- "grep-searcher",
- "ignore",
- "purrsmith-fs",
- "regex",
- "serde",
- "tempfile",
- "thiserror 2.0.24",
-]
-
-[[package]]
-name = "purrsmith-settings"
-version = "0.1.0"
-dependencies = [
- "purrsmith-fs",
- "rusqlite",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.24",
-]
-
-[[package]]
-name = "purrsmith-terminal"
-version = "0.1.0"
-dependencies = [
- "portable-pty",
- "serde",
- "tempfile",
- "thiserror 2.0.24",
 ]
 
 [[package]]

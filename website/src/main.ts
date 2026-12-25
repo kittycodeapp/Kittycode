@@ -37,14 +37,14 @@ function make<K extends keyof HTMLElementTagNameMap>(
 const remember = {
   get: (key: string) => {
     try {
-      return localStorage.getItem(`purrsmith.${key}`);
+      return localStorage.getItem(`kittycode.${key}`);
     } catch {
       return null;
     }
   },
   set: (key: string, value: string) => {
     try {
-      localStorage.setItem(`purrsmith.${key}`, value);
+      localStorage.setItem(`kittycode.${key}`, value);
     } catch {
       // Private windows may refuse; the choice then lasts for this visit.
     }

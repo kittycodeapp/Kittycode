@@ -4,7 +4,7 @@
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use purrsmith_terminal::{SpawnOptions, TerminalEvent, TerminalManager};
+use kittycode_terminal::{SpawnOptions, TerminalEvent, TerminalManager};
 
 #[test]
 fn a_command_reports_its_output_and_that_it_ended() {

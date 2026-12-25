@@ -13,7 +13,7 @@ const BY_EXTENSION: Record<string, string> = {
   json: 'json',
   jsonc: 'json',
   'code-workspace': 'json',
-  'purrsmith-workspace': 'json',
+  'kittycode-workspace': 'json',
   html: 'html',
   htm: 'html',
   vue: 'html',

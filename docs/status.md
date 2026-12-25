@@ -59,7 +59,7 @@ Unless the platform table says otherwise, everything was checked on Linux only.
 | Delve (Go) | Untested |
 | Node.js, browser JavaScript | Missing |
 
-lldb-dap 18 on Linux crashes while it exits. Purrsmith hides what it prints at that point.
+lldb-dap 18 on Linux crashes while it exits. KittyCode hides what it prints at that point.
 
 Attaching to a running process needs the system to allow it. Ubuntu and others forbid it by
 default (`kernel.yama.ptrace_scope`); the debugger's message says so.

@@ -12,7 +12,7 @@ const MAX_PACKAGE_BYTES: u64 = 20 * 1024 * 1024;
 const MAX_PACKAGE_FILES: usize = 2_000;
 
 /// Writing into these would let an extension run code through Git, tasks or debug settings.
-const PROTECTED: [&str; 3] = [".git", ".vscode", ".purrsmith"];
+const PROTECTED: [&str; 3] = [".git", ".vscode", ".kittycode"];
 
 #[derive(Debug, thiserror::Error)]
 pub enum ExtensionError {
@@ -23,7 +23,7 @@ pub enum ExtensionError {
     #[error("{0}")]
     Manifest(#[from] ManifestError),
     #[error("{0}")]
-    File(#[from] purrsmith_fs::FsError),
+    File(#[from] kittycode_fs::FsError),
     #[error("{0} is not installed")]
     NotInstalled(String),
     #[error("{0} is already installed")]
@@ -88,7 +88,7 @@ impl Registry {
     fn save_states(&self, states: &BTreeMap<String, State>) -> Result<()> {
         fs::create_dir_all(&self.directory)?;
         let text = serde_json::to_string_pretty(states)?;
-        purrsmith_fs::write_atomic(&self.state_file(), text.as_bytes())?;
+        kittycode_fs::write_atomic(&self.state_file(), text.as_bytes())?;
         Ok(())
     }
 
@@ -242,7 +242,7 @@ impl Registry {
                 "{relative} is outside the extension"
             )));
         }
-        Ok(purrsmith_fs::read_text(&path)?.content)
+        Ok(kittycode_fs::read_text(&path)?.content)
     }
 
     fn require(&self, id: &str, permission: Permission) -> Result<()> {

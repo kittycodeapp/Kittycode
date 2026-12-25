@@ -66,9 +66,9 @@ describe('tasks', () => {
     driver = app.driver;
     await driver.waitForSelector('.activity-bar');
     await driver.click('.dialog button', 'Browse without trust');
-    await mkdir(inProject('.purrsmith'));
+    await mkdir(inProject('.kittycode'));
     await writeFile(
-      inProject('.purrsmith/tasks.json'),
+      inProject('.kittycode/tasks.json'),
       JSON.stringify({
         version: '2.0.0',
         tasks: [
@@ -95,7 +95,7 @@ describe('tasks', () => {
       preLaunchTask,
     });
     await writeFile(
-      inProject('.purrsmith/launch.json'),
+      inProject('.kittycode/launch.json'),
       JSON.stringify({
         configurations: [python('After a task', 'Prepare'), python('Names nothing', 'Nope')],
       }),

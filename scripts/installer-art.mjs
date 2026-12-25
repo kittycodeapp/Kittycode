@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const logo = await readFile(join(root, 'assets/logos/purrsmith-icon.svg'), 'utf8');
+const logo = await readFile(join(root, 'assets/logos/kittycode-icon.svg'), 'utf8');
 const out = join(root, 'apps/desktop/src-tauri/installer');
 
 /** A 24 bit bitmap, the kind NSIS reads. */
@@ -62,7 +62,7 @@ for (const [name, { width, height, paint }] of Object.entries(pictures)) {
         g.fillStyle = '#3a1c52';
         g.font = font(17, 700);
         g.textBaseline = 'middle';
-        g.fillText('Purrsmith', 58, 29);
+        g.fillText('KittyCode', 58, 29);
       } else {
         const back = g.createLinearGradient(0, 0, width, height);
         back.addColorStop(0, '#2a1440');
@@ -73,7 +73,7 @@ for (const [name, { width, height, paint }] of Object.entries(pictures)) {
         g.textAlign = 'center';
         g.fillStyle = '#ffffff';
         g.font = font(24, 700);
-        g.fillText('Purrsmith', width / 2, 208);
+        g.fillText('KittyCode', width / 2, 208);
         g.fillStyle = '#e9c9f2';
         g.font = font(12, 400);
         g.fillText('A cozy IDE', width / 2, 230);

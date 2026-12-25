@@ -205,7 +205,7 @@ function menuFor(row: Row, roots: string[]): MenuItem[] {
   if (!row.dir)
     items.push({
       label: 'File History…',
-      run: () => void executeCommand('purrsmith.fileHistory', row.path),
+      run: () => void executeCommand('kittycode.fileHistory', row.path),
     });
   items.push({ label: '', separator: true });
   if (row.root) {
@@ -382,7 +382,7 @@ export function Explorer() {
       {!trusted && (
         <button
           className="trust-banner"
-          onClick={() => void executeCommand('purrsmith.trustWorkspace')}
+          onClick={() => void executeCommand('kittycode.trustWorkspace')}
         >
           Restricted mode. Trust this folder…
         </button>

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use purrsmith_settings::{ConfigFile, ConfigStore, SettingsError, StateDb};
+use kittycode_settings::{ConfigFile, ConfigStore, SettingsError, StateDb};
 use serde_json::json;
 
 #[test]

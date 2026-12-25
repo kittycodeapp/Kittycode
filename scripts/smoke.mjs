@@ -13,9 +13,9 @@ if (!program) {
   process.exit(2);
 }
 
-const home = await mkdtemp(join(tmpdir(), 'purrsmith-smoke-'));
+const home = await mkdtemp(join(tmpdir(), 'kittycode-smoke-'));
 const app = spawn(program, [], {
-  env: { ...process.env, PURRSMITH_HOME: home, PURRSMITH_PERF: '1' },
+  env: { ...process.env, KITTYCODE_HOME: home, KITTYCODE_PERF: '1' },
   stdio: ['ignore', 'pipe', 'inherit'],
   // A group of its own: an AppImage starts the program as a child of itself.
   detached: process.platform !== 'win32',

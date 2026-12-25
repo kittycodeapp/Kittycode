@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::sync::mpsc;
 use std::time::Duration;
 
-use purrsmith_fs::*;
+use kittycode_fs::*;
 
 #[test]
 fn saving_preserves_bom_crlf_and_permissions() {

@@ -54,9 +54,9 @@ const cpuSeconds = (pids) =>
   }, 0);
 
 async function measure() {
-  const home = await mkdtemp(join(tmpdir(), 'purrsmith-perf-'));
-  const app = spawn(join(root, 'target/release/purrsmith'), [folder], {
-    env: { ...process.env, PURRSMITH_HOME: home, PURRSMITH_PERF: '1' },
+  const home = await mkdtemp(join(tmpdir(), 'kittycode-perf-'));
+  const app = spawn(join(root, 'target/release/kittycode'), [folder], {
+    env: { ...process.env, KITTYCODE_HOME: home, KITTYCODE_PERF: '1' },
     stdio: ['ignore', 'pipe', 'ignore'],
     detached: true,
   });

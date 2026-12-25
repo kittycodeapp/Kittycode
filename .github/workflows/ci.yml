@@ -115,11 +115,11 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v4
         with:
-          name: purrsmith-macos-arm64
+          name: kittycode-macos-arm64
       - name: Open the disk image and start the application
         run: |
           mount="$(mktemp -d)"
-          hdiutil attach Purrsmith-macos-arm64.dmg -mountpoint "$mount" -nobrowse -quiet
-          cp -R "$mount/Purrsmith.app" "$RUNNER_TEMP/"
+          hdiutil attach KittyCode-macos-arm64.dmg -mountpoint "$mount" -nobrowse -quiet
+          cp -R "$mount/KittyCode.app" "$RUNNER_TEMP/"
           hdiutil detach "$mount" -quiet
-          node scripts/smoke.mjs "$RUNNER_TEMP/Purrsmith.app/Contents/MacOS/purrsmith"
+          node scripts/smoke.mjs "$RUNNER_TEMP/KittyCode.app/Contents/MacOS/kittycode"

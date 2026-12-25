@@ -28,17 +28,17 @@ jobs:
         run: |
           $setup = (Get-Item target/release/bundle/nsis/*-setup.exe).FullName
           Start-Process $setup -ArgumentList '/S' -Wait
-          $installed = "$env:LOCALAPPDATA\Purrsmith\purrsmith.exe"
+          $installed = "$env:LOCALAPPDATA\KittyCode\kittycode.exe"
           if (!(Test-Path $installed)) { throw "nothing was installed at $installed" }
-          "PURRSMITH_BINARY=$installed" >> $env:GITHUB_ENV
+          "KITTYCODE_BINARY=$installed" >> $env:GITHUB_ENV
           node scripts/smoke.mjs $installed
       - name: Keep the installer
         shell: bash
-        run: cp target/release/bundle/nsis/*-setup.exe Purrsmith-windows-x64-setup.exe
+        run: cp target/release/bundle/nsis/*-setup.exe KittyCode-windows-x64-setup.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: purrsmith-windows
-          path: Purrsmith-windows-x64-setup.exe
+          name: kittycode-windows
+          path: KittyCode-windows-x64-setup.exe
       # Not yet required to pass: it shows what still differs on Windows.
       - name: End-to-end tests on the installed application
         continue-on-error: true
@@ -61,7 +61,7 @@ jobs:
           New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
           "@`"$driver`" --verbose --append-log --log-path=`"$log`" %*" |
             Set-Content -Encoding ascii "$env:RUNNER_TEMP\msedgedriver.cmd"
-          $env:PURRSMITH_NATIVE_DRIVER = "$env:RUNNER_TEMP\msedgedriver.cmd"
+          $env:KITTYCODE_NATIVE_DRIVER = "$env:RUNNER_TEMP\msedgedriver.cmd"
           # A web view left over from the start test would take over the new one's profile.
           $left = @(Get-Process msedgewebview2 -ErrorAction SilentlyContinue)
           "web view processes left over: $($left.Count)"
@@ -87,15 +87,15 @@ jobs:
       - name: Uninstall
         shell: pwsh
         run: |
-          $folder = "$env:LOCALAPPDATA\Purrsmith"
+          $folder = "$env:LOCALAPPDATA\KittyCode"
           # `_?=` makes the uninstaller finish before it returns.
           Start-Process "$folder\uninstall.exe" -ArgumentList '/S', "_?=$folder" -Wait
-          if (Test-Path "$folder\purrsmith.exe") { throw 'the program is still installed' }
+          if (Test-Path "$folder\kittycode.exe") { throw 'the program is still installed' }
       # The silent installation above skips the wizard, so it is clicked through once as well.
       - name: Click through the installer
         shell: pwsh
         timeout-minutes: 5
-        run: ./scripts/wizard.ps1 -Setup Purrsmith-windows-x64-setup.exe -Out wizard
+        run: ./scripts/wizard.ps1 -Setup KittyCode-windows-x64-setup.exe -Out wizard
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -132,22 +132,22 @@ jobs:
           mount="$(mktemp -d)"
           hdiutil attach target/${{ matrix.target }}/release/bundle/dmg/*.dmg -mountpoint "$mount" \
             -nobrowse -quiet
-          cp -R "$mount/Purrsmith.app" "$RUNNER_TEMP/"
+          cp -R "$mount/KittyCode.app" "$RUNNER_TEMP/"
           hdiutil detach "$mount" -quiet
-          codesign --verify --deep --strict "$RUNNER_TEMP/Purrsmith.app"
-          lipo -archs "$RUNNER_TEMP/Purrsmith.app/Contents/MacOS/purrsmith"
+          codesign --verify --deep --strict "$RUNNER_TEMP/KittyCode.app"
+          lipo -archs "$RUNNER_TEMP/KittyCode.app/Contents/MacOS/kittycode"
       # This machine cannot run the Apple silicon build.
       - name: Start the application
         if: matrix.arch == 'x64'
-        run: node scripts/smoke.mjs "$RUNNER_TEMP/Purrsmith.app/Contents/MacOS/purrsmith"
+        run: node scripts/smoke.mjs "$RUNNER_TEMP/KittyCode.app/Contents/MacOS/kittycode"
       - name: Keep the disk image
         run: |
           cp target/${{ matrix.target }}/release/bundle/dmg/*.dmg \
-            Purrsmith-macos-${{ matrix.arch }}.dmg
+            KittyCode-macos-${{ matrix.arch }}.dmg
       - uses: actions/upload-artifact@v4
         with:
-          name: purrsmith-macos-${{ matrix.arch }}
-          path: Purrsmith-macos-${{ matrix.arch }}.dmg
+          name: kittycode-macos-${{ matrix.arch }}
+          path: KittyCode-macos-${{ matrix.arch }}.dmg
 
   linux:
     name: Linux
@@ -172,19 +172,19 @@ jobs:
       - name: Install the package and start it
         run: |
           sudo apt-get install -y ./target/release/bundle/deb/*.deb
-          xvfb-run -a node scripts/smoke.mjs /usr/bin/purrsmith
-          sudo apt-get remove -y purrsmith
+          xvfb-run -a node scripts/smoke.mjs /usr/bin/kittycode
+          sudo apt-get remove -y kittycode
       - name: Start the AppImage
         env:
           APPIMAGE_EXTRACT_AND_RUN: '1'
         run: xvfb-run -a node scripts/smoke.mjs target/release/bundle/appimage/*.AppImage
       - name: Keep the files
         run: |
-          cp target/release/bundle/deb/*.deb Purrsmith-linux-amd64.deb
-          cp target/release/bundle/appimage/*.AppImage Purrsmith-linux-x86_64.AppImage
+          cp target/release/bundle/deb/*.deb KittyCode-linux-amd64.deb
+          cp target/release/bundle/appimage/*.AppImage KittyCode-linux-x86_64.AppImage
       - uses: actions/upload-artifact@v4
         with:
-          name: purrsmith-linux
+          name: kittycode-linux
           path: |
-            Purrsmith-linux-amd64.deb
-            Purrsmith-linux-x86_64.AppImage
+            KittyCode-linux-amd64.deb
+            KittyCode-linux-x86_64.AppImage

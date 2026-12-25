@@ -1,5 +1,5 @@
 /**
- * Lists the licenses of everything that ships with Purrsmith and fails on one that is not
+ * Lists the licenses of everything that ships with KittyCode and fails on one that is not
  * known to be compatible with it. `--check` only checks; otherwise THIRD_PARTY_LICENSES.md is
  * written.
  */
@@ -125,8 +125,8 @@ if (!process.argv.includes('--check'))
     join(root, 'THIRD_PARTY_LICENSES.md'),
     `# Third-party licenses
 
-Purrsmith is MIT licensed. It is built from the following packages, each under its own license.
-The license texts are part of each package's source. Where a package offers a choice, Purrsmith
+KittyCode is MIT licensed. It is built from the following packages, each under its own license.
+The license texts are part of each package's source. Where a package offers a choice, KittyCode
 uses it under one of the permissive options. The fonts (Inter, JetBrains Mono, Fredoka) are under
 the SIL Open Font License 1.1. The editor (Monaco) includes a copy of DOMPurify (Apache-2.0 or
 MPL-2.0).

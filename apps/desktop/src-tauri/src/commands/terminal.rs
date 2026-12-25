@@ -1,4 +1,4 @@
-use purrsmith_terminal::{ShellInfo, SpawnOptions, TerminalEvent};
+use kittycode_terminal::{ShellInfo, SpawnOptions, TerminalEvent};
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{State, Window};
 
@@ -64,5 +64,5 @@ pub fn terminal_kill(state: State<'_, AppState>, id: u64) {
 
 #[tauri::command]
 pub fn terminal_shells() -> Vec<ShellInfo> {
-    purrsmith_terminal::available_shells()
+    kittycode_terminal::available_shells()
 }

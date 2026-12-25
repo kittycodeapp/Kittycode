@@ -8,7 +8,7 @@ interface OutputState {
   active: string;
 }
 
-export const useOutput = create<OutputState>(() => ({ channels: {}, active: 'Purrsmith' }));
+export const useOutput = create<OutputState>(() => ({ channels: {}, active: 'KittyCode' }));
 
 export function log(channel: string, text: string): void {
   useOutput.setState((state) => {

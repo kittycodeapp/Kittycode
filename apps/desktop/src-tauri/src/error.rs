@@ -22,8 +22,8 @@ impl CommandError {
 
 pub type CommandResult<T> = Result<T, CommandError>;
 
-impl From<purrsmith_fs::FsError> for CommandError {
-    fn from(error: purrsmith_fs::FsError) -> Self {
+impl From<kittycode_fs::FsError> for CommandError {
+    fn from(error: kittycode_fs::FsError) -> Self {
         Self::new(error.kind(), error)
     }
 }
@@ -39,11 +39,11 @@ macro_rules! other_errors {
 }
 
 other_errors!(
-    purrsmith_git::GitError,
-    purrsmith_settings::SettingsError,
-    purrsmith_terminal::TerminalError,
-    purrsmith_protocol::ConnectionError,
-    purrsmith_search::SearchError,
-    purrsmith_extensions::ExtensionError,
+    kittycode_git::GitError,
+    kittycode_settings::SettingsError,
+    kittycode_terminal::TerminalError,
+    kittycode_protocol::ConnectionError,
+    kittycode_search::SearchError,
+    kittycode_extensions::ExtensionError,
     tauri::Error,
 );

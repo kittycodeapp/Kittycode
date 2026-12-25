@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use purrsmith_git::{Git, GitError};
+use kittycode_git::{Git, GitError};
 
 fn git(directory: &Path, args: &[&str]) {
     let status = Command::new("git")

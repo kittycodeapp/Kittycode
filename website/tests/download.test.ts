@@ -51,7 +51,7 @@ describe('downloads', () => {
       // The workflow builds both macOS files from one job with a matrix.
       const name = download.file.replace(/macos-(arm64|x64)/, 'macos-${{ matrix.arch }}');
       expect(workflow).toContain(name);
-      expect(addressOf(download)).toMatch(/releases\/latest\/download\/Purrsmith-/);
+      expect(addressOf(download)).toMatch(/releases\/latest\/download\/KittyCode-/);
     }
   });
 });

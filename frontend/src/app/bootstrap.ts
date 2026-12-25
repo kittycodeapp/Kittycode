@@ -128,7 +128,7 @@ export async function bootstrap(): Promise<AppInfo> {
   await persistLayout();
   await wireWindow(platform);
 
-  const zoom = Number(localStorage.getItem('purrsmith.zoom') ?? 1);
+  const zoom = Number(localStorage.getItem('kittycode.zoom') ?? 1);
   if (zoom !== 1) await getCurrentWebview().setZoom(zoom);
 
   let folders = info.initialFolders;

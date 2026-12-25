@@ -1,6 +1,6 @@
 /** Which download fits the visitor's computer. */
 
-export const REPOSITORY = 'https://github.com/realryz/purrsmith';
+export const REPOSITORY = 'https://github.com/realryz/kittycode';
 export const RELEASES = `${REPOSITORY}/releases`;
 
 export type Target = 'windows' | 'mac-arm' | 'mac-intel' | 'appimage' | 'deb';
@@ -19,35 +19,35 @@ export const DOWNLOADS: Download[] = [
   {
     target: 'windows',
     system: 'windows',
-    file: 'Purrsmith-windows-x64-setup.exe',
+    file: 'KittyCode-windows-x64-setup.exe',
     label: 'Windows',
     extension: '.exe',
   },
   {
     target: 'mac-arm',
     system: 'mac',
-    file: 'Purrsmith-macos-arm64.dmg',
+    file: 'KittyCode-macos-arm64.dmg',
     label: 'macOS · Apple silicon',
     extension: '.dmg',
   },
   {
     target: 'mac-intel',
     system: 'mac',
-    file: 'Purrsmith-macos-x64.dmg',
+    file: 'KittyCode-macos-x64.dmg',
     label: 'macOS · Intel',
     extension: '.dmg',
   },
   {
     target: 'appimage',
     system: 'linux',
-    file: 'Purrsmith-linux-x86_64.AppImage',
+    file: 'KittyCode-linux-x86_64.AppImage',
     label: 'Linux · AppImage',
     extension: '.AppImage',
   },
   {
     target: 'deb',
     system: 'linux',
-    file: 'Purrsmith-linux-amd64.deb',
+    file: 'KittyCode-linux-amd64.deb',
     label: 'Linux · Debian/Ubuntu',
     extension: '.deb',
   },

@@ -45,9 +45,9 @@ function workerSource(code: string): string {
   return `${bootstrap}
 (() => {
 const module = { exports: {} };
-(function (purrsmith, module, exports) {
+(function (kittycode, module, exports) {
 ${code}
-})(self.purrsmith, module, module.exports);
+})(self.kittycode, module, module.exports);
 self.__activate(module.exports);
 })();`;
 }

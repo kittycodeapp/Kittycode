@@ -1,5 +1,5 @@
 [package]
-name = "purrsmith-git"
+name = "kittycode-git"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

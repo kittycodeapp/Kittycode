@@ -6,7 +6,7 @@
   "description": "A warm light theme. Adds a theme without running any code.",
   "license": "MIT",
   "engines": {
-    "purrsmith": ">=0.1.0"
+    "kittycode": ">=0.1.0"
   },
   "contributes": {
     "themes": [

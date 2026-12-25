@@ -148,7 +148,7 @@ function ServerItem({ docKey }: { docKey: string }) {
       data-status={state ?? 'missing'}
       title={state ? 'Show the server log' : server.installHint}
       onClick={() => {
-        showChannel(state ? server.name : 'Purrsmith');
+        showChannel(state ? server.name : 'KittyCode');
         showView('output');
       }}
     >
@@ -175,7 +175,7 @@ export function StatusBar() {
       {roots.length > 0 && !trusted && (
         <button
           className="emphasis"
-          onClick={() => void executeCommand('purrsmith.trustWorkspace')}
+          onClick={() => void executeCommand('kittycode.trustWorkspace')}
         >
           <ShieldAlert size={13} /> Restricted
         </button>

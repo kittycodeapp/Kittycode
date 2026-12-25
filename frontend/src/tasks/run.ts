@@ -21,7 +21,7 @@ import {
   type TaskGroup,
 } from './config';
 
-const TASK_FILES = ['.purrsmith/tasks.json', '.vscode/tasks.json'];
+const TASK_FILES = ['.kittycode/tasks.json', '.vscode/tasks.json'];
 const LOCKS = [
   ['pnpm-lock.yaml', 'pnpm'],
   ['yarn.lock', 'yarn'],

@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
-  // Relative, so that the site also works in a subfolder such as `/purrsmith/`.
+  // Relative, so that the site also works in a subfolder such as `/kittycode/`.
   base: './',
   server: { fs: { allow: ['..'] } },
   worker: { format: 'es' },

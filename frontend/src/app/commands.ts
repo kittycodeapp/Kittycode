@@ -131,9 +131,9 @@ function cycleTab(step: number) {
 }
 
 async function zoom(change: number | null) {
-  const current = Number(localStorage.getItem('purrsmith.zoom') ?? 1);
+  const current = Number(localStorage.getItem('kittycode.zoom') ?? 1);
   const next = change === null ? 1 : Math.min(2, Math.max(0.6, current + change));
-  localStorage.setItem('purrsmith.zoom', String(next));
+  localStorage.setItem('kittycode.zoom', String(next));
   await getCurrentWebview().setZoom(next);
 }
 
@@ -216,7 +216,7 @@ export function registerWorkbenchCommands(): void {
     command('workbench.view.search', View, 'Search in Files', () => focusSearch()),
     command('workbench.action.replaceInFiles', View, 'Replace in Files', () => focusSearch(true)),
     command('workbench.view.scm', View, 'Show Source Control', () => showView('scm')),
-    command('purrsmith.restartLanguageServers', 'Language', 'Restart Language Servers', () =>
+    command('kittycode.restartLanguageServers', 'Language', 'Restart Language Servers', () =>
       restartLanguageServers(),
     ),
     command('git.checkout', 'Git', 'Switch Branch…', git.checkout),
@@ -315,13 +315,13 @@ export function registerWorkbenchCommands(): void {
     command('workbench.action.output.toggleOutput', View, 'Show Output', () => {
       if (isViewVisible('output')) toggleContainer('panel', false);
       else showView('output');
-      showChannel('Purrsmith');
+      showChannel('KittyCode');
     }),
     command('workbench.action.zoomIn', View, 'Zoom In', () => zoom(0.1)),
     command('workbench.action.zoomOut', View, 'Zoom Out', () => zoom(-0.1)),
     command('workbench.action.zoomReset', View, 'Reset Zoom', () => zoom(null)),
     command('workbench.action.newWindow', 'Window', 'New Window', () => api.windowNew()),
-    command('workbench.action.quit', 'Window', 'Quit Purrsmith', quit),
+    command('workbench.action.quit', 'Window', 'Quit KittyCode', quit),
     command('workbench.action.files.newUntitledFile', File, 'New File', newUntitled),
     command('workbench.action.files.openFile', File, 'Open File…', openFileDialog),
     command('workbench.action.files.openFolder', File, 'Open Folder…', openFolderDialog),
@@ -331,16 +331,16 @@ export function registerWorkbenchCommands(): void {
     command('workbench.action.files.saveAs', File, 'Save As…', () => saveActive(true)),
     command('workbench.action.files.saveAll', File, 'Save All', saveAll),
     command('workbench.action.closeFolder', File, 'Close Folder', () => setRoots([])),
-    command('purrsmith.fileHistory', File, 'Show File History…', fileHistory),
-    command('purrsmith.openPath', File, 'Open Path', (path) => openFile(String(path)), {
+    command('kittycode.fileHistory', File, 'Show File History…', fileHistory),
+    command('kittycode.openPath', File, 'Open Path', (path) => openFile(String(path)), {
       hidden: true,
     }),
-    command('purrsmith.welcome', 'Help', 'Welcome', () => openPage('welcome')),
-    command('purrsmith.trustWorkspace', 'Workspace', 'Trust This Folder…', async () => {
+    command('kittycode.welcome', 'Help', 'Welcome', () => openPage('welcome')),
+    command('kittycode.trustWorkspace', 'Workspace', 'Trust This Folder…', async () => {
       if (!useWorkspace.getState().roots.length) return notify('Open a folder first.');
       await requestTrust();
     }),
-    command('purrsmith.untrustWorkspace', 'Workspace', 'Stop Trusting This Folder', async () => {
+    command('kittycode.untrustWorkspace', 'Workspace', 'Stop Trusting This Folder', async () => {
       const ok = await confirm(
         'Stop trusting this folder?',
         'Language servers, debuggers and tasks are stopped.',

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use purrsmith_search::{FileHit, FileMatches, ReplaceSummary, SearchOptions, Summary};
+use kittycode_search::{FileHit, FileMatches, ReplaceSummary, SearchOptions, Summary};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State, Window};
 
@@ -34,7 +34,7 @@ pub async fn search_text(
         window.searches.insert(id, cancel.clone());
     }
     blocking(move || {
-        Ok(purrsmith_search::search(
+        Ok(kittycode_search::search(
             &roots,
             &query,
             &options,
@@ -64,7 +64,7 @@ pub async fn search_replace(
     replacement: String,
 ) -> CommandResult<ReplaceSummary> {
     blocking(move || {
-        Ok(purrsmith_search::replace_in_files(
+        Ok(kittycode_search::replace_in_files(
             &files,
             &query,
             &options,
@@ -92,14 +92,14 @@ pub async fn search_files(
             Some(files) => files,
             None => {
                 let roots = state.roots(&label);
-                let files = Arc::new(purrsmith_search::list_files(&roots, MAX_INDEXED_FILES));
+                let files = Arc::new(kittycode_search::list_files(&roots, MAX_INDEXED_FILES));
                 if let Some(window) = lock(&state.windows).get_mut(&label) {
                     window.files = Some(files.clone());
                 }
                 files
             }
         };
-        Ok(purrsmith_search::fuzzy_files(&files, &query, limit))
+        Ok(kittycode_search::fuzzy_files(&files, &query, limit))
     })
     .await
 }

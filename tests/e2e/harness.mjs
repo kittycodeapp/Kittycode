@@ -9,11 +9,11 @@ import { Driver } from './webdriver.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url));
 export const output = join(here, 'output');
-// PURRSMITH_BINARY runs the tests against another build, an installed package say.
+// KITTYCODE_BINARY runs the tests against another build, an installed package say.
 const windows = process.platform === 'win32';
 export const binary =
-  process.env.PURRSMITH_BINARY ??
-  resolve(here, `../../target/debug/purrsmith${windows ? '.exe' : ''}`);
+  process.env.KITTYCODE_BINARY ??
+  resolve(here, `../../target/debug/kittycode${windows ? '.exe' : ''}`);
 
 const FILES = {
   'Cargo.toml': `[package]
@@ -71,7 +71,7 @@ if __name__ == "__main__":
     result = mean(naps)
     print(f"mean naps: {result}")
 `,
-  'README.md': '# Demo\n\nA tiny project to try Purrsmith with.\n',
+  'README.md': '# Demo\n\nA tiny project to try KittyCode with.\n',
   '.gitignore': '/target\n',
 };
 
@@ -115,7 +115,7 @@ export async function createProject(directory) {
 
 /** `folders` are opened beside the demo project, as further workspace roots. */
 export async function launch({ port = 4444, folders = [] } = {}) {
-  const work = await mkdtemp(join(tmpdir(), 'purrsmith-e2e-'));
+  const work = await mkdtemp(join(tmpdir(), 'kittycode-e2e-'));
   const project = join(work, 'demo');
   const home = join(work, 'home');
   await createProject(project);
@@ -128,7 +128,7 @@ export async function launch({ port = 4444, folders = [] } = {}) {
 
   // Its own process group, so that the driver, the web driver and the app can all be stopped.
   // Windows needs Microsoft's driver for its web view, which is not always on the PATH.
-  const native = process.env.PURRSMITH_NATIVE_DRIVER;
+  const native = process.env.KITTYCODE_NATIVE_DRIVER;
   // On Windows the application's processes would keep an inherited pipe open, and the test
   // runner would wait for them. A file does no harm.
   const log = windows ? openSync(join(output, 'driver.log'), 'a') : null;
@@ -139,7 +139,7 @@ export async function launch({ port = 4444, folders = [] } = {}) {
       ...(native ? ['--native-driver', native] : []),
     ],
     {
-      env: { ...process.env, PURRSMITH_HOME: home },
+      env: { ...process.env, KITTYCODE_HOME: home },
       stdio: ['ignore', log ?? 'inherit', log ?? 'inherit'],
       detached: !windows,
     },

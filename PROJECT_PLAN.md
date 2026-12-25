@@ -1,8 +1,8 @@
-# Purrsmith: Projektplan
+# KittyCode: Projektplan
 
-Purrsmith ist eine Open-Source-IDE (MIT) mit Rust/Tauri-2-Kern und React/Monaco-Oberfläche.
-Der Name verbindet "purr" und "smith" (Schmiede). Am 2026-12-24 gab es dafür keine Treffer
-auf GitHub, npm und crates.io. Eine markenrechtliche Prüfung ist das nicht.
+KittyCode ist eine Open-Source-IDE (MIT) mit Rust/Tauri-2-Kern und React/Monaco-Oberfläche.
+Den Namen hat der Eigentümer am 25.12.2026 gewählt, die Domain ist kittycode.dev. Er liegt nah
+an KittyCord, das beim Design als Anregung diente. Eine markenrechtliche Prüfung gab es nicht.
 
 ## Architektur
 
@@ -44,7 +44,7 @@ Entscheidungen:
 Angesehen wurden die öffentlichen Seiten selbst. Zed und VS Code wurden nur anhand der dort
 gezeigten Bilder beurteilt, nicht als laufende Programme. Übernommen wurde kein Code, CSS oder Asset.
 
-| Beobachtung | Folge für Purrsmith |
+| Beobachtung | Folge für KittyCode |
 | --- | --- |
 | Zed: wenig Farbe in der Oberfläche, feine Linien, Radien meist 4 px, viel Platz für den Editor | Schwebende, runde Flächen bleiben (im Auftrag verlangt). Dichte-Option ist eine Idee für später |
 | Zed und VS Code: Einrückungslinien im Dateibaum bzw. Editor | Einrückungslinien im Explorer ergänzt |

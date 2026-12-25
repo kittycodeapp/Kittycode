@@ -18,18 +18,18 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
 license = "MIT"
-authors = ["Purrsmith contributors"]
+authors = ["KittyCode contributors"]
 
 [workspace.dependencies]
-purrsmith-debugger = { path = "crates/debugger" }
-purrsmith-extensions = { path = "crates/extensions" }
-purrsmith-fs = { path = "crates/fs" }
-purrsmith-git = { path = "crates/git" }
-purrsmith-language-server = { path = "crates/language-server" }
-purrsmith-protocol = { path = "crates/protocol" }
-purrsmith-search = { path = "crates/search" }
-purrsmith-settings = { path = "crates/settings" }
-purrsmith-terminal = { path = "crates/terminal" }
+kittycode-debugger = { path = "crates/debugger" }
+kittycode-extensions = { path = "crates/extensions" }
+kittycode-fs = { path = "crates/fs" }
+kittycode-git = { path = "crates/git" }
+kittycode-language-server = { path = "crates/language-server" }
+kittycode-protocol = { path = "crates/protocol" }
+kittycode-search = { path = "crates/search" }
+kittycode-settings = { path = "crates/settings" }
+kittycode-terminal = { path = "crates/terminal" }
 
 dunce = "1"
 fuzzy-matcher = "0.3"

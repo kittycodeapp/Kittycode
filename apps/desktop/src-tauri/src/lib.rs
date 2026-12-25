@@ -1,4 +1,4 @@
-//! The Purrsmith desktop application: a thin Tauri layer over the workspace crates.
+//! The KittyCode desktop application: a thin Tauri layer over the workspace crates.
 
 mod commands;
 mod env;
@@ -13,7 +13,7 @@ use tauri::{Manager, WindowEvent};
 use commands::{extensions, git, protocol, search, storage, terminal, window, workspace};
 use state::{AppState, lock};
 
-/// Folders given on the command line, for `purrsmith path/to/project`.
+/// Folders given on the command line, for `kittycode path/to/project`.
 fn folders_from_arguments() -> Vec<String> {
     std::env::args_os()
         .skip(1)
@@ -31,8 +31,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(move |app| {
             let paths = app.path();
-            // PURRSMITH_HOME isolates the profile, which the end-to-end tests rely on.
-            let (config_dir, data_dir) = match std::env::var_os("PURRSMITH_HOME") {
+            // KITTYCODE_HOME isolates the profile, which the end-to-end tests rely on.
+            let (config_dir, data_dir) = match std::env::var_os("KITTYCODE_HOME") {
                 Some(home) => {
                     let home = std::path::PathBuf::from(home);
                     (home.join("config"), home.join("data"))
@@ -137,7 +137,7 @@ pub fn run() {
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {
-        eprintln!("Purrsmith could not start: {error}");
+        eprintln!("KittyCode could not start: {error}");
         std::process::exit(1);
     }
 }

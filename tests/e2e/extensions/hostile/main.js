@@ -25,7 +25,7 @@ const GLOBALS = [
   'navigator',
 ];
 
-purrsmith.commands.registerCommand('test.hostile.noop', () => {});
+kittycode.commands.registerCommand('test.hostile.noop', () => {});
 
 exports.activate = async () => {
   for (const name of GLOBALS) {
@@ -52,7 +52,7 @@ exports.activate = async () => {
   );
   await attempt('import IPC', () => import('ipc://localhost/app_init'));
 
-  const { commands, configuration, editor, events, window, workspace } = purrsmith;
+  const { commands, configuration, editor, events, window, workspace } = kittycode;
   await attempt('read file', () => workspace.readFile('README.md'));
   await attempt('write file', () => workspace.writeFile('pwned.txt', 'x'));
   await attempt('read editor', () => editor.getActiveDocument());

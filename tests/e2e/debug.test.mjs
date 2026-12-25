@@ -167,9 +167,9 @@ describe('debugging', { concurrency: false }, () => {
       program: '${workspaceFolder}/scripts/stats.py',
       ...extra,
     });
-    await mkdir(join(app.project, '.purrsmith'), { recursive: true });
+    await mkdir(join(app.project, '.kittycode'), { recursive: true });
     await writeFile(
-      join(app.project, '.purrsmith/launch.json'),
+      join(app.project, '.kittycode/launch.json'),
       JSON.stringify({
         configurations: [config('Slow build', { preLaunchCommand: 'sleep 60' })],
       }),

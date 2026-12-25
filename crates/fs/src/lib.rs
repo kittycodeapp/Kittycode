@@ -1,4 +1,4 @@
-//! Workspace file operations for Purrsmith.
+//! Workspace file operations for KittyCode.
 //!
 //! Every operation that writes is designed to be non-destructive: saves are atomic, creates and
 //! renames refuse to overwrite, and deletes go to the operating system trash.

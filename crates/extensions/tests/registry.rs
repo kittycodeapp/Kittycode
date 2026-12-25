@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use purrsmith_extensions::{ExtensionError, Permission, Registry};
+use kittycode_extensions::{ExtensionError, Permission, Registry};
 
 fn package(dir: &Path, permissions: &str) -> PathBuf {
     let source = dir.join("source");
@@ -11,7 +11,7 @@ fn package(dir: &Path, permissions: &str) -> PathBuf {
         source.join("extension.json"),
         format!(
             r#"{{"publisher":"test","name":"sample","version":"1.0.0","displayName":"Sample",
-                "engines":{{"purrsmith":">=0.1.0"}},"main":"main.js","permissions":{permissions}}}"#
+                "engines":{{"kittycode":">=0.1.0"}},"main":"main.js","permissions":{permissions}}}"#
         ),
     )
     .unwrap();

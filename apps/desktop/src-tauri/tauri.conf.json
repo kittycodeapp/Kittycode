@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Purrsmith",
+  "productName": "KittyCode",
   "version": "0.1.0",
-  "identifier": "dev.purrsmith.ide",
+  "identifier": "dev.kittycode.ide",
   "build": {
     "beforeDevCommand": "npm run dev -w frontend",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Purrsmith",
+        "title": "KittyCode",
         "width": 1360,
         "height": 860,
         "minWidth": 760,

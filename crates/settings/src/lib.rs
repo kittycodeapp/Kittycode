@@ -22,7 +22,7 @@ pub enum SettingsError {
     #[error("database error: {0}")]
     Database(#[from] rusqlite::Error),
     #[error("{0}")]
-    File(#[from] purrsmith_fs::FsError),
+    File(#[from] kittycode_fs::FsError),
 }
 
 pub type Result<T> = std::result::Result<T, SettingsError>;

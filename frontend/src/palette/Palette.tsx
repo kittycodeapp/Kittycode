@@ -23,7 +23,7 @@ interface Item {
   run: () => void;
 }
 
-const RECENT_KEY = 'purrsmith.recentCommands';
+const RECENT_KEY = 'kittycode.recentCommands';
 const recentCommands = (): string[] => {
   try {
     return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as string[];

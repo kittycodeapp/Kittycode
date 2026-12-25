@@ -97,7 +97,7 @@ fn temporary_sibling(target: &Path) -> Result<PathBuf> {
         .to_string_lossy();
     let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
     Ok(parent.join(format!(
-        ".{name}.purrsmith-{}-{unique}.tmp",
+        ".{name}.kittycode-{}-{unique}.tmp",
         std::process::id()
     )))
 }

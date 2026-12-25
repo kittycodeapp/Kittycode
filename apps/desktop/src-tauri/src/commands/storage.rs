@@ -1,6 +1,6 @@
 //! Settings, keybindings and IDE state.
 
-use purrsmith_settings::{ConfigFile, HistoryEntry};
+use kittycode_settings::{ConfigFile, HistoryEntry};
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, State};
 
