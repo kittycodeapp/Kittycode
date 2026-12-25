@@ -1,6 +1,7 @@
 /** Debug configurations: `launch.json` files, defaults and `${…}` variables. */
 import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import type { LaunchConfig } from '../dap/adapters';
+import { os } from '../lib/os';
 
 export function parseLaunchFile(text: string): LaunchConfig[] {
   const errors: ParseError[] = [];
@@ -32,6 +33,8 @@ export interface ProjectFacts {
 /** Configurations offered when a project has no `launch.json`. */
 export function defaultConfigurations(facts: ProjectFacts): LaunchConfig[] {
   const configs: LaunchConfig[] = [];
+  const windows = os() === 'windows';
+  const exe = windows ? '.exe' : '';
   const crate =
     facts.cargoToml && /^\[package\][^[]*?^name\s*=\s*"([^"]+)"/ms.exec(facts.cargoToml);
   if (crate)
@@ -39,7 +42,7 @@ export function defaultConfigurations(facts: ProjectFacts): LaunchConfig[] {
       name: `Debug ${crate[1]} (Cargo)`,
       type: 'lldb',
       request: 'launch',
-      program: `\${workspaceFolder}/target/debug/${crate[1]}`,
+      program: `\${workspaceFolder}/target/debug/${crate[1]}${exe}`,
       preLaunchCommand: 'cargo build',
     });
   if (facts.activeFile?.endsWith('.py'))
@@ -49,14 +52,19 @@ export function defaultConfigurations(facts: ProjectFacts): LaunchConfig[] {
       request: 'launch',
       program: '${file}',
     });
-  if (facts.activeFile && /\.(c|cc|cpp|cxx)$/.test(facts.activeFile))
+  if (facts.activeFile && /\.(c|cc|cpp|cxx)$/.test(facts.activeFile)) {
+    // Windows has no `cc`; LLVM, which brings the debugger, brings Clang too.
+    const c = /\.c$/.test(facts.activeFile);
+    const compiler = windows ? (c ? 'clang' : 'clang++') : c ? 'cc' : 'c++';
+    const program = `\${fileDirname}/\${fileBasenameNoExtension}${exe}`;
     configs.push({
       name: 'Compile and debug current file',
       type: 'lldb',
       request: 'launch',
-      program: '${fileDirname}/${fileBasenameNoExtension}',
-      preLaunchCommand: `${/\.c$/.test(facts.activeFile) ? 'cc' : 'c++'} -g -O0 -o "\${fileDirname}/\${fileBasenameNoExtension}" "\${file}"`,
+      program,
+      preLaunchCommand: `${compiler} -g -O0 -o "${program}" "\${file}"`,
     });
+  }
   return configs;
 }
 

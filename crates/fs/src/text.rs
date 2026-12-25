@@ -106,7 +106,7 @@ fn temporary_sibling(target: &Path) -> Result<PathBuf> {
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
     // Writing through a symlink must update its target, not replace the link with a file.
     let target = match fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.file_type().is_symlink() => fs::canonicalize(path)?,
+        Ok(metadata) if metadata.file_type().is_symlink() => dunce::canonicalize(path)?,
         _ => path.to_path_buf(),
     };
     let permissions = fs::metadata(&target)

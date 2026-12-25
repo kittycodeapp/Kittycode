@@ -6,9 +6,10 @@ import { fromRange } from '../lsp/convert';
 import { followRename } from './actions';
 import { documentTitle, openDocument } from './documents';
 import { addBackgroundTab } from './tabs';
+import { uriPath } from '../lib/paths';
 
 async function editFile(uri: string, edits: TextEdit[]): Promise<void> {
-  const doc = await openDocument(monaco.Uri.parse(uri).path);
+  const doc = await openDocument(uriPath(monaco.Uri.parse(uri)));
   addBackgroundTab({
     id: `file:${doc.key}`,
     kind: 'file',
@@ -31,15 +32,15 @@ export async function applyWorkspaceEdit(edit: WorkspaceEdit): Promise<boolean> 
       if (!('kind' in change)) {
         await editFile(change.textDocument.uri, change.edits as TextEdit[]);
       } else if (change.kind === 'create') {
-        const path = monaco.Uri.parse(change.uri).path;
+        const path = uriPath(monaco.Uri.parse(change.uri));
         if (!(await api.stamp(path))) await api.createFile(path);
       } else if (change.kind === 'rename') {
-        const from = monaco.Uri.parse(change.oldUri).path;
-        const to = monaco.Uri.parse(change.newUri).path;
+        const from = uriPath(monaco.Uri.parse(change.oldUri));
+        const to = uriPath(monaco.Uri.parse(change.newUri));
         await api.rename(from, to);
         await followRename(from, to);
       } else {
-        await api.trash(monaco.Uri.parse(change.uri).path);
+        await api.trash(uriPath(monaco.Uri.parse(change.uri)));
       }
     }
   } else {

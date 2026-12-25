@@ -5,11 +5,13 @@
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
+use std::path::Path;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
+use std::time::Duration;
 
 use portable_pty::{ChildKiller, CommandBuilder, MasterPty, PtySize, native_pty_system};
 use serde::{Deserialize, Serialize};
@@ -91,11 +93,18 @@ impl Flow {
 }
 
 struct Session {
-    master: Box<dyn MasterPty + Send>,
+    /// Shared with the thread that waits for the program, which closes it on Windows.
+    master: Master,
     input: Sender<Vec<u8>>,
     killer: Box<dyn ChildKiller + Send + Sync>,
     flow: Arc<Flow>,
 }
+
+type Master = Arc<Mutex<Option<Box<dyn MasterPty + Send>>>>;
+
+/// How long the last output of an ended program gets to arrive before its Windows console is
+/// closed.
+const LAST_OUTPUT: Duration = Duration::from_millis(100);
 
 impl Drop for Session {
     fn drop(&mut self) {
@@ -130,25 +139,47 @@ pub struct TerminalManager {
 
 /// The user's preferred shell, falling back to whatever exists.
 pub fn default_shell(env: &HashMap<String, String>) -> String {
+    if cfg!(windows) {
+        let path = env
+            .get("PATH")
+            .cloned()
+            .or_else(|| std::env::var("PATH").ok())
+            .unwrap_or_default();
+        return ["pwsh.exe", "powershell.exe"]
+            .into_iter()
+            .find_map(|name| find_in(&path, name))
+            .unwrap_or_else(|| "cmd.exe".into());
+    }
     env.get("SHELL")
         .cloned()
         .or_else(|| std::env::var("SHELL").ok())
-        .filter(|shell| std::path::Path::new(shell).exists())
+        .filter(|shell| Path::new(shell).exists())
         .unwrap_or_else(|| {
             ["/bin/zsh", "/bin/bash", "/bin/sh"]
                 .into_iter()
-                .find(|shell| std::path::Path::new(shell).exists())
+                .find(|shell| Path::new(shell).exists())
                 .unwrap_or("sh")
                 .to_string()
         })
 }
 
-/// Shells listed in `/etc/shells`, one entry per name.
+fn find_in(path: &str, name: &str) -> Option<String> {
+    std::env::split_paths(path)
+        .map(|directory| directory.join(name))
+        .find(|candidate| candidate.is_file())
+        .map(|found| found.to_string_lossy().into_owned())
+}
+
+/// The shells a person can choose from.
 pub fn available_shells() -> Vec<ShellInfo> {
+    if cfg!(windows) {
+        return windows_shells();
+    }
+    // Listed in `/etc/shells`, one entry per name.
     let listed = std::fs::read_to_string("/etc/shells").unwrap_or_default();
     let mut shells: Vec<ShellInfo> = Vec::new();
     for line in listed.lines().map(str::trim) {
-        let path = std::path::Path::new(line);
+        let path = Path::new(line);
         if line.starts_with('#') || !path.is_absolute() || !path.exists() {
             continue;
         }
@@ -164,6 +195,56 @@ pub fn available_shells() -> Vec<ShellInfo> {
         }
     }
     shells
+}
+
+fn windows_shells() -> Vec<ShellInfo> {
+    let path = std::env::var("PATH").unwrap_or_default();
+    let programs = std::env::var("ProgramFiles").unwrap_or_default();
+    let git_bash = Path::new(&programs)
+        .join("Git")
+        .join("bin")
+        .join("bash.exe");
+    [
+        ("PowerShell", find_in(&path, "pwsh.exe")),
+        ("Windows PowerShell", find_in(&path, "powershell.exe")),
+        ("Command Prompt", find_in(&path, "cmd.exe")),
+        (
+            "Git Bash",
+            git_bash
+                .is_file()
+                .then(|| git_bash.to_string_lossy().into_owned()),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(name, path)| {
+        Some(ShellInfo {
+            name: name.into(),
+            path: path?,
+        })
+    })
+    .collect()
+}
+
+/// How a shell is started: interactively, or to run one command line.
+fn shell_arguments(shell: &str, line: Option<&str>) -> Vec<String> {
+    // Windows paths have to be taken apart by hand: this also runs in tests elsewhere.
+    let file = shell.rsplit(['/', '\\']).next().unwrap_or(shell);
+    let name = file.to_lowercase();
+    let name = name.strip_suffix(".exe").unwrap_or(&name);
+    let fixed: &[&str] = match (name, line.is_some()) {
+        ("pwsh" | "powershell", false) => &["-NoLogo"],
+        ("pwsh" | "powershell", true) => &["-NoLogo", "-Command"],
+        ("cmd", false) => &[],
+        ("cmd", true) => &["/d", "/s", "/c"],
+        // A login shell so that PATH matches what the user sees in their own terminal.
+        (_, false) => &["-l"],
+        (_, true) => &["-l", "-c"],
+    };
+    fixed
+        .iter()
+        .map(ToString::to_string)
+        .chain(line.map(str::to_string))
+        .collect()
 }
 
 impl TerminalManager {
@@ -187,11 +268,7 @@ impl TerminalManager {
             .filter(|shell| !shell.is_empty())
             .unwrap_or_else(|| default_shell(&options.env));
         let mut command = CommandBuilder::new(&shell);
-        match &options.command {
-            // A login shell so that PATH matches what the user sees in their own terminal.
-            Some(line) => command.args(["-l", "-c", line]),
-            None => command.arg("-l"),
-        }
+        command.args(shell_arguments(&shell, options.command.as_deref()));
         for (key, value) in &options.env {
             command.env(key, value);
         }
@@ -209,13 +286,31 @@ impl TerminalManager {
         let flow = Arc::new(Flow::default());
         let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
 
+        let master: Master = Arc::new(Mutex::new(Some(pair.master)));
         let session = Session {
-            master: pair.master,
+            master: master.clone(),
             input: input_queue(writer),
             killer: child.clone_killer(),
             flow: flow.clone(),
         };
         self.sessions.lock().map_err(pty_error)?.insert(id, session);
+
+        let mut wait = move || child.wait().ok().map(|status| status.exit_code());
+        // A Windows console keeps the output open after its program has ended, so the end of
+        // the output cannot be waited for: the console has to be closed first.
+        let wait: Box<dyn FnOnce() -> Option<u32> + Send> = if cfg!(windows) {
+            let waiting = thread::spawn(move || {
+                let code = wait();
+                thread::sleep(LAST_OUTPUT);
+                // Closed outside the lock: closing can block until the output is read.
+                let console = master.lock().ok().and_then(|mut master| master.take());
+                drop(console);
+                code
+            });
+            Box::new(move || waiting.join().ok().flatten())
+        } else {
+            Box::new(wait)
+        };
 
         thread::spawn(move || {
             let mut buffer = vec![0u8; 64 * 1024];
@@ -228,8 +323,7 @@ impl TerminalManager {
                     }
                 }
             }
-            let code = child.wait().ok().map(|status| status.exit_code());
-            on_event(id, TerminalEvent::Exit(code));
+            on_event(id, TerminalEvent::Exit(wait()));
         });
         Ok(id)
     }
@@ -247,8 +341,12 @@ impl TerminalManager {
     pub fn resize(&self, id: u64, cols: u16, rows: u16) -> Result<()> {
         let sessions = self.sessions.lock().map_err(pty_error)?;
         let session = sessions.get(&id).ok_or(TerminalError::Unknown(id))?;
-        session
-            .master
+        let master = session.master.lock().map_err(pty_error)?;
+        // Gone once the program has ended.
+        let Some(master) = master.as_ref() else {
+            return Ok(());
+        };
+        master
             .resize(PtySize {
                 rows: rows.max(1),
                 cols: cols.max(2),
@@ -280,5 +378,25 @@ impl TerminalManager {
         if let Ok(mut sessions) = self.sessions.lock() {
             sessions.clear();
         }
+    }
+}
+
+#[cfg(test)]
+mod argument_tests {
+    use super::shell_arguments;
+
+    #[test]
+    fn starts_each_kind_of_shell_its_own_way() {
+        assert_eq!(shell_arguments("/bin/zsh", None), ["-l"]);
+        assert_eq!(shell_arguments("/bin/bash", Some("ls")), ["-l", "-c", "ls"]);
+        assert_eq!(
+            shell_arguments(
+                "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+                Some("npm.cmd test")
+            ),
+            ["-NoLogo", "-Command", "npm.cmd test"]
+        );
+        assert_eq!(shell_arguments("cmd.exe", None), Vec::<String>::new());
+        assert_eq!(shell_arguments("C:/Git/bin/bash.exe", None), ["-l"]);
     }
 }

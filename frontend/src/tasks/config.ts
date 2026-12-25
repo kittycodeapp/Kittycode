@@ -4,6 +4,8 @@
  */
 import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import { substitute, type VariableContext } from '../debug/config';
+import { os } from '../lib/os';
+import { isAbsolute } from '../lib/paths';
 
 export type TaskGroup = 'build' | 'test';
 
@@ -47,7 +49,8 @@ function groupOf(value: unknown): Pick<Task, 'group' | 'isDefault'> {
 
 function fromEntry(entry: Raw, platform: 'mac' | 'other'): Task | null {
   // Settings for one platform replace the general ones.
-  const task: Raw = { ...entry, ...record(entry[platform === 'mac' ? 'osx' : 'linux']) };
+  const own = platform === 'mac' ? 'osx' : os() === 'windows' ? 'windows' : 'linux';
+  const task: Raw = { ...entry, ...record(entry[own]) };
   const type = typeof task.type === 'string' ? task.type : 'shell';
   const options = record(task.options);
   let command = typeof task.command === 'string' ? task.command : '';
@@ -142,8 +145,14 @@ export function cargoTasks(): Task[] {
   );
 }
 
-/** Quotes a word so that the shell passes it on unchanged. */
+/**
+ * Quotes a word so that the shell passes it on unchanged: a POSIX shell, or PowerShell on
+ * Windows.
+ */
 export function quote(word: string): string {
+  if (os() === 'windows')
+    // PowerShell gives more characters a meaning, and splits `-a.b` in two.
+    return /^(\w[\w:\\/.-]*|--?[\w-]+)$/.test(word) ? word : `'${word.replaceAll("'", "''")}'`;
   return /^[\w./:=@%+,-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
 }
 
@@ -160,11 +169,18 @@ export function commandLine(task: Task, context: VariableContext): CommandLine {
     );
   const resolve = <T>(value: T) => substitute(value, context, { keepUnknown: true });
   const command = resolve(task.command);
-  const line = [task.shell ? command : quote(command), ...resolve(task.args).map(quote)].join(' ');
+  // In PowerShell the bare name would pick npm's script file, which Windows refuses to run by
+  // default; the `.cmd` beside it does the same.
+  const runner =
+    os() === 'windows' && /^(npm|pnpm|yarn)$/.test(command) ? `${command}.cmd` : command;
+  let program = task.shell ? command : quote(runner);
+  // PowerShell only runs a quoted program name after `&`.
+  if (os() === 'windows' && !task.shell && program !== runner) program = `& ${program}`;
+  const line = [program, ...resolve(task.args).map(quote)].join(' ');
   const cwd = resolve(task.cwd ?? context.workspaceFolder);
   return {
     line,
-    cwd: cwd.startsWith('/') ? cwd : `${context.workspaceFolder}/${cwd}`,
+    cwd: isAbsolute(cwd) ? cwd : `${context.workspaceFolder}/${cwd}`,
     env: resolve(task.env),
   };
 }

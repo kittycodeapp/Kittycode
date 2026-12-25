@@ -15,7 +15,8 @@ const context = { workspaceFolder: '/work/demo', file: "/work/demo/src/it's here
 const file = (...tasks: object[]) => parseTasksFile(JSON.stringify({ tasks }), 'other');
 
 describe('tasks', () => {
-  it('quotes words so that a shell passes them on unchanged', () => {
+  // The POSIX shell is not on Windows; `paths.test.ts` covers quoting for PowerShell.
+  it.skipIf(process.platform === 'win32')('quotes words so that a shell passes them on', () => {
     const words = ['plain', 'two words', "it's", '$(touch x)', 'a;b', '*', '', '-n', '"q"'];
     const script = `printf '%s\\n' ${words.map(quote).join(' ')}`;
     expect(execFileSync('/bin/sh', ['-c', script]).toString()).toBe(`${words.join('\n')}\n`);

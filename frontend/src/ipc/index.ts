@@ -1,5 +1,7 @@
 /** Typed wrappers around the Tauri commands in `apps/desktop/src-tauri/src/commands`. */
 import { Channel, invoke } from '@tauri-apps/api/core';
+import { setOs } from '../lib/os';
+import { fromNative } from '../lib/paths';
 
 export interface AppInfo {
   version: string;
@@ -175,20 +177,40 @@ export interface ExtensionListing {
 }
 export type ConfigFile = 'settings' | 'keybindings';
 
+// Paths enter the interface here, so this is where Windows paths take its form.
+const withPath = <T extends { path: string }>(item: T): T => ({
+  ...item,
+  path: fromNative(item.path),
+});
+const workspace = (info: WorkspaceInfo): WorkspaceInfo => ({
+  ...info,
+  roots: info.roots.map(fromNative),
+});
+
 export const api = {
-  appInit: () => invoke<AppInfo>('app_init'),
+  appInit: async (): Promise<AppInfo> => {
+    const info = await invoke<AppInfo>('app_init');
+    setOs(info.platform);
+    return {
+      ...info,
+      configDir: fromNative(info.configDir),
+      initialFolders: info.initialFolders.map(fromNative),
+      home: info.home === null ? null : fromNative(info.home),
+    };
+  },
   appReady: () => invoke<number>('app_ready'),
   appQuit: () => invoke<void>('app_quit'),
   windowNew: (folder?: string) => invoke<void>('window_new', { folder: folder ?? null }),
 
   workspaceSet: (roots: string[], onChange: (paths: string[]) => void) => {
     const channel = new Channel<string[]>();
-    channel.onmessage = onChange;
-    return invoke<WorkspaceInfo>('workspace_set', { roots, onChange: channel });
+    channel.onmessage = (paths) => onChange(paths.map(fromNative));
+    return invoke<WorkspaceInfo>('workspace_set', { roots, onChange: channel }).then(workspace);
   },
   workspaceSetTrust: (trusted: boolean) =>
-    invoke<WorkspaceInfo>('workspace_set_trust', { trusted }),
-  listDir: (path: string) => invoke<DirEntry[]>('fs_list_dir', { path }),
+    invoke<WorkspaceInfo>('workspace_set_trust', { trusted }).then(workspace),
+  listDir: (path: string) =>
+    invoke<DirEntry[]>('fs_list_dir', { path }).then((entries) => entries.map(withPath)),
   readFile: (path: string) => invoke<TextFile>('fs_read', { path }),
   writeFile: (
     path: string,
@@ -201,7 +223,8 @@ export const api = {
   createFile: (path: string) => invoke<void>('fs_create_file', { path }),
   createDir: (path: string) => invoke<void>('fs_create_dir', { path }),
   rename: (from: string, to: string) => invoke<void>('fs_rename', { from, to }),
-  copy: (from: string, directory: string) => invoke<string>('fs_copy', { from, directory }),
+  copy: (from: string, directory: string) =>
+    invoke<string>('fs_copy', { from, directory }).then(fromNative),
   trash: (path: string) => invoke<void>('fs_trash', { path }),
   isDir: (path: string) => invoke<boolean>('fs_is_dir', { path }),
 
@@ -212,7 +235,7 @@ export const api = {
     onFile: (file: FileMatches) => void,
   ) => {
     const channel = new Channel<FileMatches>();
-    channel.onmessage = onFile;
+    channel.onmessage = (file) => onFile(withPath(file));
     return invoke<SearchSummary>('search_text', { id, query, options, onFile: channel });
   },
   searchCancel: (id: number) => invoke<void>('search_cancel', { id }),
@@ -224,10 +247,13 @@ export const api = {
       replacement,
     }),
   searchFiles: (query: string, limit: number) =>
-    invoke<FileHit[]>('search_files', { query, limit }),
+    invoke<FileHit[]>('search_files', { query, limit }).then((hits) =>
+      hits.map((hit) => ({ ...withPath(hit), relative: fromNative(hit.relative) })),
+    ),
 
   git: {
-    root: (repo: string) => invoke<string | null>('git_root', { repo }),
+    root: (repo: string) =>
+      invoke<string | null>('git_root', { repo }).then((root) => root && fromNative(root)),
     init: (repo: string) => invoke<void>('git_init', { repo }),
     status: (repo: string) => invoke<GitStatus>('git_status', { repo }),
     stage: (repo: string, paths: string[]) => invoke<void>('git_stage', { repo, paths }),
@@ -289,8 +315,8 @@ export const api = {
   configSave: (file: ConfigFile, value: unknown) => invoke<void>('config_save', { file, value }),
   configUpdate: (file: ConfigFile, key: string, value: unknown) =>
     invoke<Record<string, unknown>>('config_update', { file, key, value: value ?? null }),
-  configPath: (file: ConfigFile) => invoke<string>('config_path', { file }),
-  recentList: () => invoke<string[]>('recent_list'),
+  configPath: (file: ConfigFile) => invoke<string>('config_path', { file }).then(fromNative),
+  recentList: () => invoke<string[]>('recent_list').then((paths) => paths.map(fromNative)),
   recentRemove: (path: string) => invoke<void>('recent_remove', { path }),
   kvGet: (key: string) => invoke<string | null>('kv_get', { key }),
   kvSet: (key: string, value: string) => invoke<void>('kv_set', { key, value }),

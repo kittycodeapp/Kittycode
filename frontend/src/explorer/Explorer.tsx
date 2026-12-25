@@ -11,7 +11,7 @@ import { activeTab, useTabs } from '../editor/tabs';
 import { decoration, useGit } from '../git/store';
 import type { DirEntry } from '../ipc';
 import { beginDrag, useDrop } from '../lib/drag';
-import { basename, dirname, invalidName, join, relativeTo, rootOf } from '../lib/paths';
+import { basename, dirname, invalidName, join, relativeTo, rootOf, toNative } from '../lib/paths';
 import { reportError, showMenu, type MenuItem } from '../state/ui';
 import { addFolderDialog, openFolderDialog, removeFolder, useWorkspace } from '../state/workspace';
 import { createEntry, paste, renameEntry, transfer, trashEntry } from './operations';
@@ -192,14 +192,14 @@ function menuFor(row: Row, roots: string[]): MenuItem[] {
   }
   items.push(
     { label: 'Paste', disabled: !clipboard, run: () => void paste(folder) },
-    { label: 'Copy Path', run: () => void writeText(row.path).catch(reportError) },
+    { label: 'Copy Path', run: () => void writeText(toNative(row.path)).catch(reportError) },
     {
       label: 'Copy Relative Path',
-      run: () => void writeText(relativeTo(row.path, roots)).catch(reportError),
+      run: () => void writeText(toNative(relativeTo(row.path, roots))).catch(reportError),
     },
     {
       label: 'Reveal in File Manager',
-      run: () => void revealItemInDir(row.path).catch(reportError),
+      run: () => void revealItemInDir(toNative(row.path)).catch(reportError),
     },
   );
   if (!row.dir)

@@ -15,6 +15,7 @@ import type {
   Thread,
   Variable,
 } from './types';
+import { fromNative, toNative } from '../lib/paths';
 
 export interface SessionEvents {
   stopped?: (info: {
@@ -209,7 +210,7 @@ export class DebugSession {
       else sent.push(b);
     }
     const result = await this.client.request<{ breakpoints: BreakpointState[] }>('setBreakpoints', {
-      source: { path, name: path.slice(path.lastIndexOf('/') + 1) },
+      source: { path: toNative(path), name: path.slice(path.lastIndexOf('/') + 1) },
       breakpoints: sent.map(({ line, condition, hitCondition, logMessage }) => ({
         line,
         condition,
@@ -243,7 +244,11 @@ export class DebugSession {
       startFrame: 0,
       levels: 200,
     });
-    return result.stackFrames;
+    return result.stackFrames.map((frame) =>
+      frame.source?.path
+        ? { ...frame, source: { ...frame.source, path: fromNative(frame.source.path) } }
+        : frame,
+    );
   }
 
   async scopes(frameId: number): Promise<Scope[]> {

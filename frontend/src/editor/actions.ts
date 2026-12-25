@@ -2,7 +2,7 @@
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { api } from '../ipc';
 import { errorKind, errorMessage } from '../lib/errors';
-import { basename, join } from '../lib/paths';
+import { basename, join, fromNative } from '../lib/paths';
 import { setting } from '../settings/store';
 import { choose, reportError } from '../state/ui';
 import { useWorkspace } from '../state/workspace';
@@ -72,7 +72,7 @@ export async function openFile(path: string, options: OpenOptions = {}): Promise
 
 export async function openFileDialog(): Promise<void> {
   const paths = await open({ multiple: true, title: 'Open File' });
-  for (const path of paths ?? []) await openFile(path);
+  for (const path of paths ?? []) await openFile(fromNative(path));
 }
 
 export async function newUntitled(): Promise<void> {
@@ -104,8 +104,9 @@ export async function saveDoc(doc: Doc, options: { saveAs?: boolean } = {}): Pro
     if (!doc.path || options.saveAs) {
       const root = useWorkspace.getState().roots[0];
       const suggested = doc.path ?? (root ? join(root, documentTitle(doc)) : undefined);
-      const target = await save({ defaultPath: suggested, title: 'Save As' });
-      if (!target) return false;
+      const chosen = await save({ defaultPath: suggested, title: 'Save As' });
+      if (!chosen) return false;
+      const target = fromNative(chosen);
       await formatBeforeSave(doc);
       const saved = await saveDocumentAs(doc, target);
       if (saved !== doc) {

@@ -19,6 +19,8 @@ fn identify(directory: &Path) {
     git(directory, &["config", "user.name", "Test"]);
     git(directory, &["config", "user.email", "test@example.invalid"]);
     git(directory, &["config", "commit.gpgsign", "false"]);
+    // Git for Windows would otherwise change the line endings the tests compare.
+    git(directory, &["config", "core.autocrlf", "false"]);
 }
 
 fn setup() -> (tempfile::TempDir, PathBuf, PathBuf) {

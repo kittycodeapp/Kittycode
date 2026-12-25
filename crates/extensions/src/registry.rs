@@ -235,8 +235,8 @@ impl Registry {
                 "{relative} is outside the extension"
             )));
         }
-        let root = fs::canonicalize(self.extension_dir(id)?)?;
-        let path = fs::canonicalize(root.join(relative))?;
+        let root = dunce::canonicalize(self.extension_dir(id)?)?;
+        let path = dunce::canonicalize(root.join(relative))?;
         if !path.starts_with(&root) {
             return Err(ExtensionError::Denied(format!(
                 "{relative} is outside the extension"
@@ -267,22 +267,25 @@ impl Registry {
         self.require(id, permission)?;
         let denied = || ExtensionError::Denied(format!("{} is not accessible", path.display()));
         let resolved = match fs::symlink_metadata(path) {
-            Ok(_) => fs::canonicalize(path).map_err(|_| denied())?,
+            Ok(_) => dunce::canonicalize(path).map_err(|_| denied())?,
             // A new file: resolve its folder, which must already exist.
             Err(_) => {
                 let parent = path.parent().ok_or_else(denied)?;
                 let name = path.file_name().ok_or_else(denied)?;
-                fs::canonicalize(parent).map_err(|_| denied())?.join(name)
+                dunce::canonicalize(parent)
+                    .map_err(|_| denied())?
+                    .join(name)
             }
         };
         let relative = roots
             .iter()
-            .filter_map(|root| fs::canonicalize(root).ok())
+            .filter_map(|root| dunce::canonicalize(root).ok())
             .find_map(|root| resolved.strip_prefix(&root).ok().map(Path::to_path_buf))
             .ok_or_else(denied)?;
         let protected = relative.components().any(|component| {
             let name = component.as_os_str().to_string_lossy().to_lowercase();
-            PROTECTED.contains(&name.as_str())
+            // Windows drops dots and spaces at the end of a name: `.git.` is `.git` there.
+            PROTECTED.contains(&name.trim_end_matches(['.', ' ']))
         });
         // Changing an open editor ends up on disk too, so it is held to the same rule.
         if permission != Permission::WorkspaceRead && protected {

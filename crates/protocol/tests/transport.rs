@@ -24,10 +24,16 @@ async fn framing_round_trips_unicode_and_extra_headers() {
 #[tokio::test]
 async fn talks_to_a_process_and_reports_its_exit() {
     let (sender, mut receiver) = mpsc::unbounded_channel();
-    // `cat` echoes every framed message back to us.
+    // Something that echoes every framed message back to us.
+    let (command, args) = if cfg!(windows) {
+        let echo = "process.stdin.pipe(process.stdout)";
+        ("node", vec!["-e".to_string(), echo.to_string()])
+    } else {
+        ("cat", Vec::new())
+    };
     let spec = LaunchSpec {
-        command: "cat".into(),
-        args: Vec::new(),
+        command: command.into(),
+        args,
         cwd: None,
         env: Default::default(),
         transport: Transport::Stdio,
@@ -49,6 +55,48 @@ async fn talks_to_a_process_and_reports_its_exit() {
         .await
         .unwrap();
     assert!(matches!(event, Some(Event::Closed(_))), "{event:?}");
+}
+
+/// npm installs language servers as `.cmd` scripts, which start the server as their child.
+#[cfg(windows)]
+#[tokio::test]
+async fn a_script_and_the_server_it_started_are_both_stopped() {
+    let directory = std::env::temp_dir().join(format!("purrsmith-cmd-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let script = directory.join("echo.cmd");
+    std::fs::write(
+        &script,
+        "@node -e \"process.stdin.pipe(process.stdout)\"\r\n",
+    )
+    .unwrap();
+
+    let (sender, mut receiver) = mpsc::unbounded_channel();
+    let spec = LaunchSpec {
+        command: script.to_string_lossy().into_owned(),
+        args: Vec::new(),
+        cwd: None,
+        env: Default::default(),
+        transport: Transport::Stdio,
+        port: None,
+    };
+    let connection = launch(spec, move |event| {
+        let _ = sender.send(event);
+    })
+    .await
+    .unwrap();
+    connection.send("{\"id\":1}".into()).unwrap();
+    let event = tokio::time::timeout(Duration::from_secs(30), receiver.recv())
+        .await
+        .unwrap();
+    assert!(matches!(event, Some(Event::Message(m)) if m == "{\"id\":1}"));
+
+    // The output only closes when `node`, which holds it too, has ended.
+    drop(connection);
+    let event = tokio::time::timeout(Duration::from_secs(15), receiver.recv())
+        .await
+        .unwrap();
+    assert!(matches!(event, Some(Event::Closed(_))), "{event:?}");
+    let _ = std::fs::remove_dir_all(directory);
 }
 
 #[tokio::test]

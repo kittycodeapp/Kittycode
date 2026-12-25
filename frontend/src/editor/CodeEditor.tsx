@@ -4,6 +4,7 @@ import { setting, useSettings } from '../settings/store';
 import { getDocument, writeDocument } from './documents';
 import { applyReveal, cursorMoved, registerEditor, type CodeEditorInstance } from './instances';
 import { useTabs, type Tab } from './tabs';
+import { uriPath } from '../lib/paths';
 
 const viewStates = new Map<string, monaco.editor.ICodeEditorViewState>();
 
@@ -60,7 +61,7 @@ export function CodeEditor({ groupId, tab }: { groupId: string; tab: Tab }) {
     const blur = instance.onDidBlurEditorText(() => {
       const model = instance.getModel();
       if (setting.string('files.autoSave') !== 'onFocusChange' || !model) return;
-      const doc = model.uri.scheme === 'file' ? getDocument(model.uri.path) : undefined;
+      const doc = model.uri.scheme === 'file' ? getDocument(uriPath(model.uri)) : undefined;
       if (doc && doc.model.getAlternativeVersionId() !== doc.savedVersion)
         void writeDocument(doc).catch((error: unknown) => console.warn(error));
     });

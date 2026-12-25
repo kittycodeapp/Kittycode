@@ -1,3 +1,6 @@
+//! These run a Unix shell; `windows.rs` covers Windows.
+#![cfg(unix)]
+
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 

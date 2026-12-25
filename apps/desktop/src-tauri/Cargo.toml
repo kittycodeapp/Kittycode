@@ -19,6 +19,7 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+dunce.workspace = true
 purrsmith-debugger.workspace = true
 purrsmith-extensions.workspace = true
 purrsmith-fs.workspace = true

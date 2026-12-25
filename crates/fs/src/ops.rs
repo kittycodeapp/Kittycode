@@ -42,7 +42,7 @@ pub fn rename(from: &Path, to: &Path) -> Result<()> {
     refuse_nesting(from, to)?;
     if exists(to) {
         // Case-only renames on case-insensitive volumes resolve to the same file.
-        let same = match (fs::canonicalize(from), fs::canonicalize(to)) {
+        let same = match (dunce::canonicalize(from), dunce::canonicalize(to)) {
             (Ok(a), Ok(b)) => {
                 a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase()
                     && from.to_string_lossy().to_lowercase() == to.to_string_lossy().to_lowercase()

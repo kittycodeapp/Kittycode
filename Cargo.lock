@@ -3330,6 +3330,7 @@ dependencies = [
 name = "purrsmith-desktop"
 version = "0.1.0"
 dependencies = [
+ "dunce",
  "purrsmith-debugger",
  "purrsmith-extensions",
  "purrsmith-fs",
@@ -3353,6 +3354,7 @@ dependencies = [
 name = "purrsmith-extensions"
 version = "0.1.0"
 dependencies = [
+ "dunce",
  "purrsmith-fs",
  "semver",
  "serde",
@@ -3365,6 +3367,7 @@ dependencies = [
 name = "purrsmith-fs"
 version = "0.1.0"
 dependencies = [
+ "dunce",
  "ignore",
  "notify",
  "serde",

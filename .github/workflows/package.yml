@@ -1,0 +1,139 @@
+name: Packages
+
+# Builds every download, then installs or opens it on its own system and starts it. The file
+# names carry no version, so that `releases/latest/download/<name>` always works.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Rust
+        run: rustup toolchain install
+      - run: npm ci
+      - run: npx tauri build --bundles nsis
+      - name: Install and start
+        shell: pwsh
+        run: |
+          $setup = (Get-Item target/release/bundle/nsis/*-setup.exe).FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $installed = "$env:LOCALAPPDATA\Purrsmith\purrsmith.exe"
+          if (!(Test-Path $installed)) { throw "nothing was installed at $installed" }
+          "PURRSMITH_BINARY=$installed" >> $env:GITHUB_ENV
+          node scripts/smoke.mjs $installed
+      - name: Keep the installer
+        shell: bash
+        run: cp target/release/bundle/nsis/*-setup.exe Purrsmith-windows-x64-setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: purrsmith-windows
+          path: Purrsmith-windows-x64-setup.exe
+      # Not yet required to pass: it shows what still differs on Windows.
+      - name: End-to-end tests on the installed application
+        continue-on-error: true
+        timeout-minutes: 20
+        shell: pwsh
+        run: |
+          cargo install tauri-driver --locked
+          $env:PURRSMITH_NATIVE_DRIVER = "$env:EDGEWEBDRIVER\msedgedriver.exe"
+          node --test --test-concurrency=1 --test-reporter=spec tests/e2e/workbench.test.mjs `
+            tests/e2e/search-git.test.mjs tests/e2e/extensions.test.mjs tests/e2e/windows.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-screenshots-windows
+          path: tests/e2e/output
+          if-no-files-found: ignore
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          $folder = "$env:LOCALAPPDATA\Purrsmith"
+          # `_?=` makes the uninstaller finish before it returns.
+          Start-Process "$folder\uninstall.exe" -ArgumentList '/S', "_?=$folder" -Wait
+          if (Test-Path "$folder\purrsmith.exe") { throw 'the program is still installed' }
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Rust
+        run: rustup toolchain install
+      - run: npm ci
+      - run: npx tauri build --bundles app,dmg
+      - name: Open the disk image and start the application
+        run: |
+          mount="$(mktemp -d)"
+          hdiutil attach target/release/bundle/dmg/*.dmg -mountpoint "$mount" -nobrowse -quiet
+          cp -R "$mount/Purrsmith.app" "$RUNNER_TEMP/"
+          hdiutil detach "$mount" -quiet
+          codesign --verify --deep --strict "$RUNNER_TEMP/Purrsmith.app"
+          node scripts/smoke.mjs "$RUNNER_TEMP/Purrsmith.app/Contents/MacOS/purrsmith"
+      - name: Keep the disk image
+        run: cp target/release/bundle/dmg/*.dmg Purrsmith-macos-${{ matrix.arch }}.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: purrsmith-macos-${{ matrix.arch }}
+          path: Purrsmith-macos-${{ matrix.arch }}.dmg
+
+  linux:
+    name: Linux
+    # An older system, so that the programs also run on older distributions.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev file libfuse2 xvfb
+      - name: Rust
+        run: rustup toolchain install
+      - run: npm ci
+      - run: npx tauri build --bundles deb,appimage
+      - name: Install the package and start it
+        run: |
+          sudo apt-get install -y ./target/release/bundle/deb/*.deb
+          xvfb-run -a node scripts/smoke.mjs /usr/bin/purrsmith
+          sudo apt-get remove -y purrsmith
+      - name: Start the AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: xvfb-run -a node scripts/smoke.mjs target/release/bundle/appimage/*.AppImage
+      - name: Keep the files
+        run: |
+          cp target/release/bundle/deb/*.deb Purrsmith-linux-amd64.deb
+          cp target/release/bundle/appimage/*.AppImage Purrsmith-linux-x86_64.AppImage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: purrsmith-linux
+          path: |
+            Purrsmith-linux-amd64.deb
+            Purrsmith-linux-x86_64.AppImage

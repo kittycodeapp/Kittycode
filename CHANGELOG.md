@@ -17,6 +17,9 @@ First version, not published yet.
 - Git: changes, diffs, commits, branches, conflicts, history, blame, fetch, pull, push.
 - Language server support and a debugger for LLDB, debugpy, GDB and Delve.
 - Tasks from `tasks.json`, npm scripts and Cargo.
+- Windows support: PowerShell, Command Prompt and Git Bash in the terminal, and an installer
+  wizard.
+- AppImage for Linux and separate disk images for Apple silicon and Intel Macs.
 - Extensions in sandboxed workers with declared permissions.
 - Workspace trust.
 

@@ -140,7 +140,8 @@ describe('workbench', { concurrency: false }, () => {
     await driver.waitFor(
       `return document.querySelector('.xterm-rows').textContent.includes('purr42')`,
     );
-    assert.equal(await readProject('answer.txt'), 'purr42\n');
+    // PowerShell ends lines the Windows way.
+    assert.equal((await readProject('answer.txt')).replaceAll('\r', ''), 'purr42\n');
   });
 
   it('switches themes and remembers the choice', async () => {

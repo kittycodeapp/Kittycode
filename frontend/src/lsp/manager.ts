@@ -14,7 +14,7 @@ import { setBuiltinTypeScript } from '../editor/setup';
 import { applyWorkspaceEdit } from '../editor/workspace-edit';
 import { api, type DetectedServer } from '../ipc';
 import { errorMessage } from '../lib/errors';
-import { basename } from '../lib/paths';
+import { basename, uriPath } from '../lib/paths';
 import { setting, useSettings } from '../settings/store';
 import { log } from '../state/output';
 import { setExternalProblems } from '../state/problems';
@@ -232,7 +232,7 @@ async function start(definition: DetectedServer): Promise<void> {
         client,
         flush: () => {},
         diagnostics: (model) => session.diagnostics.get(model.uri.toString()) ?? [],
-        serves: (model) => [...session.open.keys()].some((path) => model.uri.path === path),
+        serves: (model) => [...session.open.keys()].some((path) => uriPath(model.uri) === path),
       },
       [...new Set(definition.languages.map(monacoLanguage))],
     );

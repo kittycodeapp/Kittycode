@@ -27,6 +27,7 @@ import { initTerminals } from '../terminal/store';
 import { applyTheme } from '../themes/apply';
 import { registerWorkbenchCommands } from './commands';
 import { initSession } from './session';
+import { fromNative, uriPath } from '../lib/paths';
 
 function applyAppearance() {
   const root = document.documentElement;
@@ -71,7 +72,7 @@ async function wireWindow(platform: Platform) {
   });
   await getCurrentWebview().onDragDropEvent((event) => {
     if (event.payload.type !== 'drop') return;
-    const paths = event.payload.paths;
+    const paths = event.payload.paths.map(fromNative);
     void (async () => {
       for (const path of paths) {
         if (await api.isDir(path)) return setRoots([path]);
@@ -101,7 +102,7 @@ export async function bootstrap(): Promise<AppInfo> {
           : selection
             ? { line: selection.lineNumber, column: selection.column }
             : {};
-      void openFile(resource.path, at);
+      void openFile(uriPath(resource), at);
       return true;
     },
   });

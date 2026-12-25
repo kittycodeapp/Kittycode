@@ -43,7 +43,7 @@ pub async fn workspace_set(
         let state = app.state::<AppState>();
         let mut canonical = Vec::new();
         for root in &roots {
-            let path = std::fs::canonicalize(root)
+            let path = dunce::canonicalize(root)
                 .map_err(|e| CommandError::new("notFound", format!("{root}: {e}")))?;
             if !path.is_dir() {
                 return Err(CommandError::new(

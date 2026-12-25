@@ -29,7 +29,21 @@ pub fn resolve() -> HashMap<String, String> {
         }
         with_utf8_locale(&mut env);
     }
+    if cfg!(windows) {
+        with_upper_path(&mut env);
+    }
     env
+}
+
+/// Windows calls the variable `Path`. Its own lookups ignore case, a `HashMap` does not.
+fn with_upper_path(env: &mut HashMap<String, String>) {
+    let found = env
+        .keys()
+        .find(|key| key.eq_ignore_ascii_case("path"))
+        .cloned();
+    if let Some(value) = found.and_then(|key| env.remove(&key)) {
+        env.insert("PATH".into(), value);
+    }
 }
 
 /// Applications started by macOS have no locale, and programs in the terminal then mangle
@@ -87,7 +101,9 @@ fn parse(output: &str) -> Option<HashMap<String, String>> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
     use std::os::unix::fs::PermissionsExt;
+    #[cfg(unix)]
     use std::time::Instant;
 
     use super::*;
@@ -104,7 +120,16 @@ mod tests {
         assert!(parse("__PURRSMITH_ENV__PATH=/a").is_none());
     }
 
+    #[test]
+    fn finds_the_windows_path_under_any_spelling() {
+        let mut env = HashMap::from([("Path".to_string(), "C:\\x".to_string())]);
+        with_upper_path(&mut env);
+        assert_eq!(env.get("PATH").map(String::as_str), Some("C:\\x"));
+        assert_eq!(env.len(), 1);
+    }
+
     /// A shell whose configuration runs `setup` before the requested command.
+    #[cfg(unix)]
     fn shell(directory: &std::path::Path, setup: &str) -> String {
         let path = directory.join("shell");
         std::fs::write(
@@ -116,6 +141,7 @@ mod tests {
         path.to_string_lossy().into_owned()
     }
 
+    #[cfg(unix)]
     #[test]
     fn reads_the_login_shell_even_when_it_leaves_a_program_running() {
         let directory = tempfile::tempdir().unwrap();
@@ -127,6 +153,7 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(5));
     }
 
+    #[cfg(unix)]
     #[test]
     fn gives_up_on_a_shell_that_hangs() {
         let directory = tempfile::tempdir().unwrap();

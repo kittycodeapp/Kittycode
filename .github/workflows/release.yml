@@ -1,57 +1,48 @@
 name: Release
 
-# Creates a draft release for a version tag. A person reads it and publishes it.
+# Builds and tries all downloads and puts them into a draft release. A person reads the draft
+# and publishes it.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag to create, such as v0.1.0
+        required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  draft:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Create the draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" --draft --title "Purrsmith $GITHUB_REF_NAME" \
-            --notes "See CHANGELOG.md. The macOS build is not notarized."
+  packages:
+    uses: ./.github/workflows/package.yml
 
-  build:
-    needs: draft
-    strategy:
-      matrix:
-        include:
-          - runner: macos-15
-            arguments: --target universal-apple-darwin --bundles app,dmg
-            files: target/universal-apple-darwin/release/bundle/dmg/*.dmg
-          - runner: ubuntu-24.04
-            arguments: --bundles deb
-            files: target/release/bundle/deb/*.deb
-    runs-on: ${{ matrix.runner }}
+  draft:
+    needs: packages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 22
-          cache: npm
-      - name: System packages
-        if: runner.os == 'Linux'
+          pattern: purrsmith-*
+          merge-multiple: true
+          path: downloads
+      - name: The tag has to match the version of the application
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev \
-            libayatana-appindicator3-dev librsvg2-dev
-      - name: Rust
-        run: rustup toolchain install
-      - name: Targets for a universal binary
-        if: runner.os == 'macOS'
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - run: npm ci
-      - run: npx tauri build ${{ matrix.arguments }}
-      - name: Attach to the draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.files }}
+          version="v$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
+          [ "$TAG" = "$version" ] || { echo "Tag $TAG does not match version $version."; exit 1; }
+      - name: Create the draft
+        run: |
+          (cd downloads && sha256sum Purrsmith-* > SHA256SUMS.txt)
+          gh release create "$TAG" downloads/* --draft --target "$GITHUB_SHA" \
+            --title "Purrsmith $TAG" --notes "See CHANGELOG.md.
+
+          These builds are not signed with a paid certificate. Windows shows a SmartScreen warning
+          (More info, then Run anyway). macOS refuses the first start; allow it once under
+          System Settings, Privacy & Security, Open Anyway."

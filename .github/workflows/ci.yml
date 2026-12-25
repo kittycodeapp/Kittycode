@@ -62,9 +62,17 @@ jobs:
           name: e2e-screenshots
           path: tests/e2e/output
 
-  macos:
-    name: macOS, build and unit tests
-    runs-on: macos-15
+  # Clippy and the tests on the other two systems. The installers are built and tried in
+  # package.yml.
+  other-systems:
+    name: ${{ matrix.name }}, build and unit tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS, runner: macos-15 }
+          - { name: Windows, runner: windows-latest }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -79,9 +87,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
       - run: npm test -w frontend
-      # There is no WebDriver for WKWebView, so the application itself is not driven here.
-      - run: npx tauri build --bundles app,dmg
-      - uses: actions/upload-artifact@v4
-        with:
-          name: purrsmith-macos
-          path: target/release/bundle/dmg/*.dmg
+
+  packages:
+    name: Installers
+    uses: ./.github/workflows/package.yml

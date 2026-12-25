@@ -1,6 +1,7 @@
 /** Diagnostics of all documents, mirrored from Monaco's markers. */
 import * as monaco from 'monaco-editor';
 import { create } from 'zustand';
+import { uriPath } from '../lib/paths';
 
 export interface Problem {
   uri: string;
@@ -36,7 +37,7 @@ function refresh(): void {
       .filter((m) => m.resource.scheme === 'file' && m.severity > monaco.MarkerSeverity.Hint)
       .map((m) => ({
         uri: m.resource.toString(),
-        path: m.resource.path,
+        path: uriPath(m.resource),
         line: m.startLineNumber,
         column: m.startColumn,
         endColumn: m.endLineNumber === m.startLineNumber ? m.endColumn : m.startColumn,

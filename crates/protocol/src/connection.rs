@@ -74,6 +74,24 @@ impl Connection {
     }
 }
 
+/// Keeps Windows from opening a console window for a background program.
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+/// On Windows a server is often the child of a script (npm installs `.cmd` files), and ending
+/// the script alone would leave the server running.
+#[cfg(windows)]
+async fn kill_tree(child: &Child) {
+    let Some(pid) = child.id() else { return };
+    let _ = Command::new("taskkill")
+        .args(["/T", "/F", "/PID", &pid.to_string()])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW)
+        .status()
+        .await;
+}
+
 type Reader = Box<dyn AsyncBufRead + Unpin + Send>;
 type Writer = Box<dyn AsyncWrite + Unpin + Send>;
 type Sink = Arc<dyn Fn(Event) + Send + Sync>;
@@ -179,6 +197,8 @@ pub async fn launch(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
+    #[cfg(windows)]
+    command.creation_flags(CREATE_NO_WINDOW);
     if let Some(cwd) = &spec.cwd {
         command.current_dir(cwd);
     }
@@ -216,6 +236,8 @@ pub async fn launch(
             status = child.wait() => status.ok().and_then(|s| s.code()),
             // The connection was dropped: terminate the process.
             _ = stopped => {
+                #[cfg(windows)]
+                kill_tree(&child).await;
                 let _ = child.start_kill();
                 child.wait().await.ok().and_then(|s| s.code())
             }

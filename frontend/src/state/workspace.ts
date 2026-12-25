@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { handleDiskChanges } from '../editor/documents';
 import { api } from '../ipc';
 import { Emitter } from '../lib/emitter';
-import { basename } from '../lib/paths';
+import { basename, fromNative } from '../lib/paths';
 import { choose, reportError } from './ui';
 
 interface WorkspaceState {
@@ -68,7 +68,8 @@ export async function setRoots(roots: string[], ask = true): Promise<void> {
 }
 
 async function pickFolder(title: string): Promise<string | null> {
-  return open({ directory: true, multiple: false, title });
+  const folder = await open({ directory: true, multiple: false, title });
+  return folder === null ? null : fromNative(folder);
 }
 
 export async function openFolderDialog(): Promise<void> {

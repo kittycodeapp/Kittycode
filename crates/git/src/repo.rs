@@ -56,8 +56,19 @@ impl Git {
             // A repository's config must not be able to run a program just by being opened.
             .args(["-c", "core.quotepath=false", "-c", "core.fsmonitor=false"])
             .kill_on_drop(true);
+        // Without this, every Git call would flash a console window on Windows.
+        #[cfg(windows)]
+        command.creation_flags(0x0800_0000);
         if !self.trusted {
-            command.args(["-c", "core.hooksPath=/dev/null"]);
+            // A folder that cannot exist, so that no hook is found.
+            command.args([
+                "-c",
+                if cfg!(windows) {
+                    "core.hooksPath=NUL"
+                } else {
+                    "core.hooksPath=/dev/null"
+                },
+            ]);
         }
         command
     }

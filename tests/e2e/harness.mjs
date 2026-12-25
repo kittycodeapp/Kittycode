@@ -9,7 +9,10 @@ import { Driver } from './webdriver.mjs';
 export const here = dirname(fileURLToPath(import.meta.url));
 export const output = join(here, 'output');
 // PURRSMITH_BINARY runs the tests against another build, an installed package say.
-export const binary = process.env.PURRSMITH_BINARY ?? resolve(here, '../../target/debug/purrsmith');
+const windows = process.platform === 'win32';
+export const binary =
+  process.env.PURRSMITH_BINARY ??
+  resolve(here, `../../target/debug/purrsmith${windows ? '.exe' : ''}`);
 
 const FILES = {
   'Cargo.toml': `[package]
@@ -103,6 +106,8 @@ export async function createProject(directory) {
   git('init', '-q', '-b', 'main');
   git('config', 'user.name', 'Demo');
   git('config', 'user.email', 'demo@example.invalid');
+  // The tests compare file contents, which Git for Windows would change.
+  git('config', 'core.autocrlf', 'false');
   git('add', '-A');
   git('commit', '-qm', 'Initial commit');
 }
@@ -121,18 +126,24 @@ export async function launch({ port = 4444, folders = [] } = {}) {
   await mkdir(output, { recursive: true });
 
   // Its own process group, so that the driver, the web driver and the app can all be stopped.
+  // Windows needs Microsoft's driver for its web view, which is not always on the PATH.
+  const native = process.env.PURRSMITH_NATIVE_DRIVER;
   const server = spawn(
     'tauri-driver',
-    ['--port', String(port), '--native-port', String(port + 1)],
+    [
+      ...['--port', String(port), '--native-port', String(port + 1)],
+      ...(native ? ['--native-driver', native] : []),
+    ],
     {
       env: { ...process.env, PURRSMITH_HOME: home },
       stdio: ['ignore', 'inherit', 'inherit'],
-      detached: true,
+      detached: !windows,
     },
   );
   const stopServer = () => {
     try {
-      process.kill(-server.pid, 'SIGKILL');
+      if (windows) execFileSync('taskkill', ['/T', '/F', '/PID', String(server.pid)]);
+      else process.kill(-server.pid, 'SIGKILL');
     } catch {
       // Already gone.
     }

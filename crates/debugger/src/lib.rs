@@ -69,12 +69,15 @@ fn debugpy(path: &str) -> Option<PathBuf> {
         .iter()
         .filter_map(|name| locate(name, path))
         .find(|python| {
-            Command::new(python)
+            let mut probe = Command::new(python);
+            probe
                 .args(["-c", "import debugpy"])
                 // Never import a `debugpy` that happens to sit in the current directory.
-                .current_dir("/")
-                .output()
-                .is_ok_and(|output| output.status.success())
+                .current_dir("/");
+            // No console window for a question asked in the background.
+            #[cfg(windows)]
+            std::os::windows::process::CommandExt::creation_flags(&mut probe, 0x0800_0000);
+            probe.output().is_ok_and(|output| output.status.success())
         })
 }
 
@@ -87,7 +90,7 @@ pub fn detect(path: &str) -> Vec<DetectedAdapter> {
             lldb(path),
             &[],
             "stdio",
-            "macOS: xcode-select --install. Linux: install the lldb package",
+            "macOS: xcode-select --install. Linux: install the lldb package. Windows: install LLVM",
         ),
         adapter(
             "debugpy",

@@ -6,6 +6,7 @@ import * as monaco from 'monaco-editor';
 import { api } from '../ipc';
 import { ensureHighlighting } from './highlighter';
 import { languageFor } from './languages';
+import { uriPath } from '../lib/paths';
 
 const LIMIT = 40;
 let owned: monaco.editor.ITextModel[] = [];
@@ -20,8 +21,8 @@ export async function ensurePreviewModels(uris: monaco.Uri[]): Promise<void> {
   owned = owned.filter((model) => !model.isDisposed());
   for (const uri of [...missing.values()].slice(0, LIMIT)) {
     try {
-      const file = await api.readFile(uri.path);
-      const language = languageFor(uri.path);
+      const file = await api.readFile(uriPath(uri));
+      const language = languageFor(uriPath(uri));
       await ensureHighlighting(language);
       if (!monaco.editor.getModel(uri))
         owned.push(monaco.editor.createModel(file.content, language, uri));

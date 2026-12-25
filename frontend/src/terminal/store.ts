@@ -12,6 +12,8 @@ import { showView } from '../state/layout';
 import { reportError } from '../state/ui';
 import { useWorkspace } from '../state/workspace';
 import { currentTheme, themeApplied } from '../themes/apply';
+import { os } from '../lib/os';
+import { basename, fromNative } from '../lib/paths';
 
 export interface Session {
   id: string;
@@ -96,10 +98,13 @@ export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
   term.loadAddon(new WebLinksAddon((_event, url) => void openUrl(url).catch(reportError)));
 
   const cwd = options.cwd ?? useWorkspace.getState().roots[0];
-  const shell = setting.string('terminal.shell') || undefined;
+  // Tasks and build commands are written for PowerShell on Windows, whichever shell is chosen
+  // for typing.
+  const fixed = os() === 'windows' && options.command !== undefined;
+  const shell = fixed ? undefined : setting.string('terminal.shell') || undefined;
   const session: Session = {
     id,
-    title: options.title ?? (shell ?? 'shell').split('/').pop()!,
+    title: options.title ?? basename(fromNative(shell ?? 'shell')).replace(/\.exe$/i, ''),
     cwd,
     term,
     fit,

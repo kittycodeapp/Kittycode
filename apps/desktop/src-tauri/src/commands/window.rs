@@ -26,7 +26,9 @@ pub fn app_init(window: Window, state: State<'_, AppState>) -> AppInfo {
         platform: std::env::consts::OS,
         config_dir: state.config.directory().to_string_lossy().into_owned(),
         initial_folders,
-        home: std::env::var("HOME").ok(),
+        home: std::env::var("HOME")
+            .or_else(|_| std::env::var("USERPROFILE"))
+            .ok(),
     }
 }
 

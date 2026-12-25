@@ -8,7 +8,7 @@ import { documentSaved, findDocument, type Doc } from '../editor/documents';
 import { activeEditor } from '../editor/instances';
 import { api, type InstalledExtension, type Permission } from '../ipc';
 import { errorMessage } from '../lib/errors';
-import { join } from '../lib/paths';
+import { join, fromNative, isAbsolute } from '../lib/paths';
 import { useExtensionSettings } from '../settings/schema';
 import { setting } from '../settings/store';
 import { log } from '../state/output';
@@ -174,8 +174,9 @@ function activeDocument() {
   return editor && model && doc ? { editor, model, doc } : null;
 }
 
-function inWorkspace(path: string): string {
-  if (path.startsWith('/')) return path;
+function inWorkspace(given: string): string {
+  const path = fromNative(given);
+  if (isAbsolute(path)) return path;
   const [root] = useWorkspace.getState().roots;
   if (!root) throw new Error('No folder is open.');
   return join(root, path);

@@ -17,7 +17,7 @@ use state::{AppState, lock};
 fn folders_from_arguments() -> Vec<String> {
     std::env::args_os()
         .skip(1)
-        .filter_map(|argument| std::fs::canonicalize(argument).ok())
+        .filter_map(|argument| dunce::canonicalize(argument).ok())
         .filter(|path| path.is_dir())
         .map(|path| path.to_string_lossy().into_owned())
         .collect()
