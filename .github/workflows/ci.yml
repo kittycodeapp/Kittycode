@@ -33,7 +33,7 @@ jobs:
       - name: Rust
         run: |
           rustup toolchain install
-          rustup component add rust-analyzer
+          rustup component add rust-analyzer rust-src
           rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       - name: Language tools
         run: |

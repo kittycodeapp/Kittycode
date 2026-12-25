@@ -106,7 +106,7 @@ Do not turn SmartScreen or Gatekeeper off.
 
 | For | Install |
 | --- | --- |
-| Rust | `rustup component add rust-analyzer`; debugging uses `lldb-dap` or `gdb`. On Windows take LLVM 23 or newer: LLVM 20 ends the session when it reads variables |
+| Rust | `rustup component add rust-analyzer rust-src`; debugging uses `lldb-dap` or `gdb`. On Windows take LLVM 23 or newer: LLVM 20 ends the session when it reads variables |
 | TypeScript, JavaScript | `npm install -g typescript-language-server typescript` |
 | Python | `npm install -g pyright`, and `python3 -m pip install debugpy` to debug |
 | C, C++ | `clangd`; debugging uses `lldb-dap` (in the macOS command line tools) or `gdb` |

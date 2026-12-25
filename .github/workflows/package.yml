@@ -81,7 +81,9 @@ jobs:
       - name: Tools for the end-to-end tests
         shell: bash
         run: |
-          rustup component add rust-analyzer
+          # Without the standard library's source, rust-analyzer cannot look into `println!`. It
+          # fetches that by itself, but not before the first tests ask.
+          rustup component add rust-analyzer rust-src
           rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
           npm install -g typescript-language-server typescript@6 pyright
           python -m pip install debugpy
