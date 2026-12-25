@@ -26,16 +26,25 @@ jobs:
         run: |
           version="v$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
           [ "$TAG" = "$version" ] || { echo "Tag $TAG does not match version $version."; exit 1; }
-      # Without them, the copies built now could never be updated.
-      - name: The keys for updates have to be set up
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # A trial signature shows now what would otherwise show after an hour, or never: the secret
+      # is missing, its password is wrong, or it does not belong to the public key.
+      - name: The keys for updates have to be set up and belong together
         env:
-          PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          public="$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').plugins.updater.pubkey")"
-          if [ -z "$PRIVATE_KEY" ] || [ -z "$public" ]; then
-            echo "::error::The update keys are missing: see docs/releasing.md."
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::The secret TAURI_SIGNING_PRIVATE_KEY is missing. See docs/releasing.md."
             exit 1
           fi
+          echo trial > "$RUNNER_TEMP/trial"
+          npx tauri signer sign "$RUNNER_TEMP/trial" < /dev/null > /dev/null
+          node scripts/update-key.mjs "$RUNNER_TEMP/trial.sig"
 
   packages:
     needs: ready

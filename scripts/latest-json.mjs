@@ -4,6 +4,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { checkSignature } from './update-key.mjs';
 
 const [folder, tag] = process.argv.slice(2);
 const files = {
@@ -16,11 +17,14 @@ const files = {
 
 const platforms = {};
 // A missing signature fails the release: that system would never hear of the new version.
-for (const [target, file] of Object.entries(files))
+for (const [target, file] of Object.entries(files)) {
+  const signature = (await readFile(join(folder, `${file}.sig`), 'utf8')).trim();
+  checkSignature(signature, file);
   platforms[target] = {
-    signature: (await readFile(join(folder, `${file}.sig`), 'utf8')).trim(),
+    signature,
     url: `https://github.com/kittycodeapp/Kittycode/releases/download/${tag}/${file}`,
   };
+}
 
 const manifest = { version: tag.replace(/^v/, ''), pub_date: new Date().toISOString(), platforms };
 await writeFile(join(folder, 'latest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
