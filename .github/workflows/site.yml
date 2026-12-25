@@ -1,0 +1,48 @@
+name: Website
+
+# Builds the site and keeps the result on the branch `site`, which the server fetches
+# (see deploy/install.sh). The branch holds the newest build only.
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - frontend/**
+      - themes/**
+      - package-lock.json
+      - .github/workflows/site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -w website
+      - run: npm run build:site
+      - name: Replace the branch `site` with this build
+        env:
+          OWNER: ${{ github.repository_owner }}
+          OWNER_ID: ${{ github.repository_owner_id }}
+          TOKEN: ${{ github.token }}
+        run: |
+          cd website/dist
+          git init -q -b site
+          git config user.name "$OWNER"
+          git config user.email "$OWNER_ID+$OWNER@users.noreply.github.com"
+          git add -A
+          git commit -qm "Website built from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" site
