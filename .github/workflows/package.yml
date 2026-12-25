@@ -85,16 +85,12 @@ jobs:
           rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
           npm install -g typescript-language-server typescript@6 pyright
           python -m pip install debugpy
-      # LLVM's debugger on this machine needs the DLL of Python 3.10, which it was built with.
-      # That Python is not made the default: `python` stays the one with debugpy.
-      - name: Python for LLDB
-        id: lldb-python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-          update-environment: false
+      # The machine brings LLVM 20, whose debugger ends with 0xC0000409 as soon as it is asked for
+      # the variables of a Rust program.
+      - name: A newer LLDB
+        shell: pwsh
+        run: choco upgrade llvm --version=23.1.3 -y --no-progress
       - name: End-to-end tests on the installed application
-        continue-on-error: true
         timeout-minutes: 30
         shell: pwsh
         run: |
@@ -110,11 +106,10 @@ jobs:
           & $env:KITTYCODE_NATIVE_DRIVER --version
           # The screen of this machine is smaller than the window the application opens.
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
-          $env:PATH += ";$(Split-Path '${{ steps.lldb-python.outputs.python-path }}')"
           lldb --version
           if ($LASTEXITCODE -ne 0) {
             $library = [IO.File]::ReadAllText("$env:ProgramFiles\LLVM\bin\liblldb.dll")
-            $dll = [regex]::Match($library, 'python3\d+\.dll').Value
+            $dll = [regex]::Match($library, 'python3\d*\.dll').Value
             "::warning::LLDB does not start (exit code $LASTEXITCODE). It asks for $dll."
           }
           Get-Command python, lldb-dap, rust-analyzer, typescript-language-server, pyright-langserver `

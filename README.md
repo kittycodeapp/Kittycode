@@ -105,7 +105,7 @@ Do not turn SmartScreen or Gatekeeper off.
 
 | For | Install |
 | --- | --- |
-| Rust | `rustup component add rust-analyzer` |
+| Rust | `rustup component add rust-analyzer`; debugging uses `lldb-dap` or `gdb`. On Windows take LLVM 23 or newer: LLVM 20 ends the session when it reads variables |
 | TypeScript, JavaScript | `npm install -g typescript-language-server typescript` |
 | Python | `npm install -g pyright`, and `python3 -m pip install debugpy` to debug |
 | C, C++ | `clangd`; debugging uses `lldb-dap` (in the macOS command line tools) or `gdb` |
@@ -179,7 +179,8 @@ npm run lint && npm test
 End-to-end tests drive the real application and need the language tools above and `debugpy`.
 On Linux they also need `tauri-driver`, `WebKitWebDriver` and a display. On Windows they need the
 `msedgedriver` of the same version as the WebView2 runtime, on the `PATH` or named by
-`KITTYCODE_NATIVE_DRIVER`. macOS offers no WebDriver for its web view.
+`KITTYCODE_NATIVE_DRIVER`, and LLVM 23 or newer for the Rust debugger. macOS offers no WebDriver
+for its web view.
 
 ```bash
 npx tauri build --debug --no-bundle && node --test --test-concurrency=1 tests/e2e/*.test.mjs
