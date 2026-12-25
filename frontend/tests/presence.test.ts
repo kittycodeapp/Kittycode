@@ -11,19 +11,31 @@ const file = {
 const shown = {
   roots: ['/home/cat/cafe', '/home/cat/notes'],
   showFolder: true,
+  showFileName: true,
   theme: 'sakura',
+  errors: 2,
   file,
 };
 
 suite('what Discord gets to see', () => {
-  it('names the folder of the open file, never its path or name', () => {
+  it('names the open file and its folder, never a path', () => {
     const editing = describe(shown);
     expect(editing).toEqual({
       folder: 'notes',
       theme: 'sakura',
-      file: { language: 'rust', languageName: 'Rust', line: 3, lines: 20 },
+      errors: 2,
+      file: { name: 'main.rs', language: 'rust', languageName: 'Rust', line: 3, lines: 20 },
     });
-    expect(JSON.stringify(editing)).not.toMatch(/main\.rs|home/);
+    expect(JSON.stringify(editing)).not.toMatch(/home|src/);
+  });
+
+  it('can keep the file name and the errors to itself', () => {
+    const editing = describe({ ...shown, showFileName: false, errors: null });
+    expect(editing.file?.name).toBeNull();
+    expect(editing.errors).toBeNull();
+    expect(JSON.stringify(editing)).not.toMatch(/main\.rs/);
+    // An untitled file has no name to show.
+    expect(describe({ ...shown, file: { ...file, path: null } }).file?.name).toBeNull();
   });
 
   it('can keep the folder name to itself and copes without a file', () => {

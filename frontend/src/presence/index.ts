@@ -6,6 +6,7 @@ import { activeTab, useTabs } from '../editor/tabs';
 import { api } from '../ipc';
 import { uriPath } from '../lib/paths';
 import { setting, useSettings } from '../settings/store';
+import { errorCount, useProblems } from '../state/problems';
 import { useWorkspace } from '../state/workspace';
 import { describe } from './describe';
 
@@ -20,6 +21,8 @@ function current() {
   return describe({
     roots: useWorkspace.getState().roots,
     showFolder: setting.boolean('privacy.discordFolderName'),
+    showFileName: setting.boolean('privacy.discordFileName'),
+    errors: setting.boolean('privacy.discordErrorCount') ? errorCount() : null,
     theme: setting.string('workbench.colorTheme'),
     glassColor: setting.string('workbench.liquidGlass.color'),
     file: model
@@ -51,6 +54,7 @@ export function initPresence(): void {
   monaco.editor.onDidChangeModelLanguage(changed);
   useTabs.subscribe(changed);
   useWorkspace.subscribe(changed);
+  useProblems.subscribe(changed);
   useSettings.subscribe(changed);
   window.addEventListener('focus', changed);
   changed();

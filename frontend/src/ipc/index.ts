@@ -10,10 +10,17 @@ export interface AppInfo {
   initialFolders: string[];
   home: string | null;
 }
-/** What the Discord profile shows. It never carries a path or a file name. */
+/** What the Discord profile shows. It carries names, never a path. */
 export interface Editing {
   folder: string | null;
-  file: { language: string; languageName: string; line: number; lines: number } | null;
+  file: {
+    name: string | null;
+    language: string;
+    languageName: string;
+    line: number;
+    lines: number;
+  } | null;
+  errors: number | null;
   theme: string;
 }
 export interface WorkspaceInfo {

@@ -78,10 +78,10 @@ folders plain, outlined, filled, colored by what they hold, or with cat ears.
 ## Discord presence
 
 While KittyCode and the Discord desktop app are open, your profile shows the folder's name, the
-line you are on and the language's logo in your theme's colors (newer themes borrow the closest
-ones), with a "Download now" button. It is
-on by default. File names and paths are never sent, and each part can be switched off under
-*Settings, Privacy*.
+file's name, the line you are on, the number of errors (not of warnings) and the language's logo in
+your theme's colors (newer themes borrow the closest ones), with a "Download now" button. It is on
+by default. Paths and what is in your files are never sent. The folder name, the file name and the
+number of errors can each be switched off under *Settings, Privacy*, or the whole activity.
 
 ## Updates
 

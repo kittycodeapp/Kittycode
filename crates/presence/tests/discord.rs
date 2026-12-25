@@ -99,11 +99,13 @@ fn editing(line: u32) -> Editing {
     Editing {
         folder: Some("cat-cafe".into()),
         file: Some(OpenFile {
+            name: Some("main.rs".into()),
             language: "rust".into(),
             language_name: "Rust".into(),
             line,
             lines: 90,
         }),
+        errors: Some(0),
         theme: "sakura".into(),
     }
 }
@@ -122,8 +124,11 @@ async fn shows_the_newest_state_without_flooding_discord_and_clears_it() {
     assert_eq!(opcode, FRAME);
     assert_eq!(first["cmd"], "SET_ACTIVITY");
     assert_eq!(first["args"]["pid"], std::process::id());
-    assert_eq!(first["args"]["activity"]["details"], "Line 1 of 90");
-    assert_eq!(first["args"]["activity"]["state"], "In cat-cafe");
+    assert_eq!(
+        first["args"]["activity"]["details"],
+        "main.rs, line 1 of 90"
+    );
+    assert_eq!(first["args"]["activity"]["state"], "In cat-cafe, 0 errors");
 
     write_frame(&mut stream, PING, &json!({ "n": 1 }))
         .await
@@ -133,7 +138,10 @@ async fn shows_the_newest_state_without_flooding_discord_and_clears_it() {
     presence.show(APPLICATION, &editing(2));
     presence.show(APPLICATION, &editing(3));
     let (_, second) = receive(&mut stream).await;
-    assert_eq!(second["args"]["activity"]["details"], "Line 3 of 90");
+    assert_eq!(
+        second["args"]["activity"]["details"],
+        "main.rs, line 3 of 90"
+    );
     assert!(shown_at.elapsed() >= Duration::from_millis(250));
 
     presence.clear();
@@ -156,7 +164,10 @@ async fn connects_once_discord_is_started() {
     tokio::time::sleep(TIMING.retry * 3).await;
     let mut stream = greet(discord::listen(&address.path)).await;
     let (_, shown) = receive(&mut stream).await;
-    assert_eq!(shown["args"]["activity"]["details"], "Line 7 of 90");
+    assert_eq!(
+        shown["args"]["activity"]["details"],
+        "main.rs, line 7 of 90"
+    );
 }
 
 #[tokio::test]

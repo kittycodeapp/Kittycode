@@ -3,6 +3,13 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Discord also shows the file's name and the number of errors. Whoever sees your profile can read
+  the name; both can be switched off under *Settings, Privacy*.
+
 ## [0.4.0] - 2026-12-25
 
 ### Changed

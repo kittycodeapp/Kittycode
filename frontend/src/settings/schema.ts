@@ -162,9 +162,11 @@ export const SETTINGS: SettingDefinition[] = [
   }),
   define('Privacy', 'privacy.discordPresence', 'Show activity in Discord', true, {
     description:
-      'While KittyCode is open, your Discord profile shows the folder name, the line you are on and the language. Needs the Discord desktop app.',
+      'While KittyCode is open, your Discord profile shows the folder and file names, the line you are on, the number of errors and the language. Needs the Discord desktop app.',
   }),
   define('Privacy', 'privacy.discordFolderName', 'Include the folder name in Discord', true),
+  define('Privacy', 'privacy.discordFileName', 'Include the file name in Discord', true),
+  define('Privacy', 'privacy.discordErrorCount', 'Include the number of errors in Discord', true),
   define('Privacy', 'privacy.discordApplicationId', 'Discord application ID', DISCORD_APPLICATION, {
     description:
       'The application at Discord whose name your profile shows. Empty keeps the activity off.',

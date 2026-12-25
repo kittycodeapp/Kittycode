@@ -50,9 +50,12 @@ export function picturesFor(theme: string, glassColor: string): string {
 export interface Shown {
   roots: string[];
   showFolder: boolean;
+  showFileName: boolean;
   theme: string;
   /** The tint of Liquid Glass, when that is the theme. */
   glassColor?: string;
+  /** How many errors there are, or `null` to leave the number out. */
+  errors: number | null;
   file: {
     path: string | null;
     language: string;
@@ -62,13 +65,17 @@ export interface Shown {
   } | null;
 }
 
-export function describe({ roots, showFolder, theme, glassColor, file }: Shown): Editing {
+export function describe(shown: Shown): Editing {
+  const { roots, showFolder, showFileName, theme, glassColor, errors, file } = shown;
   // With several folders open, the one the file belongs to.
   const root = (file?.path ? rootOf(file.path, roots) : undefined) ?? roots[0];
   return {
     folder: showFolder && root ? basename(root) : null,
     theme: picturesFor(theme, glassColor ?? 'blue'),
+    errors,
     file: file && {
+      // An untitled file has no path, so no name either.
+      name: showFileName && file.path ? basename(file.path) : null,
       language: file.language,
       languageName: file.languageName,
       line: file.line,

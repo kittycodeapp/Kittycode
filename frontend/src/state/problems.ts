@@ -64,8 +64,14 @@ export function watchMarkers(): void {
   monaco.editor.onDidChangeMarkers(refresh);
 }
 
+const count = (problems: Problem[], severity: Problem['severity']) =>
+  problems.filter((p) => p.severity === severity).length;
+
+/** The errors as the status bar counts them. */
+export const errorCount = () => count(useProblems.getState().problems, 'error');
+
 export function useProblemCount() {
-  const errors = useProblems((s) => s.problems.filter((p) => p.severity === 'error').length);
-  const warnings = useProblems((s) => s.problems.filter((p) => p.severity === 'warning').length);
+  const errors = useProblems((s) => count(s.problems, 'error'));
+  const warnings = useProblems((s) => count(s.problems, 'warning'));
   return { errors, warnings };
 }
