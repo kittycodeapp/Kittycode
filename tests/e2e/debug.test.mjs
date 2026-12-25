@@ -73,16 +73,36 @@ const notDebugging = () =>
 
 const pausedAt = (file, line) => has('.debug-view .frame.selected', `${file}:${line}`);
 
+/** What passed between the application and the debugger, for a failure the picture cannot explain. */
+async function printDebuggerLog() {
+  await driver.click('.panel-tab', 'Output');
+  for (const channel of ['Debug protocol', 'Debug adapter']) {
+    await driver.execute(
+      `const select = document.querySelector('[aria-label="Output channel"]');
+       const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+       set.call(select, arguments[0]);
+       select.dispatchEvent(new Event('change', { bubbles: true }));`,
+      channel,
+    );
+    const lines = await driver.execute(
+      `return document.querySelector('.panel pre.log')?.textContent.split('\\n')`,
+    );
+    console.log(`--- ${channel}, the last lines ---`);
+    for (const line of (lines ?? []).slice(-60)) console.log(line.slice(0, 400));
+  }
+}
+
 describe('debugging', { concurrency: false }, () => {
   before(async () => {
-    app = await launch();
+    app = await launch({ settings: { 'advanced.logProtocol': true } });
     driver = app.driver;
     await driver.click('.dialog button', 'Trust folder');
   });
   after(async () => app?.close());
   afterEach(async (t) => {
-    if (t.passed === false)
-      await driver.screenshot(join(output, `failed-${t.name.replace(/\W+/g, '-')}.png`));
+    if (t.passed !== false) return;
+    await driver.screenshot(join(output, `failed-${t.name.replace(/\W+/g, '-')}.png`));
+    await printDebuggerLog().catch((error) => console.log(`No debugger log: ${error.message}`));
   });
 
   it('sets a breakpoint in the gutter', long, async () => {

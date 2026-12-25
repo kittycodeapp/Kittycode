@@ -448,6 +448,8 @@ async function runSession(transport: Transport, config: LaunchConfig, cwd: strin
     },
   });
   session = current;
+  // Says why when an adapter goes away on its own, with its exit code.
+  current.client.on<string>('$closed', (reason) => log('Debug adapter', reason));
   if (setting.boolean('advanced.logProtocol'))
     current.client.trace = (direction, message) =>
       log('Debug protocol', `${direction} ${message.slice(0, 2000)}`);
