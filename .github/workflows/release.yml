@@ -1,10 +1,9 @@
 name: Release
 
 # Builds and tries all downloads and puts them into a draft release. A person reads the draft
-# and publishes it.
+# and publishes it. Started by hand only: publishing creates the tag, and a trigger on tags would
+# then build everything a second time.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       tag:
@@ -22,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: The tag has to match the version of the application
         env:
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ inputs.tag }}
         run: |
           version="v$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
           [ "$TAG" = "$version" ] || { echo "Tag $TAG does not match version $version."; exit 1; }
@@ -60,7 +59,7 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: ${{ inputs.tag || github.ref_name }}
+      TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
