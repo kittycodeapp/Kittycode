@@ -3,6 +3,7 @@ import { Play, Plus, Settings2, Trash2, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { executeCommand } from '../commands/registry';
 import { IconButton } from '../components/IconButton';
+import { Select } from '../components/Select';
 import { openFile } from '../editor/actions';
 import { basename, isInside } from '../lib/paths';
 import { prompt, reportError } from '../state/ui';
@@ -72,19 +73,14 @@ function Launcher() {
       >
         <Play size={14} /> Start
       </button>
-      <select
-        aria-label="Debug configuration"
+      <Select
+        label="Debug configuration"
         value={activeConfiguration(configs, selected)?.name ?? ''}
         disabled={!configs.length}
-        onChange={(e) => selectConfiguration(e.target.value)}
-      >
-        {configs.map((c) => (
-          <option key={c.name} value={c.name}>
-            {c.name}
-          </option>
-        ))}
-        {!configs.length && <option value="">No configuration</option>}
-      </select>
+        placeholder="No configuration"
+        options={configs.map((c) => ({ value: c.name, label: c.name }))}
+        onChange={selectConfiguration}
+      />
       {configError && <p className="error selectable">{configError}</p>}
       {!configs.length && !configError && (
         <p className="muted">
@@ -185,17 +181,13 @@ function CallStack() {
       {status === 'running' && <p className="muted list-row">Running…</p>}
       {stoppedReason && <p className="stop-reason">Paused: {stoppedReason}</p>}
       {threads.length > 1 && (
-        <select
-          aria-label="Thread"
-          value={threadId ?? ''}
-          onChange={(e) => void selectThread(Number(e.target.value)).catch(reportError)}
-        >
-          {threads.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
+        <Select
+          compact
+          label="Thread"
+          value={String(threadId ?? '')}
+          options={threads.map((t) => ({ value: String(t.id), label: t.name }))}
+          onChange={(id) => void selectThread(Number(id)).catch(reportError)}
+        />
       )}
       {status === 'stopped' && threads.length > 0 && !frames.length && (
         <p className="muted list-row wrap">

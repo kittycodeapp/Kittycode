@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { IconButton } from '../components/IconButton';
+import { Select } from '../components/Select';
 import { clearChannel, showChannel, useOutput } from '../state/output';
 
 export function OutputActions() {
@@ -9,16 +10,13 @@ export function OutputActions() {
   const channels = [...new Set([active, ...names.split('\n').filter(Boolean)])].sort();
   return (
     <>
-      <select
-        className="field compact"
-        aria-label="Output channel"
+      <Select
+        compact
+        label="Output channel"
         value={active}
-        onChange={(e) => showChannel(e.target.value)}
-      >
-        {channels.map((name) => (
-          <option key={name}>{name}</option>
-        ))}
-      </select>
+        options={channels.map((name) => ({ value: name, label: name }))}
+        onChange={showChannel}
+      />
       <IconButton icon={Trash2} label="Clear output" onClick={() => clearChannel(active)} />
     </>
   );

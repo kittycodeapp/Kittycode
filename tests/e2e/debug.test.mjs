@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
-import { launch, output } from './harness.mjs';
+import { choose, launch, output } from './harness.mjs';
 import { Key } from './webdriver.mjs';
 
 let app;
@@ -53,20 +53,7 @@ const variable = (name, value) =>
     { args: [name, value], what: `${name} = ${value}`, ...long },
   );
 
-const selectConfiguration = async (name) => {
-  await driver.waitFor(
-    `return [...document.querySelectorAll('.debug-launcher option')]
-       .some((o) => o.value === arguments[0])`,
-    { args: [name] },
-  );
-  await driver.execute(
-    `const select = document.querySelector('.debug-launcher select');
-     const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-     set.call(select, arguments[0]);
-     select.dispatchEvent(new Event('change', { bubbles: true }));`,
-    name,
-  );
-};
+const selectConfiguration = (name) => choose(driver, '.debug-launcher .select', name, long);
 
 const notDebugging = () =>
   driver.waitFor(`return !document.querySelector('.status-bar.debugging')`);
@@ -77,13 +64,7 @@ const pausedAt = (file, line) => has('.debug-view .frame.selected', `${file}:${l
 async function printDebuggerLog() {
   await driver.click('.panel-tab', 'Output');
   for (const channel of ['Debug protocol', 'Debug adapter']) {
-    await driver.execute(
-      `const select = document.querySelector('[aria-label="Output channel"]');
-       const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-       set.call(select, arguments[0]);
-       select.dispatchEvent(new Event('change', { bubbles: true }));`,
-      channel,
-    );
+    await choose(driver, '[aria-label="Output channel"]', channel);
     const lines = await driver.execute(
       `return document.querySelector('.panel pre.log')?.textContent.split('\\n')`,
     );

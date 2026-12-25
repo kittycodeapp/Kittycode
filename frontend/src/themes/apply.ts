@@ -12,6 +12,9 @@ export const themeApplied = new Emitter<Theme>();
 let current: Theme | null = null;
 export const currentTheme = () => current ?? findTheme('glass-pink');
 
+/** Corners stay crisp, whatever a theme asks for. */
+const MAX_RADIUS = 10;
+
 const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 /** The color and strength the person chose for Liquid Glass. */
@@ -24,7 +27,7 @@ export const liquidOptions = (): LiquidOptions => ({
 function paint(theme: Theme): void {
   const root = document.documentElement;
   for (const key of COLOR_KEYS) root.style.setProperty(`--color-${kebab(key)}`, theme.colors[key]);
-  root.style.setProperty('--radius', `${theme.effects.radius}px`);
+  root.style.setProperty('--radius', `${Math.min(theme.effects.radius, MAX_RADIUS)}px`);
   root.style.setProperty('--blur', `${theme.effects.blur}px`);
   root.style.setProperty('--backdrop', theme.effects.backdrop);
   root.style.setProperty('--color-terminal-bg', theme.terminal.background);

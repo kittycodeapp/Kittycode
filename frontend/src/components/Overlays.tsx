@@ -5,6 +5,7 @@ import { closeMenu, dismissToast, useUi, type Dialog, type Menu } from '../state
 import { AboutWindow } from '../about/AboutWindow';
 import { UpdateWindow } from '../update/UpdateWindow';
 import { IconButton } from './IconButton';
+import { Tick } from './Select';
 
 function ContextMenu() {
   const menu = useUi((state) => state.menu);
@@ -15,18 +16,24 @@ function ContextMenu() {
     if (!menu || !ref.current) return;
     const { offsetWidth, offsetHeight } = ref.current;
     setPosition({
-      left: Math.min(menu.x, window.innerWidth - offsetWidth - 8),
-      top: Math.min(menu.y, window.innerHeight - offsetHeight - 8),
+      left: Math.max(8, Math.min(menu.x, window.innerWidth - offsetWidth - 8)),
+      top: Math.max(8, Math.min(menu.y, window.innerHeight - offsetHeight - 8)),
     });
-    ref.current.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    const first =
+      ref.current.querySelector<HTMLButtonElement>('button[aria-checked="true"]') ??
+      ref.current.querySelector<HTMLButtonElement>('button:not(:disabled)');
+    first?.focus();
   }, [menu]);
 
   useEffect(() => {
     if (!menu) return;
     const outside = (event: Event) => {
       const target = event.target as Element;
-      // The menu bar opens and closes its menus itself.
-      if (!ref.current?.contains(target) && !target.closest?.('[data-menubar]')) closeMenu();
+      // The menu bar and a drop-down open and close their menus themselves.
+      const own =
+        target.closest?.('[data-menubar]') ||
+        (menu.anchor && target.closest?.(`[data-menu-anchor="${menu.anchor}"]`));
+      if (!ref.current?.contains(target) && !own) closeMenu();
     };
     window.addEventListener('pointerdown', outside, true);
     window.addEventListener('blur', closeMenu);
@@ -59,7 +66,7 @@ function ContextMenu() {
     <div
       ref={ref}
       className="context-menu popup"
-      style={position}
+      style={{ ...position, minWidth: menu.width }}
       role="menu"
       onKeyDown={onKeyDown}
     >
@@ -69,7 +76,8 @@ function ContextMenu() {
         ) : (
           <button
             key={index}
-            role="menuitem"
+            role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+            aria-checked={item.checked}
             className={item.danger ? 'danger' : undefined}
             disabled={item.disabled}
             onClick={() => {
@@ -77,7 +85,8 @@ function ContextMenu() {
               item.run?.();
             }}
           >
-            <span>{item.label}</span>
+            {item.checked !== undefined && <Tick shown={item.checked} />}
+            <span className="menu-label">{item.label}</span>
             {item.shortcut && <kbd>{item.shortcut}</kbd>}
           </button>
         ),

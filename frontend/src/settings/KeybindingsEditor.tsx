@@ -13,6 +13,7 @@ import {
   useKeymap,
 } from '../commands/service';
 import { IconButton } from '../components/IconButton';
+import { Select } from '../components/Select';
 import { api } from '../ipc';
 import { confirm, notify, reportError } from '../state/ui';
 
@@ -139,17 +140,15 @@ export function KeybindingsEditor() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select
-          className="field"
-          aria-label="Category"
+        <Select
+          label="Category"
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="">All categories</option>
-          {categories.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
+          options={[
+            { value: '', label: 'All categories' },
+            ...categories.map((c) => ({ value: c, label: c })),
+          ]}
+          onChange={setCategory}
+        />
         <button className="button" onClick={() => void importBindings().catch(reportError)}>
           Import…
         </button>

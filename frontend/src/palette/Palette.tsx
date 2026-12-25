@@ -1,4 +1,5 @@
 /** Command palette, quick open, go to line and every "pick one of these" prompt. */
+import { Search } from 'lucide-react';
 import * as monaco from 'monaco-editor';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { keybindingLabel } from '../commands/service';
@@ -173,30 +174,33 @@ function PaletteBox({ state }: { state: PaletteState }) {
       onPointerDown={(e) => e.target === e.currentTarget && close()}
     >
       <div className="palette popup" role="dialog" aria-label="Command palette">
-        <input
-          ref={input}
-          className="field"
-          value={query}
-          spellCheck={false}
-          placeholder={
-            pick?.placeholder ?? 'Search files by name. Type > for commands, : to go to a line.'
-          }
-          role="combobox"
-          aria-expanded="true"
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setIndex(0);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') close();
-            else if (e.key === 'Enter') accept(list[selected]);
-            else if (e.key === 'ArrowDown') setIndex((selected + 1) % Math.max(1, list.length));
-            else if (e.key === 'ArrowUp')
-              setIndex((selected - 1 + list.length) % Math.max(1, list.length));
-            else return;
-            e.preventDefault();
-          }}
-        />
+        <div className="palette-search">
+          <Search size={16} aria-hidden />
+          <input
+            ref={input}
+            className="field"
+            value={query}
+            spellCheck={false}
+            placeholder={
+              pick?.placeholder ?? 'Search files by name. Type > for commands, : to go to a line.'
+            }
+            role="combobox"
+            aria-expanded="true"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setIndex(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') close();
+              else if (e.key === 'Enter') accept(list[selected]);
+              else if (e.key === 'ArrowDown') setIndex((selected + 1) % Math.max(1, list.length));
+              else if (e.key === 'ArrowUp')
+                setIndex((selected - 1 + list.length) % Math.max(1, list.length));
+              else return;
+              e.preventDefault();
+            }}
+          />
+        </div>
         <div className="palette-list" style={{ height: Math.min(list.length, 12) * 30 }}>
           <VirtualList
             role="listbox"

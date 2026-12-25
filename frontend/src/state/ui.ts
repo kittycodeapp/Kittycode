@@ -16,6 +16,8 @@ export interface MenuItem {
   disabled?: boolean;
   danger?: boolean;
   separator?: boolean;
+  /** Set for entries of a choice: the chosen one is ticked. */
+  checked?: boolean;
 }
 
 export interface Menu {
@@ -24,6 +26,10 @@ export interface Menu {
   items: MenuItem[];
   /** Which button of the menu bar opened it. */
   owner?: number;
+  /** Which drop-down opened it, so that the same button closes it again. */
+  anchor?: string;
+  /** At least this wide: a drop-down's list is not narrower than its button. */
+  width?: number;
   /** Gets the keyboard back before an item runs, so that it acts where the person was. */
   returnFocus?: HTMLElement | null;
   /** Moves to the neighbouring menu of the bar, with the left and right arrows. */

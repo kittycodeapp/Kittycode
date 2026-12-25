@@ -1,6 +1,6 @@
 /*
- * Themes with `glass` set (Liquid Glass): floating surfaces with a bright rim and a sheen, round
- * capsule controls, and popups that blur and intensify what is behind them.
+ * Themes with `glass` set (Liquid Glass): floating surfaces with a bright rim and a sheen, and
+ * popups that blur and intensify what is behind them.
  */
 :root[data-material='glass'] {
   --shadow: 0 2px 8px rgb(0 0 0 / 0.2), 0 18px 44px rgb(0 0 0 / 0.26);
@@ -36,14 +36,9 @@
 
 :root[data-material='glass'] .status-bar {
   margin: 0 var(--gap) var(--gap);
-  border-radius: 999px;
-  padding: 0 14px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--color-border);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / var(--glass-rim));
-}
-
-:root[data-material='glass']
-  :is(.tab, .panel-tab, .button, .command-center, .activity-item, .context-menu button) {
-  border-radius: 999px;
 }
 
 /* The icons' own colors are mid tones, which sink into tinted glass. Those in the theme's color

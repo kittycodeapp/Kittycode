@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import { eventually, here, launch, output } from './harness.mjs';
+import { choose, eventually, here, launch, output } from './harness.mjs';
 import { Key } from './webdriver.mjs';
 
 let app;
@@ -87,14 +87,7 @@ const menu = async (rowName, entry) => {
   await driver.click('.context-menu button', entry);
 };
 
-const pickRepository = (name) =>
-  driver.execute(
-    `const select = document.querySelector('.repository-picker select');
-     const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-     set.call(select, [...select.options].find((o) => o.text === arguments[0]).value);
-     select.dispatchEvent(new Event('change', { bubbles: true }));`,
-    name,
-  );
+const pickRepository = (name) => choose(driver, '.repository-picker .select', name);
 
 describe('workbench features', () => {
   before(async () => {
@@ -280,14 +273,9 @@ describe('workbench features', () => {
     await open('boom.py');
     await driver.press(Key.Control, Key.Shift, 'd');
     // The configurations are read after the view appears.
-    await has('.debug-launcher option', 'Debug current Python file');
-    await driver.execute(
-      `const select = document.querySelector('.debug-launcher select');
-       const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-       set.call(select, arguments[0]);
-       select.dispatchEvent(new Event('change', { bubbles: true }));`,
-      'Debug current Python file',
-    );
+    await choose(driver, '.debug-launcher .select', 'Debug current Python file', {
+      timeout: 30000,
+    });
     // The choice outlives a visit to a file for which the configuration is not offered.
     await open('main.rs');
     await open('boom.py');

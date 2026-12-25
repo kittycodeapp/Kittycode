@@ -297,10 +297,8 @@ svg.turned {
   padding: 0 8px 0 12px;
 }
 .section-header > button {
-  font-size: 0.82em;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.95em;
+  font-weight: 600;
 }
 .section-header .muted {
   margin-left: 4px;
@@ -367,7 +365,7 @@ svg.turned {
   margin-left: auto;
   max-width: 45%;
   padding: 0 6px;
-  border-radius: 8px;
+  border-radius: 5px;
   background: var(--color-accent-soft);
   font-size: 0.85em;
 }
@@ -378,6 +376,6 @@ svg.turned {
 .repository-picker {
   padding: 0 8px 8px;
 }
-.repository-picker select {
+.repository-picker .select {
   width: 100%;
 }

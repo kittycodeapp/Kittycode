@@ -4,7 +4,7 @@ import { access, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { here, launch, output } from './harness.mjs';
+import { choose, here, launch, output } from './harness.mjs';
 import { Key } from './webdriver.mjs';
 
 let app;
@@ -53,15 +53,7 @@ async function probes(channel) {
   // The shortcut toggles, so it is only used while the view is closed.
   if (!(await driver.execute(`return !!document.querySelector('.log')`)))
     await driver.press(Key.Control, Key.Shift, 'u');
-  await driver.waitFor(
-    `const select = document.querySelector('select[aria-label="Output channel"]');
-     if (!select || ![...select.options].some((o) => o.value === arguments[0])) return false;
-     const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-     set.call(select, arguments[0]);
-     select.dispatchEvent(new Event('change', { bubbles: true }));
-     return true;`,
-    { args: [channel], what: `the output channel ${channel}` },
-  );
+  await choose(driver, '[aria-label="Output channel"]', channel);
   await has('.log', 'probe run complete');
   const text = await driver.execute(`return document.querySelector('.log').textContent`);
   return Object.fromEntries(

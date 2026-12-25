@@ -3,6 +3,7 @@ import { RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { executeCommand } from '../commands/registry';
 import { IconButton } from '../components/IconButton';
+import { Select } from '../components/Select';
 import { api } from '../ipc';
 import { reportError } from '../state/ui';
 import { IconGallery } from '../themes/IconGallery';
@@ -32,15 +33,7 @@ function Control({ definition }: { definition: SettingDefinition }) {
       />
     );
   if (definition.options)
-    return (
-      <select id={id} className="field" value={String(value)} onChange={(e) => set(e.target.value)}>
-        {definition.options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    );
+    return <Select id={id} value={String(value)} options={definition.options} onChange={set} />;
   if (typeof definition.default === 'number')
     return (
       <input

@@ -88,6 +88,21 @@ export async function eventually(check, what, timeout = 8000) {
   }
 }
 
+/** Picks an entry of one of the application's drop-downs, once the list holds it. */
+export const choose = (driver, selector, label, options = {}) =>
+  driver.waitFor(
+    `const button = document.querySelector(arguments[0]);
+     if (!button || button.disabled) return false;
+     if (button.getAttribute('aria-expanded') !== 'true') { button.click(); return false; }
+     const entry = [...document.querySelectorAll('.context-menu button')]
+       .find((item) => item.querySelector('.menu-label')?.textContent === arguments[1]);
+     // The list is as it was when it opened: close it and look again.
+     if (!entry) { button.click(); return false; }
+     entry.click();
+     return true;`,
+    { args: [selector, label], what: `${label} in ${selector}`, ...options },
+  );
+
 export async function createProject(directory) {
   for (const [name, content] of Object.entries(FILES)) {
     await mkdir(dirname(join(directory, name)), { recursive: true });

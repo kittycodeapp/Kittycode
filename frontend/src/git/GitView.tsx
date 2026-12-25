@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { executeCommand } from '../commands/registry';
 import { FileIcon } from '../components/FileIcon';
 import { IconButton } from '../components/IconButton';
+import { Select } from '../components/Select';
 import { openFile } from '../editor/actions';
 import { api, type GitCommit, type GitEntry } from '../ipc';
 import { basename, dirname } from '../lib/paths';
@@ -187,18 +188,13 @@ function RepositoryPicker() {
   if (roots.length < 2) return null;
   return (
     <div className="repository-picker">
-      <select
-        className="field compact"
-        aria-label="Repository"
+      <Select
+        compact
+        label="Repository"
         value={root ?? ''}
-        onChange={(e) => void selectRepository(e.target.value)}
-      >
-        {roots.map((folder) => (
-          <option key={folder} value={folder}>
-            {basename(folder)}
-          </option>
-        ))}
-      </select>
+        options={roots.map((folder) => ({ value: folder, label: basename(folder) }))}
+        onChange={(folder) => void selectRepository(folder)}
+      />
     </div>
   );
 }

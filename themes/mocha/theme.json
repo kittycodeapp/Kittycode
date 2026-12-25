@@ -78,7 +78,7 @@
     "brightWhite": "#ffffff"
   },
   "effects": {
-    "radius": 12,
+    "radius": 8,
     "blur": 16,
     "backdrop": "radial-gradient(950px 600px at 20% -15%, #c98f5f3d 0%, transparent 62%), radial-gradient(650px 540px at 100% 100%, #8a4b2a40 0%, transparent 62%), linear-gradient(150deg, #231812, #100b08)"
   }

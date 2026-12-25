@@ -187,7 +187,7 @@ function build({ hue, saturation: s, keywordHue }: LiquidColor, k: number): Them
       brightWhite: '#ffffff',
     },
     effects: {
-      radius: 18,
+      radius: 10,
       blur: Math.round(10 + 26 * k),
       backdrop: [
         orb('14% 20%', 0, 90, 340),
