@@ -106,8 +106,10 @@ pub fn run() {
                 }
             }
             // Installers register the link's scheme; an AppImage has none that would.
-            let register = (cfg!(windows) && !cfg!(debug_assertions))
-                || (cfg!(target_os = "linux") && app.env().appimage.is_some());
+            #[cfg(target_os = "linux")]
+            let register = app.env().appimage.is_some();
+            #[cfg(not(target_os = "linux"))]
+            let register = cfg!(windows) && !cfg!(debug_assertions);
             if register
                 && std::env::var_os("KITTYCODE_HOME").is_none()
                 && let Err(error) = app.deep_link().register_all()
