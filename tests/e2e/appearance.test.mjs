@@ -83,11 +83,24 @@ describe('appearance', { concurrency: false }, () => {
     await driver.click('.strength input');
     await driver.press(Key.End);
     await saved('workbench.liquidGlass.strength', 100);
-    assert.ok((await rim()) > before);
+    const after = await rim();
+    assert.ok(after > before, `rim ${before} -> ${after}`);
     assert.equal(
       await driver.execute(`return document.querySelector('.strength output').textContent`),
       '100%',
     );
+  });
+
+  it('saves a strength that was dragged and let go outside the slider', async () => {
+    const [left, top, width, height] = await driver.execute(`
+      const box = document.querySelector('.strength input').getBoundingClientRect();
+      return [box.left, box.top, box.width, box.height];`);
+    // From the thumb at its end to the middle, letting go well below the track.
+    await driver.drag([left + width - 8, top + height / 2], [left + width / 2, top + 120]);
+    await eventually(async () => {
+      const value = (await settings())['workbench.liquidGlass.strength'];
+      assert.ok(value >= 35 && value <= 65, `saved ${value}`);
+    }, 'dragged strength saved');
   });
 
   it('asks for color and strength from the theme list, and Escape keeps the old choice', async () => {

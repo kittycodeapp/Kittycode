@@ -109,7 +109,7 @@ function build({ hue, saturation: s, keywordHue }: LiquidColor, k: number): Them
   return {
     id: LIQUID_GLASS,
     name: 'Liquid Glass',
-    description: 'Clear glass over moving light, in your color',
+    description: 'Clear glass over colored light, in your color',
     appearance: 'dark',
     colors: {
       bg,

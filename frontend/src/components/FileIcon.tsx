@@ -30,7 +30,11 @@ export function FileIcon({ path, look }: { path: string; look?: string }) {
   const color =
     style === 'mono' ? 'var(--color-accent)' : (kind?.color ?? 'var(--color-text-muted)');
   return (
-    <span className="file-icon" style={{ color }} aria-hidden="true">
+    <span
+      className={`file-icon${style === 'mono' ? ' tinted' : ''}`}
+      style={{ color }}
+      aria-hidden="true"
+    >
       {kind?.logo ? (
         <svg className="logo" viewBox="0 0 24 24" width="14" height="14">
           <path d={kind.logo} fill="currentColor" />

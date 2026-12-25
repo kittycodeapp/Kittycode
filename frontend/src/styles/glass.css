@@ -45,3 +45,9 @@
   :is(.tab, .panel-tab, .button, .command-center, .activity-item, .context-menu button) {
   border-radius: 999px;
 }
+
+/* The icons' own colors are mid tones, which sink into tinted glass. Those in the theme's color
+   are light already and would turn white. */
+:root[data-material='glass'] .file-icon:not(.tinted) {
+  filter: brightness(1.45) drop-shadow(0 0 1px rgb(0 0 0 / 0.6));
+}

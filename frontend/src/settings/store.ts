@@ -30,10 +30,11 @@ export function useSetting<T extends SettingValue = SettingValue>(key: string): 
   return useSettings((state) => read(state.values, key)) as T;
 }
 
-export async function loadSettings(): Promise<void> {
+/** `wanted` says, once the file has been read, whether it is still the newest there is. */
+export async function loadSettings(wanted = () => true): Promise<void> {
   try {
     const values = await api.configLoad('settings');
-    useSettings.setState({ values, broken: false });
+    if (wanted()) useSettings.setState({ values, broken: false });
   } catch (error) {
     useSettings.setState({ broken: true });
     reportError(error, 'Settings were not loaded');
@@ -46,7 +47,9 @@ let revision = 0;
 
 /** Takes over what another window, or an edit of the file, has changed. */
 export function reloadSettings(): Promise<void> {
-  pending = pending.then(loadSettings);
+  // A change made here since then is newer than the file, which does not have it yet.
+  const seen = revision;
+  pending = pending.then(() => loadSettings(() => seen === revision));
   return pending;
 }
 

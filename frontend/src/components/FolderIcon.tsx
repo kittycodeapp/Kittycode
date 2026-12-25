@@ -39,7 +39,11 @@ export function FolderIcon({ name, open, look }: { name: string; open: boolean; 
         ? folderColor(name)
         : 'var(--color-accent)';
   return (
-    <span className="file-icon folder-icon" style={{ color }} aria-hidden="true">
+    <span
+      className={`file-icon folder-icon${color === 'var(--color-accent)' ? ' tinted' : ''}`}
+      style={{ color }}
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 24 24" width="15" height="15">
         {style === 'outline' ? (
           <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">

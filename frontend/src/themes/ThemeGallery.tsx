@@ -1,6 +1,6 @@
 /** Cards that preview each theme with its own colors. */
 import { Check } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { updateSetting, useSetting } from '../settings/store';
 import { previewGlass } from './apply';
 import { LIQUID_COLORS, LIQUID_GLASS, liquidGlass } from './liquidGlass';
@@ -75,12 +75,20 @@ function LiquidGlass({ active }: { active: boolean }) {
   const strength = useSetting<number>('workbench.liquidGlass.strength');
   // While the slider is being dragged; saved when it is let go.
   const [dragged, setDragged] = useState<number | null>(null);
+  // The same, for handlers that run before the next render.
+  const unsaved = useRef<number | null>(null);
   const shown = dragged ?? strength;
+  const save = () => {
+    if (unsaved.current === null) return;
+    void updateSetting('workbench.liquidGlass.strength', unsaved.current);
+    unsaved.current = null;
+  };
   const commit = () => {
-    if (dragged === null) return;
-    void updateSetting('workbench.liquidGlass.strength', dragged);
+    save();
     setDragged(null);
   };
+  // A page closed in the middle of a drag keeps what the window already shows.
+  useEffect(() => save, []);
   return (
     <div className={`liquid-card${active ? ' active' : ''}`}>
       <Card theme={liquidGlass({ color, strength: shown })} active={active} />
@@ -114,6 +122,7 @@ function LiquidGlass({ active }: { active: boolean }) {
               value={shown}
               onChange={(e) => {
                 const value = Number(e.target.value);
+                unsaved.current = value;
                 setDragged(value);
                 previewGlass({ color, strength: value });
               }}
