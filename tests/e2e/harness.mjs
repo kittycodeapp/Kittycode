@@ -1,7 +1,8 @@
-/** Starts tauri-driver with an isolated profile and a fresh demo project. */
+/** Starts the application under WebDriver, with an isolated profile and a fresh demo project. */
 import { execFileSync, spawn } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -113,12 +114,169 @@ export async function createProject(directory) {
   git('commit', '-qm', 'Initial commit');
 }
 
+/** How to stop what is still running. */
+const running = new Set();
+const stopAll = () => running.forEach((stop) => stop());
+// An interrupted run must not leave anything behind: it would block the next one.
+process.once('exit', stopAll);
+for (const signal of ['SIGINT', 'SIGTERM'])
+  process.once(signal, () => {
+    stopAll();
+    process.exit(1);
+  });
+
+/** Starts a program and returns how to stop it, together with everything it started. */
+function start(program, args, env, log) {
+  // On Windows the application's processes would keep an inherited pipe open, and the test
+  // runner would wait for them. A file does no harm.
+  const file = windows ? openSync(join(output, log), 'a') : null;
+  const child = spawn(program, args, {
+    env,
+    stdio: ['ignore', file ?? 'inherit', file ?? 'inherit'],
+    // A process group of its own, which can be stopped as a whole.
+    detached: !windows,
+  });
+  if (file !== null) closeSync(file);
+  const stop = () => {
+    if (!running.delete(stop)) return;
+    try {
+      if (windows)
+        execFileSync('taskkill', ['/T', '/F', '/PID', `${child.pid}`], { stdio: 'ignore' });
+      else process.kill(-child.pid, 'SIGKILL');
+    } catch {
+      // Already gone.
+    }
+  };
+  running.add(stop);
+  return stop;
+}
+
+/** Ends the session. A window that asks about unsaved files must not keep the run alive. */
+const endSession = (driver) =>
+  Promise.race([
+    driver.stop().catch(() => {}),
+    new Promise((done) => setTimeout(done, 5000).unref()),
+  ]);
+
+/** Linux: tauri-driver starts the application and passes on to WebKitWebDriver. */
+async function underTauriDriver({ port, env }) {
+  const native = process.env.KITTYCODE_NATIVE_DRIVER;
+  const stop = start(
+    'tauri-driver',
+    [
+      ...['--port', `${port}`, '--native-port', `${port + 1}`],
+      ...(native ? ['--native-driver', native] : []),
+    ],
+    env,
+    'driver.log',
+  );
+  const driver = new Driver(`http://127.0.0.1:${port}`);
+  await eventually(() => driver.request('GET', '/status'), 'tauri-driver', 15000);
+  return {
+    driver,
+    open: (args) => driver.start({ 'tauri:options': { application: binary, args } }),
+    quit: () => endSession(driver),
+    stop,
+  };
+}
+
+const freePort = () =>
+  new Promise((done, fail) => {
+    const server = createServer().once('error', fail);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => done(port));
+    });
+  });
+
+/**
+ * Windows: Microsoft's driver cannot start this application itself. It turns every argument into
+ * a switch, and it waits for the web view's debugging port in a profile of its own choosing,
+ * while the application names one. So the application is started here, as a user would start it,
+ * and the driver attaches to its web view.
+ */
+async function underEdgeDriver({ port, env, work }) {
+  const stopDriver = start(
+    // Its version has to be the web view's.
+    process.env.KITTYCODE_NATIVE_DRIVER ?? 'msedgedriver',
+    [
+      `--port=${port}`,
+      '--verbose',
+      '--append-log',
+      `--log-path=${join(output, 'msedgedriver.log')}`,
+    ],
+    process.env,
+    'driver.log',
+  );
+  const driver = new Driver(`http://127.0.0.1:${port}`);
+  await eventually(() => driver.request('GET', '/status'), 'msedgedriver', 15000);
+  let stopApplication = () => {};
+  let address;
+  return {
+    driver,
+    async open(args) {
+      const debugging = await freePort();
+      address = `127.0.0.1:${debugging}`;
+      stopApplication = start(
+        binary,
+        args,
+        {
+          ...env,
+          // A profile for this run alone. A web view already running on the same one would
+          // take the application in and ignore the port.
+          WEBVIEW2_USER_DATA_FOLDER: join(work, 'webview'),
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: [
+            `--remote-debugging-port=${debugging}`,
+            // A window behind another one must not slow down.
+            '--disable-background-timer-throttling',
+            '--disable-backgrounding-occluded-windows',
+            '--disable-renderer-backgrounding',
+          ].join(' '),
+        },
+        'app.log',
+      );
+      await eventually(
+        async () => {
+          const targets = await (await fetch(`http://${address}/json/list`)).json();
+          if (!targets.some((t) => t.type === 'page' && !t.url.startsWith('about:')))
+            throw new Error(`it has ${JSON.stringify(targets.map((t) => [t.type, t.url]))}`);
+        },
+        'the window of the application',
+        60000,
+      );
+      await driver.start({
+        browserName: 'webview2',
+        'ms:edgeOptions': { debuggerAddress: address },
+      });
+    },
+    async quit() {
+      await endSession(driver);
+      // The driver only lets go of an application it did not start.
+      stopApplication();
+      // The next start must not meet the web view of this one.
+      await eventually(
+        async () => {
+          const answer = await fetch(`http://${address}/json/version`).catch(() => null);
+          if (answer) throw new Error('it still answers');
+        },
+        'the end of the web view',
+        15000,
+      );
+    },
+    stop() {
+      stopApplication();
+      stopDriver();
+    },
+  };
+}
+
 /**
  * `folders` are opened beside the demo project, as further workspace roots. `settings` are in
  * place before the application starts.
  */
 export async function launch({ port = 4444, folders = [], settings } = {}) {
-  const work = await mkdtemp(join(tmpdir(), 'kittycode-e2e-'));
+  // The long form: Windows hands out a shortened one, which the application would not report.
+  const work = await realpath(await mkdtemp(join(tmpdir(), 'kittycode-e2e-')));
   const project = join(work, 'demo');
   const home = join(work, 'home');
   await createProject(project);
@@ -140,62 +298,30 @@ export async function launch({ port = 4444, folders = [], settings } = {}) {
     }
   await mkdir(output, { recursive: true });
 
-  // Its own process group, so that the driver, the web driver and the app can all be stopped.
-  // Windows needs Microsoft's driver for its web view, which is not always on the PATH.
-  const native = process.env.KITTYCODE_NATIVE_DRIVER;
-  // On Windows the application's processes would keep an inherited pipe open, and the test
-  // runner would wait for them. A file does no harm.
-  const log = windows ? openSync(join(output, 'driver.log'), 'a') : null;
-  const server = spawn(
-    'tauri-driver',
-    [
-      ...['--port', String(port), '--native-port', String(port + 1)],
-      ...(native ? ['--native-driver', native] : []),
-    ],
-    {
-      env: { ...process.env, KITTYCODE_HOME: home },
-      stdio: ['ignore', log ?? 'inherit', log ?? 'inherit'],
-      detached: !windows,
-    },
-  );
-  if (log !== null) closeSync(log);
-  const stopServer = () => {
-    try {
-      if (windows) execFileSync('taskkill', ['/T', '/F', '/PID', String(server.pid)]);
-      else process.kill(-server.pid, 'SIGKILL');
-    } catch {
-      // Already gone.
-    }
-  };
-  // An interrupted run must not leave the driver behind: it would block the next one.
-  process.once('exit', stopServer);
-  for (const signal of ['SIGINT', 'SIGTERM'])
-    process.once(signal, () => {
-      stopServer();
-      process.exit(1);
-    });
-  const driver = new Driver(`http://127.0.0.1:${port}`);
-  const end = Date.now() + 15000;
-  for (;;) {
-    try {
-      await driver.request('GET', '/status');
-      break;
-    } catch (error) {
-      if (Date.now() > end) throw error;
-      await new Promise((r) => setTimeout(r, 100));
-    }
+  const under = windows ? underEdgeDriver : underTauriDriver;
+  const session = await under({ port, work, env: { ...process.env, KITTYCODE_HOME: home } });
+  try {
+    await session.open([project, ...folders.map(([name]) => join(work, name))]);
+  } catch (error) {
+    session.stop();
+    throw error;
   }
-  await driver.start(binary, [project, ...folders.map(([name]) => join(work, name))]);
   return {
-    driver,
+    driver: session.driver,
     project,
     home,
+    /** Ends the application and starts it again, without naming a folder. */
+    async restart() {
+      await session.quit();
+      await session.open([]);
+    },
     async close() {
-      // A window that asks about unsaved files must not keep the test run alive.
-      const patience = new Promise((resolve) => setTimeout(resolve, 5000).unref());
-      await Promise.race([driver.stop().catch(() => {}), patience]);
-      stopServer();
-      await rm(work, { recursive: true, force: true });
+      await session.quit().catch((error) => console.warn(error.message));
+      session.stop();
+      // Windows releases the files of a program a moment after it has ended.
+      await rm(work, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }).catch(
+        (error) => console.warn(`left behind: ${error.message}`),
+      );
     },
   };
 }

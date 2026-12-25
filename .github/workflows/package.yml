@@ -76,13 +76,20 @@ jobs:
           path: |
             KittyCode-windows-x64-setup.exe
             KittyCode-windows-x64-setup.exe.sig
-      # Not yet required to pass: it shows what still differs on Windows.
+      # The language tools the tests use, as on Linux. rust-analyzer also has to work in the
+      # temporary projects outside this folder.
+      - name: Tools for the end-to-end tests
+        shell: bash
+        run: |
+          rustup component add rust-analyzer
+          rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
+          npm install -g typescript-language-server typescript@6 pyright
+          python -m pip install debugpy
       - name: End-to-end tests on the installed application
         continue-on-error: true
         timeout-minutes: 30
         shell: pwsh
         run: |
-          cargo install tauri-driver --locked
           # The driver only works with a web view of its own version, and the machine's driver
           # follows the Edge browser instead. Microsoft publishes one per version.
           $webview = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
@@ -91,28 +98,40 @@ jobs:
           Invoke-WebRequest "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip" `
             -OutFile "$env:RUNNER_TEMP\edgedriver.zip"
           Expand-Archive "$env:RUNNER_TEMP\edgedriver.zip" "$env:RUNNER_TEMP\edgedriver" -Force
-          $driver = "$env:RUNNER_TEMP\edgedriver\msedgedriver.exe"
-          & $driver --version
-          # The same driver, writing down what it does, for when no session can be created.
-          $log = "$PWD\tests\e2e\output\msedgedriver.log"
-          New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
-          "@`"$driver`" --verbose --append-log --log-path=`"$log`" %*" |
-            Set-Content -Encoding ascii "$env:RUNNER_TEMP\msedgedriver.cmd"
-          $env:KITTYCODE_NATIVE_DRIVER = "$env:RUNNER_TEMP\msedgedriver.cmd"
-          # A web view left over from the start test would take over the new one's profile.
-          $left = @(Get-Process msedgewebview2 -ErrorAction SilentlyContinue)
-          "web view processes left over: $($left.Count)"
-          $left | Stop-Process -Force -ErrorAction SilentlyContinue
+          $env:KITTYCODE_NATIVE_DRIVER = "$env:RUNNER_TEMP\edgedriver\msedgedriver.exe"
+          & $env:KITTYCODE_NATIVE_DRIVER --version
+          # The screen of this machine is smaller than the window the application opens.
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Get-Command python, lldb-dap, rust-analyzer, typescript-language-server, pyright-langserver `
+            -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name): $($_.Source)" }
           # One run per file, so that a hanging one does not hide what the others found.
           $failed = @()
-          foreach ($suite in 'workbench', 'search-git', 'windows', 'extensions') {
-            node --test --test-force-exit --test-reporter=spec "tests/e2e/$suite.test.mjs"
-            if ($LASTEXITCODE -ne 0) { $failed += $suite }
+          foreach ($suite in Get-Item tests/e2e/*.test.mjs) {
+            node --test --test-force-exit --test-reporter=spec $suite.FullName
+            if ($LASTEXITCODE -ne 0) { $failed += $suite.BaseName }
           }
           if ($failed) {
-            Get-Content tests/e2e/output/driver.log -Tail 20 -ErrorAction SilentlyContinue
-            Select-String -Path $log -Pattern 'Launching|binary|DevTools|ERROR|SEVERE|exited|crash|user-data|WEBVIEW2' `
-              -ErrorAction SilentlyContinue | Select-Object -First 60 | ForEach-Object { $_.Line }
+            foreach ($log in 'driver.log', 'app.log') {
+              "::group::$log"
+              Get-Content "tests/e2e/output/$log" -Tail 40 -ErrorAction SilentlyContinue
+              '::endgroup::'
+            }
+            '::group::msedgedriver.log, what went wrong'
+            Select-String -Path tests/e2e/output/msedgedriver.log -Pattern 'ERROR|SEVERE|crash' `
+              -ErrorAction SilentlyContinue | Select-Object -Last 40 | ForEach-Object { $_.Line }
+            '::endgroup::'
+            # The pictures are in the artifact too. Here they can be read along with the log.
+            Add-Type -AssemblyName System.Drawing
+            foreach ($picture in Get-Item tests/e2e/output/failed-*.png -ErrorAction SilentlyContinue |
+                Select-Object -First 8) {
+              $image = [Drawing.Image]::FromFile($picture.FullName)
+              $jpeg = "$env:RUNNER_TEMP\$($picture.BaseName).jpg"
+              $image.Save($jpeg, [Drawing.Imaging.ImageFormat]::Jpeg)
+              $image.Dispose()
+              "::group::$($picture.Name), as base64"
+              [Convert]::ToBase64String([IO.File]::ReadAllBytes($jpeg), 'InsertLineBreaks')
+              '::endgroup::'
+            }
             throw "failed: $($failed -join ', ')"
           }
       - uses: actions/upload-artifact@v4

@@ -49,83 +49,78 @@ const shows = (what, check) =>
     throw new Error(`${error.message}; last: ${JSON.stringify(activities.at(-1))}`);
   });
 
-describe(
-  'Discord presence',
-  { concurrency: false, skip: process.platform !== 'linux' && 'needs a Unix socket' },
-  () => {
-    before(async () => {
-      runtime = await mkdtemp(join(tmpdir(), 'kittycode-discord-'));
-      discord = createServer(serve);
-      await new Promise((done) => discord.listen(join(runtime, 'discord-ipc-0'), done));
-      // The first place the application looks, so a real Discord is never touched.
-      process.env.XDG_RUNTIME_DIR = runtime;
-      app = await launch({ settings: { 'privacy.discordApplicationId': APPLICATION } });
-      driver = app.driver;
-      await driver.waitForSelector('.dialog');
-      await driver.click('.dialog button', 'Trust folder');
-    });
-    after(async () => {
-      await app?.close();
-      discord?.close();
-      await rm(runtime, { recursive: true, force: true });
-    });
+describe('Discord presence', { concurrency: false }, () => {
+  before(async () => {
+    runtime = await mkdtemp(join(tmpdir(), 'kittycode-discord-'));
+    discord = createServer(serve);
+    // The first place the application looks, so a real Discord is never touched. Windows has
+    // one name for it, which a running Discord holds: the tests then fail here.
+    const address =
+      process.platform === 'win32'
+        ? String.raw`\\?\pipe\discord-ipc-0`
+        : join(runtime, 'discord-ipc-0');
+    await new Promise((done, fail) => discord.once('error', fail).listen(address, done));
+    process.env.XDG_RUNTIME_DIR = runtime;
+    app = await launch({ settings: { 'privacy.discordApplicationId': APPLICATION } });
+    driver = app.driver;
+    await driver.waitForSelector('.dialog');
+    await driver.click('.dialog button', 'Trust folder');
+  });
+  after(async () => {
+    await app?.close();
+    discord?.close();
+    await rm(runtime, { recursive: true, force: true });
+  });
 
-    const openSettings = async (category) => {
-      await driver.press(Key.Control, ',');
-      await driver.waitForSelector('.settings-page');
-      await driver.click('.settings-page nav button', category);
-    };
-    /** Switches a setting, then goes back to the file, whose report must show the change. */
-    const toggle = async (key) => {
-      await openSettings('Privacy');
-      await driver.click(`[id="setting-${key}"]`);
-    };
-    const backToFile = () => driver.click('.tab-title', 'main.rs');
+  const openSettings = async (category) => {
+    await driver.press(Key.Control, ',');
+    await driver.waitForSelector('.settings-page');
+    await driver.click('.settings-page nav button', category);
+  };
+  /** Switches a setting, then goes back to the file, whose report must show the change. */
+  const toggle = async (key) => {
+    await openSettings('Privacy');
+    await driver.click(`[id="setting-${key}"]`);
+  };
+  const backToFile = () => driver.click('.tab-title', 'main.rs');
 
-    it('announces the folder before a file is open', async () => {
-      await shows('the folder', (activity) => {
-        assert.equal(activity.details, 'No file open');
-        assert.equal(activity.state, 'In demo');
-      });
-      assert.equal(applicationId, APPLICATION);
-    });
-
-    it('follows the file and the line, with the logo and the download button', async () => {
-      await driver.click('.tree-row', 'src');
-      await driver.click('.tree-row', 'main.rs');
-      await shows('the file', (activity) => assert.match(activity.details, /^Line 1 of \d+$/));
-      await driver.click('.view-line', 'fn main');
-      await shows('the line', (activity) => assert.match(activity.details, /^Line 17 of \d+$/));
-      const activity = activities.at(-1);
+  it('announces the folder before a file is open', async () => {
+    await shows('the folder', (activity) => {
+      assert.equal(activity.details, 'No file open');
       assert.equal(activity.state, 'In demo');
-      assert.equal(activity.assets.large_text, 'Rust');
-      assert.equal(
-        activity.assets.large_image,
-        'https://kittycode.dev/discord/glass-pink/rust.png',
-      );
-      assert.deepEqual(activity.buttons, [{ label: 'Download now', url: 'https://kittycode.dev' }]);
-      // Neither the file's name nor any path leaves the application.
-      assert.doesNotMatch(JSON.stringify(activity), /main\.rs|kittycode-e2e/);
     });
+    assert.equal(applicationId, APPLICATION);
+  });
 
-    it('uses the logos of the chosen theme', async () => {
-      await openSettings('Themes');
-      await driver.click('.theme-card[data-theme-id="midnight"]');
-      await backToFile();
-      await shows('the theme', (activity) =>
-        assert.equal(
-          activity.assets.large_image,
-          'https://kittycode.dev/discord/midnight/rust.png',
-        ),
-      );
-    });
+  it('follows the file and the line, with the logo and the download button', async () => {
+    await driver.click('.tree-row', 'src');
+    await driver.click('.tree-row', 'main.rs');
+    await shows('the file', (activity) => assert.match(activity.details, /^Line 1 of \d+$/));
+    await driver.click('.view-line', 'fn main');
+    await shows('the line', (activity) => assert.match(activity.details, /^Line 17 of \d+$/));
+    const activity = activities.at(-1);
+    assert.equal(activity.state, 'In demo');
+    assert.equal(activity.assets.large_text, 'Rust');
+    assert.equal(activity.assets.large_image, 'https://kittycode.dev/discord/glass-pink/rust.png');
+    assert.deepEqual(activity.buttons, [{ label: 'Download now', url: 'https://kittycode.dev' }]);
+    // Neither the file's name nor any path leaves the application.
+    assert.doesNotMatch(JSON.stringify(activity), /main\.rs|kittycode-e2e/);
+  });
 
-    it('can leave the folder out, and be switched off', async () => {
-      await toggle('privacy.discordFolderName');
-      await backToFile();
-      await shows('no folder', (activity) => assert.equal(activity.state, undefined));
-      await toggle('privacy.discordPresence');
-      await shows('nothing', (activity) => assert.equal(activity, null));
-    });
-  },
-);
+  it('uses the logos of the chosen theme', async () => {
+    await openSettings('Themes');
+    await driver.click('.theme-card[data-theme-id="midnight"]');
+    await backToFile();
+    await shows('the theme', (activity) =>
+      assert.equal(activity.assets.large_image, 'https://kittycode.dev/discord/midnight/rust.png'),
+    );
+  });
+
+  it('can leave the folder out, and be switched off', async () => {
+    await toggle('privacy.discordFolderName');
+    await backToFile();
+    await shows('no folder', (activity) => assert.equal(activity.state, undefined));
+    await toggle('privacy.discordPresence');
+    await shows('nothing', (activity) => assert.equal(activity, null));
+  });
+});

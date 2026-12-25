@@ -1,4 +1,4 @@
-/** A minimal W3C WebDriver client, enough to drive the app through tauri-driver. */
+/** A minimal W3C WebDriver client, enough to drive the app. */
 import { writeFile } from 'node:fs/promises';
 
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
@@ -50,10 +50,8 @@ export class Driver {
     return value;
   }
 
-  async start(application, args = []) {
-    const value = await this.request('POST', '/session', {
-      capabilities: { alwaysMatch: { 'tauri:options': { application, args } } },
-    });
+  async start(alwaysMatch) {
+    const value = await this.request('POST', '/session', { capabilities: { alwaysMatch } });
     this.session = value.sessionId;
   }
 

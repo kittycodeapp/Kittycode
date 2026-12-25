@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { binary, eventually, launch, output } from './harness.mjs';
+import { eventually, launch, output } from './harness.mjs';
 import { Key } from './webdriver.mjs';
 
 let app;
@@ -123,8 +123,7 @@ describe('saving, moving and coming back', () => {
     // The layout is written shortly after the last change.
     await new Promise((resolve) => setTimeout(resolve, 1200));
 
-    await driver.stop();
-    await driver.start(binary, []);
+    await app.restart();
     await driver.waitForSelector('.activity-item[data-view="problems"]', 30000);
     await driver.waitFor(
       `return [...document.querySelectorAll('.tree-row')].some((r) => r.textContent.includes('README.md'))`,

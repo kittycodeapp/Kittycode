@@ -15,8 +15,13 @@ const exists = (name) =>
     () => true,
     () => false,
   );
+// Windows ends lines its own way, and its Command Prompt, which npm uses, keeps the space
+// before a `>`.
 const written = (name, expected) =>
-  eventually(async () => assert.equal(await readFile(inProject(name), 'utf8'), expected), name);
+  eventually(async () => {
+    const text = await readFile(inProject(name), 'utf8');
+    assert.equal(text.replace(/ ?\r\n/g, '\n'), expected);
+  }, name);
 
 const has = (selector, text) =>
   driver.waitFor(
@@ -78,7 +83,13 @@ describe('tasks', () => {
             command: 'echo built > built.txt',
             group: { kind: 'build', isDefault: true },
           },
-          { label: 'Quoting', command: "printf '%s\\n' > quoted.txt", args: ['two words', '$(x)'] },
+          {
+            label: 'Quoting',
+            command: "printf '%s\\n' > quoted.txt",
+            // PowerShell has no printf. This too writes each argument on a line of its own.
+            windows: { command: 'Write-Output > quoted.txt' },
+            args: ['two words', '$(x)'],
+          },
           { label: 'Prepare', command: 'echo ready > prepared.txt' },
         ],
       }),
