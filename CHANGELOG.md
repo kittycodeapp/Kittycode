@@ -20,9 +20,11 @@ First version, not published yet.
 - Windows support: PowerShell, Command Prompt and Git Bash in the terminal, and an installer
   wizard.
 - AppImage for Linux and separate disk images for Apple silicon and Intel Macs.
+- A project website with a download for the visitor's system and a demo of the interface in the
+  browser.
 - Extensions in sandboxed workers with declared permissions.
 - Workspace trust.
 
 ### Known limitations
 
-See [docs/status.md](docs/status.md). macOS builds have not been run.
+See [docs/status.md](docs/status.md). Nobody has used it on a real Windows PC or Mac yet.

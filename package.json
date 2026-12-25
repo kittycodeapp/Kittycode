@@ -3,15 +3,17 @@
   "private": true,
   "license": "MIT",
   "workspaces": [
-    "frontend"
+    "frontend",
+    "website"
   ],
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "lint": "npm run lint -w frontend && prettier --check tests/e2e scripts examples && node scripts/licenses.mjs --check",
-    "format": "npm run format -w frontend && prettier --write tests/e2e scripts examples",
+    "lint": "npm run lint -w frontend && prettier --check tests/e2e scripts examples website && npm run typecheck -w website && node scripts/licenses.mjs --check",
+    "format": "npm run format -w frontend && prettier --write tests/e2e scripts examples website",
     "typecheck": "npm run typecheck -w frontend",
-    "test": "npm run test -w frontend && cargo test"
+    "test": "npm run test -w frontend && npm run test -w website && cargo test",
+    "build:site": "npm run build -w website"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1"

@@ -10,9 +10,10 @@
 
 ![Purrsmith with the Glass Pink theme](assets/screenshots/glass-pink.png)
 
-> **Status: early (0.1.0).** Purrsmith is developed and tested on **Linux**. It is designed for
-> macOS, but **no macOS build has been run yet**. Treat macOS as untested until this line
-> disappears.
+> **Status: early (0.1.0), nothing released yet.** Developed and tested on **Linux**. The
+> installers for Windows, macOS (Intel) and Linux were built and started once on GitHub's
+> machines; nobody has used Purrsmith on a real Windows PC or Mac yet. Details:
+> [docs/status.md](docs/status.md).
 
 ## What it does
 
@@ -48,12 +49,25 @@ The screenshots are taken on Linux. Window decorations and font rendering differ
 
 ## Install
 
-There are no published releases yet. Build it from source.
+There are no published releases yet. Once there are, each one has these files:
+
+| System | File | How |
+| --- | --- | --- |
+| Windows 10 and 11 | `Purrsmith-windows-x64-setup.exe` | An installer wizard: license, folder, install |
+| macOS 13.3 or newer | `Purrsmith-macos-arm64.dmg` or `-x64.dmg` | Drag Purrsmith into Applications |
+| Linux | `Purrsmith-linux-x86_64.AppImage` or `-amd64.deb` | Make it executable, or `apt install` it |
+
+The builds are **not signed with a paid certificate**, so the system warns at the first start.
+Windows: *More info*, then *Run anyway*. macOS: *System Settings → Privacy & Security → Open
+Anyway*. Do not turn SmartScreen or Gatekeeper off.
+
+To build it yourself:
 
 ### Requirements
 
 - Rust through [rustup](https://rustup.rs), which installs the version named in `rust-toolchain.toml`
 - Node.js 22 or newer
+- **Windows:** the Microsoft C++ Build Tools and WebView2 (part of Windows 11)
 - **macOS 13.3 or newer** with Xcode Command Line Tools (`xcode-select --install`). The interface
   needs the WebKit of Safari 16.4; this minimum is derived from that and has not been tried.
 - **Linux (Debian, Ubuntu):**
@@ -81,9 +95,6 @@ The application is written to `target/release/bundle/`. To run it while developi
 ```bash
 npm run dev
 ```
-
-macOS builds are signed ad hoc and **not notarized**. A build you make yourself runs; a build
-downloaded from somewhere else is stopped by Gatekeeper. Do not turn Gatekeeper off.
 
 ### Tools Purrsmith uses when they are installed
 
@@ -129,9 +140,27 @@ Linux. The full table is in [docs/status.md](docs/status.md).
 
 **Present but not verified**
 
-- Everything on macOS: the menu bar, keyboard behaviour, the app bundle, signing.
-- The GitHub workflows in `.github/`, which have never run.
-- The Rust code type checks for Apple silicon Macs, but nothing was linked or run there.
+- Using the app on macOS and Windows: menu bar, keyboard, terminal, debugger. There the
+  installers were only installed and started by a script.
+- The Apple silicon build.
+- The release and website workflows, which have never run.
+
+## Website
+
+`website/` is the project page in English and German. It offers the download that fits the
+visitor's computer and runs the real interface in the browser on a made-up project
+(`frontend/src/demo/`): files, Git and the shell there are imitations in memory, so nothing
+touches the visitor's computer.
+
+```bash
+npm run build:site
+```
+
+```bash
+npm run preview -w website
+```
+
+The `Website` workflow puts it on GitHub Pages when it is started by hand.
 
 ## Documentation
 

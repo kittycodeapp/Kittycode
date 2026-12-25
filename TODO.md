@@ -1,6 +1,6 @@
 # TODO
 
-Stand: 24.12.2026. Details zum Prüfstand jeder Funktion stehen in [docs/status.md](docs/status.md).
+Stand: 25.12.2026. Details zum Prüfstand jeder Funktion stehen in [docs/status.md](docs/status.md).
 
 ## Erledigt
 
@@ -11,6 +11,8 @@ Stand: 24.12.2026. Details zum Prüfstand jeder Funktion stehen in [docs/status.
 - [x] Extension-System mit Rechten
 - [x] Branding, README, Doku, CI-Workflows, Vorlagen
 - [x] End-to-End-Tests der echten App (Linux), Messwerte
+- [x] Installer: Windows-Setup, `.dmg`, AppImage, `.deb` (von der CI gebaut)
+- [x] Website mit Download-Erkennung und Demo im Browser
 
 ## Offen: braucht einen Mac
 
@@ -23,11 +25,23 @@ Stand: 24.12.2026. Details zum Prüfstand jeder Funktion stehen in [docs/status.
 - [ ] Speicher und Startzeit messen
 - [ ] Command Palette: tritt der leere Kasten (docs/status.md) auf echter Grafik auf?
 
-## Offen: braucht ein GitHub-Repository
+## Offen: Windows
 
-- [ ] Workflows erstmals laufen lassen
+- [ ] Unit-Tests auf Windows vollständig grün
+- [ ] End-to-End-Tests auf Windows grün, dann `continue-on-error` in `package.yml` entfernen
+- [ ] Installer und App an einem echten Windows-PC durchklicken
+
+## Offen: Veröffentlichen (braucht die Freigabe des Eigentümers)
+
+- [ ] Release `v0.1.0` erstellen und veröffentlichen
+- [ ] GitHub Pages einschalten und den Workflow `Website` starten
 - [ ] Private Kontaktadresse in CODE_OF_CONDUCT.md eintragen
 - [ ] Privates Melden von Sicherheitslücken aktivieren
+
+## Offen: Sonstiges
+
+- [ ] Warum braucht die App auf der Linux-CI ohne Desktop rund 30 s bis zur Bedienbarkeit?
+- [ ] DOMPurify in Monaco: Meldung von `npm audit` beobachten, Monaco aktualisieren, sobald möglich
 
 ## Offen: Design
 

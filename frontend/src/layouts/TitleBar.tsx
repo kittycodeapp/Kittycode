@@ -10,7 +10,7 @@ export function TitleBar({ mac }: { mac: boolean }) {
   return (
     <header className={`title-bar${mac ? ' mac' : ''}`} data-tauri-drag-region>
       <div className="brand" data-tauri-drag-region>
-        <img src="/favicon.svg" alt="" width={18} height={18} />
+        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={18} height={18} />
         <span>purrsmith</span>
       </div>
       <button

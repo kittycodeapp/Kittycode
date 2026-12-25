@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Purrsmith is a free, open source IDE for Windows, macOS and Linux. Try it in your browser."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Purrsmith, the code editor that purrs</title>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#">
+        <img src="./favicon.svg" alt="" width="30" height="30" />
+        <span>purrsmith</span>
+      </a>
+      <nav>
+        <a href="#demo" data-i18n="nav.demo">Demo</a>
+        <a href="#themes" data-i18n="nav.themes">Themes</a>
+        <a href="#languages" data-i18n="nav.languages">Languages</a>
+        <a href="#install" data-i18n="nav.install">Install</a>
+      </nav>
+      <div class="top-actions">
+        <button type="button" id="language" class="quiet" data-i18n="nav.other">Deutsch</button>
+        <a class="quiet" href="https://github.com/realryz/purrsmith">GitHub</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="demo">
+        <div class="pitch">
+          <h1 data-i18n="hero.title">The code editor that purrs.</h1>
+          <p class="lead" data-i18n="hero.text">
+            Purrsmith is a free, open source IDE for Windows, macOS and Linux, with a terminal, Git,
+            a debugger and ten themes.
+          </p>
+          <div class="actions">
+            <div class="get"></div>
+            <button type="button" id="try" class="button secondary" data-i18n="hero.try">
+              Try it in your browser
+            </button>
+          </div>
+          <p class="note get-note" aria-live="polite"></p>
+          <p class="note" data-i18n="hero.fine">MIT license. No account, no telemetry.</p>
+        </div>
+
+        <div class="stage">
+          <svg id="cat" viewBox="160 200 704 468" aria-hidden="true">
+            <path
+              class="head"
+              d="M262 330 Q262 246 336 284 L428 352 Q470 340 512 340 Q554 340 596 352 L688 284 Q762 246 762 330 L762 470 Q790 520 790 580 C790 710 668 786 512 786 C356 786 234 710 234 580 Q234 520 262 470 Z"
+            />
+            <path class="ear" d="M302 338 Q302 318 320 328 L372 368 Q334 392 302 430 Z" />
+            <path class="ear" d="M722 338 Q722 318 704 328 L652 368 Q690 392 722 430 Z" />
+            <g class="eyes">
+              <g class="eye"><path d="M370 462 H430 M400 462 V562 M370 562 H430" /></g>
+              <g class="eye"><path d="M594 462 H654 M624 462 V562 M594 562 H654" /></g>
+            </g>
+            <path class="nose" d="M486 582 Q512 572 538 582 Q534 604 512 616 Q490 604 486 582 Z" />
+            <path
+              class="mouth"
+              d="M512 616 C512 652 470 664 450 636 M512 616 C512 652 554 664 574 636"
+            />
+            <path
+              class="whiskers"
+              d="M180 566 L290 582 M188 634 L294 620 M844 566 L734 582 M836 634 L730 620"
+            />
+            <path
+              class="spark"
+              d="M806 216 Q816 262 862 272 Q816 282 806 328 Q796 282 750 272 Q796 262 806 216 Z"
+            />
+          </svg>
+          <svg class="paws" viewBox="0 0 220 60" aria-hidden="true">
+            <path
+              d="M14 30 Q14 6 40 6 Q66 6 66 30 Q66 52 40 52 Q14 52 14 30 Z M31 52 V36 M49 52 V36"
+            />
+            <path
+              d="M154 30 Q154 6 180 6 Q206 6 206 30 Q206 52 180 52 Q154 52 154 30 Z M171 52 V36 M189 52 V36"
+            />
+          </svg>
+          <div class="window">
+            <div id="screen" class="screen">
+              <img id="poster" width="1360" height="860" alt="" />
+              <button type="button" id="start" class="button" data-i18n="demo.start">
+                Start the demo
+              </button>
+              <p class="small-screen" data-i18n="demo.small">
+                The demo needs a wider screen. Open this page on a computer.
+              </p>
+            </div>
+          </div>
+          <div class="about-demo">
+            <div>
+              <p data-i18n="demo.can"></p>
+              <p data-i18n="demo.cannot"></p>
+              <p class="note" data-i18n="demo.keys"></p>
+            </div>
+            <button type="button" id="full" class="quiet" data-i18n="demo.full" hidden>
+              Full screen
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="themes">
+        <h2 data-i18n="themes.title">Ten themes. Pick one and the page follows.</h2>
+        <div id="swatches" class="swatches" role="radiogroup" aria-label="Theme"></div>
+      </section>
+
+      <section id="languages">
+        <h2 data-i18n="languages.title">Not only Rust</h2>
+        <p data-i18n="languages.text"></p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="languages.language">Language</th>
+                <th scope="col" data-i18n="languages.colors">Colors</th>
+                <th scope="col" data-i18n="languages.completion">Completion and errors</th>
+                <th scope="col" data-i18n="languages.debugging">Debugging</th>
+              </tr>
+            </thead>
+            <tbody id="table"></tbody>
+          </table>
+        </div>
+        <p class="note" data-i18n="languages.tested"></p>
+      </section>
+
+      <section id="inside">
+        <h2 data-i18n="inside.title">What is in it</h2>
+        <dl>
+          <div>
+            <dt data-i18n="inside.terminal">Terminal</dt>
+            <dd data-i18n="inside.terminal.text"></dd>
+          </div>
+          <div>
+            <dt data-i18n="inside.git">Git</dt>
+            <dd data-i18n="inside.git.text"></dd>
+          </div>
+          <div>
+            <dt data-i18n="inside.keys">Keyboard</dt>
+            <dd data-i18n="inside.keys.text"></dd>
+          </div>
+          <div>
+            <dt data-i18n="inside.tasks">Tasks</dt>
+            <dd data-i18n="inside.tasks.text"></dd>
+          </div>
+          <div>
+            <dt data-i18n="inside.extensions">Extensions</dt>
+            <dd data-i18n="inside.extensions.text"></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="install">
+        <h2 data-i18n="install.title">Installing it</h2>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-system="windows">Windows</button>
+          <button type="button" role="tab" data-system="mac">macOS</button>
+          <button type="button" role="tab" data-system="linux">Linux</button>
+        </div>
+        <ol data-steps="windows">
+          <li data-i18n="install.windows.1"></li>
+          <li data-i18n="install.windows.2"></li>
+          <li data-i18n="install.windows.3"></li>
+        </ol>
+        <ol data-steps="mac">
+          <li data-i18n="install.mac.1"></li>
+          <li data-i18n="install.mac.2"></li>
+          <li data-i18n="install.mac.3"></li>
+        </ol>
+        <ol data-steps="linux">
+          <li data-i18n="install.linux.1"></li>
+          <li data-i18n="install.linux.2"></li>
+          <li data-i18n="install.linux.3"></li>
+        </ol>
+        <p class="note" data-i18n="install.needs"></p>
+        <div class="get"></div>
+      </section>
+
+      <section id="faq">
+        <h2 data-i18n="faq.title">Good to know</h2>
+        <details>
+          <summary data-i18n="faq.finished.q"></summary>
+          <p data-i18n="faq.finished.a"></p>
+        </details>
+        <details>
+          <summary data-i18n="faq.warning.q"></summary>
+          <p data-i18n="faq.warning.a"></p>
+        </details>
+        <details>
+          <summary data-i18n="faq.data.q"></summary>
+          <p data-i18n="faq.data.a"></p>
+        </details>
+        <details>
+          <summary data-i18n="faq.vscode.q"></summary>
+          <p data-i18n="faq.vscode.a"></p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <nav>
+        <a href="https://github.com/realryz/purrsmith" data-i18n="foot.source">Source code</a>
+        <a href="https://github.com/realryz/purrsmith/issues" data-i18n="foot.bug">Report a bug</a>
+        <a href="https://github.com/realryz/purrsmith/blob/main/LICENSE" data-i18n="foot.license"
+          >MIT license</a
+        >
+      </nav>
+      <p class="wordmark" aria-hidden="true">purrsmith</p>
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

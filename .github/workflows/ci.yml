@@ -51,6 +51,8 @@ jobs:
       - run: cargo test --workspace
       - run: npm run lint
       - run: npm test -w frontend
+      - run: npm test -w website
+      - run: npm run build:site
       - name: End-to-end tests
         run: |
           npx tauri build --debug --no-bundle
@@ -80,13 +82,20 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # As in the Linux job: the tests run rust-analyzer outside this folder.
       - name: Rust
-        run: rustup toolchain install
+        shell: bash
+        run: |
+          rustup toolchain install
+          rustup component add rust-analyzer
+          rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       - run: npm ci
       - run: npm run build -w frontend
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+      # Show every failure at once: these systems cannot be tried on a developer machine here.
+      - run: cargo test --workspace --no-fail-fast
       - run: npm test -w frontend
+        if: ${{ !cancelled() }}
 
   packages:
     name: Installers

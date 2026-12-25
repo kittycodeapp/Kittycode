@@ -136,7 +136,9 @@ export async function launch({ port = 4444, folders = [] } = {}) {
     ],
     {
       env: { ...process.env, PURRSMITH_HOME: home },
-      stdio: ['ignore', 'inherit', 'inherit'],
+      // On Windows the application's processes would keep an inherited pipe open, and the test
+      // runner would wait for them.
+      stdio: windows ? 'ignore' : ['ignore', 'inherit', 'inherit'],
       detached: !windows,
     },
   );

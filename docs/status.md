@@ -1,13 +1,13 @@
 # Status
 
-What exists, and how it was checked. State of 24 December 2026.
+What exists, and how it was checked. State of 25 December 2026.
 
 - **App** — an end-to-end test drives the real application (Linux).
 - **Test** — a unit or integration test covers the logic, not the interface.
 - **Untested** — implemented, but nothing automated checks it.
 - **Missing** — not there.
 
-Nothing on this page has been checked on macOS.
+Unless the platform table says otherwise, everything was checked on Linux only.
 
 ## Editor and workbench
 
@@ -77,13 +77,32 @@ start-up code is running then. The view says so; continue and pause again.
 
 ## Platform
 
+"CI" is GitHub's own machines, without a person looking at the screen.
+
 | Feature | State |
 | --- | --- |
-| Linux build from source | Checked |
-| macOS: Rust code type checks and passes Clippy for Apple silicon | Checked (nothing linked or run) |
-| macOS build, menu bar, signing, `.dmg` | Untested |
-| Linux `.deb` package | App |
-| Windows | Missing (not a goal yet) |
+| Linux: build from source, all checks, end-to-end tests | Checked, here and in CI |
+| Linux `.deb` and AppImage: install, start | Checked in CI |
+| Windows installer: build, silent install, start, uninstall | Checked in CI |
+| Windows: unit tests | Not finished: one test failed and stopped the run |
+| Windows: end-to-end tests | Not passing: the extension tests failed, the run then hung |
+| Windows installer wizard, clicked through by a person | Untested |
+| macOS Intel: build, `.dmg`, ad-hoc signature, start | Checked in CI |
+| macOS Apple silicon: build | Untested (Clippy passed; CI had no machine for it) |
+| macOS menu bar, keyboard, terminal, debugger | Untested |
+
+On CI's Linux machine, which has no desktop, the installed packages needed about 30 seconds
+until usable; on the development machine it takes 2. The cause has not been looked into.
+
+## Website
+
+| Feature | State |
+| --- | --- |
+| Detects Windows, macOS, Linux, phones and tablets | Test, with the names browsers give |
+| Demo: edit, save, search, diff, commit, terminal, themes | Checked in Chromium by script |
+| Demo: open and run a script | Checked in WebKit, the engine of Safari |
+| Firefox, real Safari, real phones | Untested |
+| Online on GitHub Pages | Not yet |
 
 ## Seen, not reproduced
 

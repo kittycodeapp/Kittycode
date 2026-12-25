@@ -57,7 +57,7 @@ fn refuses_to_overwrite_external_changes() {
 #[test]
 fn binary_and_invalid_utf8_are_not_opened() {
     let dir = tempfile::tempdir().unwrap();
-    for (name, bytes) in [("nul", &b"a\0b"[..]), ("latin1", &b"caf\xE9"[..])] {
+    for (name, bytes) in [("zero-byte", &b"a\0b"[..]), ("latin1", &b"caf\xE9"[..])] {
         let path = dir.path().join(name);
         fs::write(&path, bytes).unwrap();
         assert!(matches!(read_text(&path), Err(FsError::Binary)), "{name}");

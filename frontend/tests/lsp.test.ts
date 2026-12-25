@@ -12,6 +12,8 @@ import { processTransport } from './helpers/process-transport';
 const installed = (program: string) => {
   try {
     execFileSync('which', [program], { stdio: 'ignore' });
+    // rustup puts a stand-in on the PATH that fails when the component is not installed.
+    if (program === 'rust-analyzer') execFileSync(program, ['--version'], { stdio: 'ignore' });
     return true;
   } catch {
     return false;

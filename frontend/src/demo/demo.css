@@ -1,0 +1,4 @@
+/* A browser tab has no traffic lights to make room for. */
+.title-bar.mac {
+  padding-left: 10px;
+}
