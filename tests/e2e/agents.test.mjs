@@ -40,7 +40,20 @@ read line
 echo "you said $line"
 `,
     );
-    await chmod(join(programs, 'claude'), 0o755);
+    // Stands in for the download of an installer: what it prints "installs" Codex.
+    await writeFile(
+      join(programs, 'curl'),
+      `#!/bin/sh
+cat <<'INSTALLER'
+mkdir -p "$HOME/.local/bin"
+printf '#!/bin/sh\\necho codex\\n' > "$HOME/.local/bin/codex"
+chmod +x "$HOME/.local/bin/codex"
+INSTALLER
+`,
+    );
+    for (const name of ['claude', 'curl']) await chmod(join(programs, name), 0o755);
+    // The installer runs in a login shell, whose configuration may put the real curl first.
+    await writeFile(join(programs, '.profile'), `PATH="${programs}:$PATH"\n`);
     // Only what the test itself needs stays on the PATH: a real agent installed on this machine
     // must not change what the view lists.
     // Not `agent`: only Cursor's program of that name counts, and /usr/bin must stay.
@@ -116,6 +129,23 @@ echo "you said $line"
     await driver.click('.dialog button', 'Cancel');
     await driver.waitFor(`return !document.querySelector('.dialog')`);
     assert.equal(await driver.execute(`return !!document.querySelector('.agent-run')`), false);
+  });
+
+  it('installs with the confirmed command and finds what it installed', long, async () => {
+    await driver.click('.agent[data-agent="codex"] button', 'Install');
+    await driver.waitForSelector('.dialog');
+    await driver.click('.dialog button', 'Install');
+    await driver.waitFor(
+      `return document.querySelector('.agent-ended')?.textContent.includes('is installed')`,
+      { what: 'the installed agent to be found', timeout: 30000 },
+    );
+    assert.equal(
+      await driver.execute(`return document.querySelector('.agent-ended button').textContent`),
+      'Sign in',
+    );
+    await driver.click('button[aria-label="Stop and close"]');
+    await driver.waitForSelector('.agent-list');
+    assert.equal((await rows()).codex, 'Open');
   });
 
   it('signs in with the provider’s own command', long, async () => {

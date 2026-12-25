@@ -91,13 +91,24 @@ export const AGENTS: Agent[] = [
 
 export const agent = (id: AgentId): Agent => AGENTS.find((entry) => entry.id === id)!;
 
+const quote = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
+
 /**
- * A line for the shell that runs the program found at `program`. Its full path is used: on
- * Windows the bare name would pick a `.ps1` file first, which PowerShell may refuse to run.
+ * A line for the shell that runs the program found at `program`, by its full path.
+ *
+ * On Unix it runs in a login shell, whose configuration may set `PATH` anew. The folders the
+ * program was found in are put in front again: an agent installed with npm needs the `node`
+ * beside it. On Windows the bare name would pick a `.ps1` file first, which PowerShell may
+ * refuse to run, and the terminal's `PATH` is kept as it is given.
  */
-export function commandLine(program: string, args: string[], windows: boolean): string {
-  const quoted = windows
-    ? `& '${program.replaceAll("'", "''")}'`
-    : `'${program.replaceAll("'", `'\\''`)}'`;
-  return [quoted, ...args].join(' ');
+export function commandLine(
+  program: string,
+  args: string[],
+  windows: boolean,
+  path: string,
+): string {
+  const run = windows
+    ? [`& '${program.replaceAll("'", "''")}'`]
+    : [`/usr/bin/env PATH=${quote(path)}:"$PATH"`, quote(program)];
+  return [...run, ...args].join(' ');
 }

@@ -73,8 +73,9 @@ async function start(id: AgentId, task: Task, command: string, cwd: string): Pro
     const run = useAgents.getState().runs[id];
     // Stopped or replaced meanwhile.
     if (run?.session !== started) return;
-    change(id, { ...run, exit: code });
+    // Before the run is marked as over, so that the view knows the looking has begun.
     if (task === 'install' && code === 0) void detect(true);
+    change(id, { ...run, exit: code });
   };
   const session = await createSession({
     command,
@@ -99,7 +100,8 @@ export async function work(id: AgentId): Promise<void> {
   const root = useWorkspace.getState().roots[0];
   if (!root) return notify('Open a folder first: the agent works in it.', 'info');
   if (!(await requestTrust())) return;
-  await start(id, 'work', commandLine(program, [], os() === 'windows'), root);
+  const { path } = useAgents.getState().found!;
+  await start(id, 'work', commandLine(program, [], os() === 'windows', path), root);
 }
 
 export async function signIn(id: AgentId): Promise<void> {
@@ -108,7 +110,8 @@ export async function signIn(id: AgentId): Promise<void> {
   const args = agent(id).signIn;
   if (!program || !args) return;
   // Not in the project's folder: signing in has no business with its files.
-  await start(id, 'signIn', commandLine(program, args, os() === 'windows'), found.home);
+  const line = commandLine(program, args, os() === 'windows', found.path);
+  await start(id, 'signIn', line, found.home);
 }
 
 export async function install(id: AgentId): Promise<void> {

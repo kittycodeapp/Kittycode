@@ -4,10 +4,10 @@ import { mergeLayout } from '../src/state/layout';
 
 describe('the agents', () => {
   it('quotes the program for each shell', () => {
-    expect(commandLine("/home/o'brien/bin/claude", ['auth', 'login'], false)).toBe(
-      `'/home/o'\\''brien/bin/claude' auth login`,
+    expect(commandLine("/home/o'brien/bin/claude", ['auth', 'login'], false, '/a b:/c')).toBe(
+      `/usr/bin/env PATH='/a b:/c':"$PATH" '/home/o'\\''brien/bin/claude' auth login`,
     );
-    expect(commandLine("C:\\Users\\O'Brien\\npm\\codex.cmd", ['login'], true)).toBe(
+    expect(commandLine("C:\\Users\\O'Brien\\npm\\codex.cmd", ['login'], true, 'C:\\x')).toBe(
       `& 'C:\\Users\\O''Brien\\npm\\codex.cmd' login`,
     );
   });

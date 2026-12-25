@@ -96,12 +96,18 @@ function AgentTerminal({ session }: { session: Session }) {
 /** What to do once the program in the terminal has ended. */
 function Ended({ of, run }: { of: Agent; run: Run }) {
   const program = useAgents((s) => s.found?.programs[of.id]);
+  const checking = useAgents((s) => s.checking);
   const worked = run.exit === 0;
+  const installed = !worked
+    ? 'The installer did not finish. The terminal says why.'
+    : checking
+      ? 'Looking for the program…'
+      : program
+        ? `${of.name} is installed.`
+        : 'The installer ended, but the program was not found. The terminal says what happened.';
   const message =
     run.task === 'install'
-      ? worked && program
-        ? `${of.name} is installed.`
-        : 'The installer did not finish. The terminal says why.'
+      ? installed
       : run.task === 'signIn'
         ? worked
           ? 'You are signed in.'
