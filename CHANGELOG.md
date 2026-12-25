@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 - "Add to KittyCode": a link from the marketplace opens KittyCode, shows what the extension may do
   and installs it once you agree.
 - Four extensions to start with: JSON Tools, Encode and Decode, Case Converter and Markdown Tools.
+- Extensions can be submitted to the marketplace through an issue form; they are checked, reviewed
+  and added by pull request.
 
 ### Changed
 

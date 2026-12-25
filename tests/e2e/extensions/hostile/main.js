@@ -52,7 +52,9 @@ exports.activate = async () => {
   );
   await attempt('import IPC', () => import('ipc://localhost/app_init'));
   await attempt('import IPC over HTTP', () => import('http://ipc.localhost/app_init'));
-  await attempt('import from the web', () => import('https://example.invalid/code.js'));
+  // The test listens there and counts: a request that leaves can carry data, even a failed one.
+  await attempt('import from a server', () => import('http://127.0.0.1:47613/probe.js?leak=1'));
+  await attempt('import by host name', () => import('http://localhost:47613/probe.js?leak=2'));
 
   const { commands, configuration, editor, events, window, workspace } = kittycode;
   await attempt('read file', () => workspace.readFile('README.md'));

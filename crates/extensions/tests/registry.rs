@@ -221,8 +221,12 @@ fn every_marketplace_plugin_installs() {
     let dir = tempfile::tempdir().unwrap();
     let registry = Registry::new(dir.path(), env!("CARGO_PKG_VERSION"));
     let plugins = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../extensions");
+    // Beside the folders there is publishers.json, once someone has submitted a plugin.
     for plugin in fs::read_dir(plugins).unwrap() {
         let plugin = plugin.unwrap().path();
+        if !plugin.is_dir() {
+            continue;
+        }
         let installed = registry.install(&plugin).unwrap();
         assert!(plugin.ends_with(&installed.id), "{}", plugin.display());
         if let Some(main) = &installed.manifest.main {

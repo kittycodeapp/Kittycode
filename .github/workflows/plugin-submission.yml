@@ -1,0 +1,77 @@
+name: Plugin submission
+
+# An issue of the plugin form becomes a pull request. Nothing here runs the submitted code, and
+# nothing is merged or published without a person.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions: {}
+
+concurrency:
+  group: plugin-submission-${{ github.event.issue.number }}
+  # A run that was cancelled after its AI review would not count towards the limit.
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check and review
+    if: >-
+      contains(github.event.issue.body, '### Plugin repository') &&
+      (github.event.action == 'opened' || github.event.changes.body != null)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Reads untrusted files, so it can change nothing.
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the plugin and check it
+        run: node scripts/submission.mjs check "$RUNNER_TEMP/submission"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          SUBMITTER: ${{ github.event.issue.user.login }}
+          SUBMITTER_ID: ${{ github.event.issue.user.id }}
+      - name: Install the review's one dependency
+        run: npm ci --prefix .github/review --ignore-scripts --no-audit --no-fund
+      - name: Review by AI
+        run: node .github/review/review.mjs "$RUNNER_TEMP/submission"
+        env:
+          # Without this secret the pull request says that no AI review ran.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: submission
+          path: ${{ runner.temp }}/submission
+
+  propose:
+    name: Open a pull request
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: submission
+          path: ${{ runner.temp }}/submission
+      - name: Put the plugin on a branch, open the pull request and answer the issue
+        run: node scripts/submission.mjs propose "$RUNNER_TEMP/submission"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}

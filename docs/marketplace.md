@@ -1,17 +1,49 @@
-# Marketplace: a plan, not a feature
+# Marketplace
 
-Today extensions are installed from a folder. A marketplace would add the following, in this
-order.
+The marketplace hands out extensions that were reviewed and merged into this repository. It has no
+server of its own: GitHub checks and stores, and the website reads from there.
 
-1. **A package format.** A compressed archive of the extension folder, with a size limit and the
-   same manifest validation as today.
-2. **A static index.** A signed JSON file in a public repository listing publisher, name, version,
-   permissions, download address and SHA-256. No server to run, and every change is reviewable.
-3. **Signatures.** Publishers sign packages; the application ships the index's public key and
-   refuses anything whose signature or hash does not match.
-4. **Updates.** Never silent when the permissions grow. A newer version with the same permissions
-   keeps its grants; anything new is asked again.
-5. **Removal.** The index can list withdrawn versions, which the application then disables.
+## From a submission to "Add to KittyCode"
 
-Before any of this: review how much the worker sandbox can be trusted with code from strangers.
-Installing from a folder assumes you have looked at what you install.
+1. Someone opens an issue with the *Submit a plugin* form and names a public repository, or a
+   folder in one.
+2. `plugin-submission.yml` reads the files through GitHub's API, never running them, and checks
+   them with [`scripts/plugin-rules.mjs`](../scripts/plugin-rules.mjs).
+3. An AI reads the code, through the Anthropic API, and writes what it noticed. This is advice
+   for the reviewer and merges nothing.
+4. The plugin becomes a pull request that adds `extensions/<publisher>.<name>/`.
+5. A person reviews and merges it.
+6. `plugins-publish.yml` packs it and uploads it to the release named `extensions`, together with
+   `index.json`.
+7. *Add to KittyCode* on the website opens `kittycode://install/<publisher>.<name>`. The
+   application reads the index, shows publisher and permissions, and installs the package after
+   you agree, if its size, SHA-256 and manifest match.
+
+## Rules
+
+- Text files only: `.js`, `.json`, `.md`, `.txt` and `LICENSE`; at most 100 files and 2 MB.
+- No line of a script longer than 1000 characters: what cannot be read is not merged.
+- `publisher` is the submitter's GitHub name in lowercase. `extensions/publishers.json` records
+  which account that is.
+- An update needs a higher version. Published packages are never replaced.
+- To withdraw a plugin, delete its folder. It leaves the index; installed copies stay.
+
+## Setting up the repository
+
+- *Settings, Actions, General*: allow GitHub Actions to create pull requests. For a repository of
+  an organization, allow it in the organization's settings first. Without that, the issue gets a
+  link from which a maintainer opens the pull request.
+- *Settings, Secrets and variables, Actions*: add `ANTHROPIC_API_KEY` for the AI review. Without
+  it, pull requests say that none ran. A review of a small plugin costs a few cents, of the
+  largest about 60, so set a spend limit in the Anthropic Console. Plugins over 200,000
+  characters and accounts that submit a lot get none.
+- Start *Publish plugins* by hand once. Until then, merging publishes nothing.
+
+Pull requests that a workflow opens do not start the CI. The structure check has run by then;
+CI runs on `main` after the merge.
+
+## What the checks do not do
+
+The sandbox and the reviews lower the risk, they do not remove it. See
+[SECURITY.md](../.github/SECURITY.md). Updates are not offered inside the application yet: open
+the plugin's *Add to KittyCode* link again.

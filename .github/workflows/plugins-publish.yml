@@ -1,0 +1,30 @@
+name: Publish plugins
+
+# A merged plugin appears in the marketplace. See scripts/publish-plugins.sh.
+on:
+  push:
+    branches: [main]
+    paths: ['extensions/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plugins-publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # What the application would refuse is not published.
+      - run: cargo test -p kittycode-extensions --test registry every_marketplace_plugin_installs
+      - run: ./scripts/publish-plugins.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}

@@ -7,7 +7,12 @@ import { describe, it } from 'node:test';
 import { checkPlugin, packed } from '../../scripts/plugin-rules.mjs';
 import { build, check, readPlugin, root } from '../../scripts/plugins.mjs';
 
-const plugins = (await readdir(root)).sort();
+const folders = (await readdir(root, { withFileTypes: true }))
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+/** The project's own. A submitted plugin is checked, but its code is never run here. */
+const own = folders.filter((name) => name.startsWith('kittycode.'));
 
 /** Runs a plugin's command the way the app does, on a pretend editor. */
 async function run(plugin, command, { text = '', selected = '', languageId = 'plaintext' } = {}) {
@@ -31,8 +36,15 @@ async function run(plugin, command, { text = '', selected = '', languageId = 'pl
   return result;
 }
 
+describe('every plugin of the marketplace', () => {
+  for (const plugin of folders)
+    it(`${plugin} follows the rules`, async () => {
+      assert.deepEqual((await check(join(root, plugin))).errors, []);
+    });
+});
+
 describe('the starter plugins', () => {
-  for (const plugin of plugins)
+  for (const plugin of own)
     it(`${plugin} follows the rules and registers what it declares`, async () => {
       const { errors, warnings, manifest } = await check(join(root, plugin));
       assert.deepEqual([errors, warnings], [[], []]);
@@ -151,6 +163,22 @@ describe('the rules', () => {
       assert.notDeepEqual(checkPlugin(files).errors, [], what);
   });
 
+  it('accept no list where a text belongs', () => {
+    for (const change of [
+      { publisher: ['someone'] },
+      { name: ['thing'] },
+      { version: ['1.0.0'] },
+      { main: ['main.js'] },
+      { engines: { kittycode: ['>=0.1.0'] } },
+      { permissions: [['editor.read']] },
+    ]) {
+      const files = good();
+      const manifest = { ...JSON.parse(files['extension.json']), ...change };
+      files['extension.json'] = JSON.stringify(manifest);
+      assert.notDeepEqual(checkPlugin(files).errors, [], JSON.stringify(change));
+    }
+  });
+
   it('point out what a reviewer should look at', () => {
     const files = changed((m) => (m.permissions = ['workspace.write']));
     files['main.js'] = 'eval("1");\n';
@@ -168,7 +196,7 @@ describe('packing', () => {
   it('never changes a package that was published', async () => {
     const out = await mkdtemp(join(tmpdir(), 'kittycode-plugins-'));
     const first = await build(out);
-    assert.equal(first.added.length, plugins.length);
+    assert.equal(first.added.length, folders.length);
     const published = { extensions: first.entries };
     assert.deepEqual((await build(out, published)).added, []);
     published.extensions[0].sha256 = '0'.repeat(64);
@@ -176,7 +204,7 @@ describe('packing', () => {
   });
 
   it('reads plugin folders as they are', async () => {
-    const files = await readPlugin(join(root, plugins[0]));
+    const files = await readPlugin(join(root, own[0]));
     assert.deepEqual(Object.keys(files).sort(), ['extension.json', 'main.js']);
   });
 });

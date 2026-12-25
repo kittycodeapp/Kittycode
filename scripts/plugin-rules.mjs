@@ -50,6 +50,8 @@ export function isPortable(path) {
 }
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
+/** `RegExp.test` alone would accept a list that holds one fitting text. */
+const matches = (pattern, value) => typeof value === 'string' && pattern.test(value);
 const isObject = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
 
 function parse(text, path, errors) {
@@ -97,7 +99,8 @@ function checkContributes(manifest, files, errors) {
       }
     else if (key === 'themes')
       for (const { path } of entries) {
-        if (!Object.hasOwn(files, path)) errors.push(`The theme file ${path} is missing.`);
+        if (typeof path !== 'string' || !Object.hasOwn(files, path))
+          errors.push(`The theme file ${path} is missing.`);
         else parse(files[path], path, errors);
       }
     else
@@ -140,9 +143,9 @@ export function checkPlugin(files) {
   for (const key of Object.keys(manifest))
     if (!KEYS.includes(key)) errors.push(`extension.json has an unknown key: ${key}`);
   for (const key of ['publisher', 'name'])
-    if (!IDENTIFIER.test(manifest[key] ?? ''))
+    if (!matches(IDENTIFIER, manifest[key]))
       errors.push(`${key}: use up to 64 lowercase letters, digits and '-'.`);
-  if (!VERSION.test(manifest.version ?? '')) errors.push('version must look like 1.0.0.');
+  if (!matches(VERSION, manifest.version)) errors.push('version must look like 1.0.0.');
   for (const [key, length] of [
     ['displayName', 50],
     ['description', 200],
@@ -150,17 +153,18 @@ export function checkPlugin(files) {
   ])
     if (!isText(manifest[key]) || manifest[key].length > length)
       errors.push(`${key} is needed, with at most ${length} characters.`);
-  if (!ENGINE.test(manifest.engines?.kittycode ?? ''))
+  if (!matches(ENGINE, manifest.engines?.kittycode))
     errors.push('engines.kittycode must look like ">=0.5.0".');
 
   const { main, permissions = [] } = manifest;
-  if (main !== undefined && (!String(main).endsWith('.js') || !Object.hasOwn(files, main)))
+  if (main !== undefined && !(matches(/\.js$/, main) && Object.hasOwn(files, main)))
     errors.push('main must name a .js file of the plugin.');
   if (!Array.isArray(permissions) || new Set(permissions).size !== permissions.length)
     errors.push('permissions must be a list without repetitions.');
   else
     for (const permission of permissions)
-      if (!Object.hasOwn(PERMISSIONS, permission)) errors.push(`Unknown permission: ${permission}`);
+      if (typeof permission !== 'string' || !Object.hasOwn(PERMISSIONS, permission))
+        errors.push(`Unknown permission: ${permission}`);
   checkContributes(manifest, files, errors);
 
   if (Array.isArray(permissions) && permissions.includes('workspace.write'))

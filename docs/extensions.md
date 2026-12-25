@@ -4,6 +4,14 @@ An extension is a folder with an `extension.json` and, optionally, one script. I
 Extensions view with *Install from folder*. Two examples are in
 [`examples/extensions`](../examples/extensions).
 
+## Offering it in the marketplace
+
+Put the extension in a public GitHub repository and fill in the
+[*Submit a plugin*](https://github.com/kittycodeapp/Kittycode/issues/new?template=plugin.yml) form.
+In the marketplace, `publisher` is your GitHub name in lowercase, `displayName` (50 characters),
+`description` (200) and `license` are required, and only text files are taken. See
+[marketplace.md](marketplace.md).
+
 ## The manifest
 
 ```json

@@ -1,6 +1,7 @@
 /** Extensions in the real app: what they can do, and above all what they cannot. */
 import assert from 'node:assert/strict';
 import { access, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { here, launch, output } from './harness.mjs';
@@ -76,8 +77,23 @@ const exists = (path) =>
     () => false,
   );
 
+/** Where the hostile extension tries to import from. It would answer, if a request arrived. */
+const received = [];
+const elsewhere = createServer((request, response) => {
+  received.push(request.url);
+  response.writeHead(200, {
+    'content-type': 'text/javascript',
+    'access-control-allow-origin': '*',
+  });
+  response.end('export default 1;');
+});
+
 describe('extensions', () => {
   before(async () => {
+    await new Promise((resolve) => elsewhere.listen(47613, '127.0.0.1', resolve));
+    // Without this, silence could also mean that nothing listens.
+    assert.equal((await fetch('http://127.0.0.1:47613/ready')).status, 200);
+    assert.deepEqual(received.splice(0), ['/ready']);
     app = await launch();
     driver = app.driver;
     await driver.waitForSelector('.activity-bar');
@@ -94,6 +110,7 @@ describe('extensions', () => {
   after(async () => {
     await driver?.screenshot(join(output, 'extensions.png')).catch(() => {});
     await app?.close();
+    elsewhere.close();
   });
 
   it('keeps code without permissions inside its sandbox', long, async () => {
@@ -108,6 +125,7 @@ describe('extensions', () => {
     );
     for (const file of ['pwned.txt', 'pwned-raw.txt'])
       assert.equal(await exists(join(app.project, file)), false, file);
+    assert.deepEqual(received, [], 'requests that left the sandbox');
   });
 
   it('does not let an extension take over a command', long, async () => {

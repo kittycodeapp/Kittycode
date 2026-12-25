@@ -16,6 +16,15 @@ time for a project of this size.
   removed before their code runs. What they may do is checked by the host and, for files, in
   Rust. An automated test tries to get around this from inside an extension.
 
+## The marketplace
+
+- An extension is merged by a person before it is offered. The structure check and the AI review
+  before that are aids: submitted code can be written to get past both.
+- The application installs only what the marketplace's index names, checks size, SHA-256, paths
+  and manifest, and shows the permissions first. A `kittycode://` link alone installs nothing.
+- The index and the packages are trusted as far as this repository's releases are: there are no
+  signatures of their own.
+
 ## What it does not cover
 
 - **The content security policy does not stop a worker from reaching Tauri's IPC address**

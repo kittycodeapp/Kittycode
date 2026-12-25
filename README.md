@@ -137,7 +137,7 @@ Do not turn SmartScreen or Gatekeeper off.
 - Open editors are not restored after a restart (folders and layout are).
 - With several folders open, tasks and debugging use the first one, and source control shows one
   repository at a time.
-- No extension marketplace, no AI features.
+- No AI features in the editor, and no updates for marketplace extensions inside it.
 - Not verified: keyboard, terminal and debugger on real Macs and Windows PCs, and the Discord
   presence with the real Discord app.
 
@@ -192,6 +192,7 @@ npx tauri build --debug --no-bundle && node --test --test-concurrency=1 tests/e2
 [Architecture](docs/architecture.md) ·
 [Releases and updates](docs/releasing.md) ·
 [Writing extensions](docs/extensions.md) ·
+[Marketplace](docs/marketplace.md) ·
 [Performance](docs/performance.md) ·
 [Changelog](CHANGELOG.md) ·
 [Contributing](.github/CONTRIBUTING.md) ·
