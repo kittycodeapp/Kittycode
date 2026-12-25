@@ -30,8 +30,9 @@ its password is wrong, or it does not belong to the public key.
 ## Each release
 
 1. Set the version in `Cargo.toml` and `tauri.conf.json`, run `cargo update -w`, and describe the
-   changes in `CHANGELOG.md` and `.github/release-notes.md`.
-2. On GitHub, under *Actions, Release, Run workflow*, enter the tag, for example `v0.2.0`.
+   changes in `CHANGELOG.md` and `.github/release-notes.md`. Each update raises the middle number by
+   one (0.5.0, 0.6.0, and so on). After 0.9.0 comes 1.0.0, then 1.1.0.
+2. On GitHub, under *Actions, Release, Run workflow*, enter the tag, for example `v0.6.0`.
 3. Read the draft under *Releases* and publish it.
 
 Do not push changes under `.github/workflows` while a release runs: GitHub then refuses to create
