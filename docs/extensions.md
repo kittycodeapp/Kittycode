@@ -66,7 +66,7 @@ Paths are relative to the open folder and cannot leave it. Writing to `.git`, `.
 ## What an extension cannot do
 
 Network access, storage, new workers and `eval` are not available. See
-[SECURITY.md](../SECURITY.md) for how that is enforced and what it does not cover.
+[SECURITY.md](../.github/SECURITY.md) for how that is enforced and what it does not cover.
 
 ## Not in the API yet
 

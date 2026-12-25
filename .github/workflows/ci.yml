@@ -51,8 +51,8 @@ jobs:
       - run: cargo test --workspace
       - run: npm run lint
       - run: npm test -w frontend
-      - run: npm test -w website
-      - run: npm run build:site
+      # The browser demo on the website is built from these sources.
+      - run: npm run build:demo -w frontend
       - name: End-to-end tests
         run: |
           npx tauri build --debug --no-bundle

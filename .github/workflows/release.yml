@@ -41,8 +41,4 @@ jobs:
         run: |
           (cd downloads && sha256sum KittyCode-* > SHA256SUMS.txt)
           gh release create "$TAG" downloads/* --draft --target "$GITHUB_SHA" \
-            --title "KittyCode $TAG" --notes "See CHANGELOG.md.
-
-          These builds are not signed with a paid certificate. Windows shows a SmartScreen warning
-          (More info, then Run anyway). macOS refuses the first start; allow it once under
-          System Settings, Privacy & Security, Open Anyway."
+            --title "KittyCode $TAG" --notes-file .github/release-notes.md

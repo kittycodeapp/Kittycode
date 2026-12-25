@@ -4,7 +4,7 @@ Thank you for wanting to help.
 
 ## Set up
 
-Follow the requirements in the [README](README.md#requirements), then:
+Follow the requirements in the [README](../README.md#requirements), then:
 
 ```bash
 npm install
@@ -33,7 +33,7 @@ npx tauri build --debug --no-bundle && node --test --test-concurrency=1 tests/e2
 ## House rules
 
 - No buttons, menu entries or settings that do nothing. If something cannot be done yet, leave it
-  out and note it in [docs/status.md](docs/status.md).
+  out and say so under "Limits" in the [README](../README.md#limits).
 - Colors come from theme tokens, never from literals in components.
 - Actions are commands in the registry, so that they can be searched and bound to keys.
 - Logic that does not need Tauri belongs in a crate, with a test.
@@ -43,4 +43,4 @@ npx tauri build --debug --no-bundle && node --test --test-concurrency=1 tests/e2
 - Do not copy code, style sheets or assets from other projects unless their license allows it and
   you say where they come from.
 
-By contributing you agree that your contribution is licensed under the [MIT license](LICENSE).
+By contributing you agree that your contribution is licensed under the [MIT license](../LICENSE).

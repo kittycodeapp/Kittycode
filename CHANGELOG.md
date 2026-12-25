@@ -3,9 +3,9 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-25
 
-First version, not published yet.
+The first version.
 
 ### Added
 
@@ -20,13 +20,11 @@ First version, not published yet.
 - Windows support: PowerShell, Command Prompt and Git Bash in the terminal, and an installer
   wizard.
 - AppImage for Linux and separate disk images for Apple silicon and Intel Macs.
-- A project website with a download for the visitor's system and a demo of the interface in the
-  browser.
 - Extensions in sandboxed workers with declared permissions.
 - Workspace trust.
 - Discord presence: folder name, line number and the language's logo in the chosen theme, with a
-  download button. It needs a Discord application ID and can be switched off.
+  download button. It can be switched off.
 
 ### Known limitations
 
-See [docs/status.md](docs/status.md). Nobody has used it on a real Windows PC or Mac yet.
+See "Limits" in the [README](README.md#limits). Nobody has used it on a real Windows PC or Mac yet.

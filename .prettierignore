@@ -1,3 +1,4 @@
 themes/**/*.json
 frontend/dist
+frontend/dist-demo
 target

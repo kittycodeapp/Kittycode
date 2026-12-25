@@ -1,4 +1,4 @@
-/** Builds the web demo into the website. Run with `npm run build -w website`. */
+/** Builds the browser demo of the interface, which the project website shows. */
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
@@ -12,7 +12,7 @@ export default defineConfig({
   build: {
     target: ['es2022', 'safari16.4'],
     chunkSizeWarningLimit: 9000,
-    outDir: '../website/dist/demo',
+    outDir: 'dist-demo',
     emptyOutDir: true,
     rollupOptions: { input: fileURLToPath(new URL('demo.html', import.meta.url)) },
   },
