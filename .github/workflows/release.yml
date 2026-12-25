@@ -77,4 +77,8 @@ jobs:
         run: |
           (cd downloads && sha256sum KittyCode-* > SHA256SUMS.txt)
           gh release create "$TAG" downloads/* --draft --target "$GITHUB_SHA" \
-            --title "KittyCode $TAG" --notes-file .github/release-notes.md
+            --title "KittyCode $TAG" --notes-file .github/release-notes.md || {
+            echo "::error::GitHub refuses a draft if main changed its workflows during this run." \
+              "See docs/releasing.md."
+            exit 1
+          }

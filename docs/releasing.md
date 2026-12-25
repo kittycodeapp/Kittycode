@@ -33,3 +33,6 @@ its password is wrong, or it does not belong to the public key.
    changes in `CHANGELOG.md` and `.github/release-notes.md`.
 2. On GitHub, under *Actions, Release, Run workflow*, enter the tag, for example `v0.2.0`.
 3. Read the draft under *Releases* and publish it.
+
+Do not push changes under `.github/workflows` while a release runs: GitHub then refuses to create
+the draft for the older commit (`403 Resource not accessible by integration`). Start it again.

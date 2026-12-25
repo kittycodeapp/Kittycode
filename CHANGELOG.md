@@ -3,12 +3,6 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Fixed
-
-- Windows: stopping a debug session attached to a running program could end that program.
-
 ## [0.2.0] - 2026-12-25
 
 Versions before this one cannot update themselves: install this one by hand, once.
@@ -28,6 +22,7 @@ Versions before this one cannot update themselves: install this one by hand, onc
 ### Fixed
 
 - Windows: the cursor could stand inside the letters, more so the further right.
+- Windows: stopping a debug session attached to a running program could end that program.
 - Opening the list of color themes no longer switches to the first theme for a moment, which
   showed as a flash and a short freeze.
 
