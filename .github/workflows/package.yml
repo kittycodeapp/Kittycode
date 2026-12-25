@@ -102,6 +102,13 @@ jobs:
           & $env:KITTYCODE_NATIVE_DRIVER --version
           # The screen of this machine is smaller than the window the application opens.
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          # LLVM's debugger needs the DLL of the Python it was built with, which is not the Python
+          # on this machine's PATH. Added at the end, so that `python` stays the same.
+          $library = [IO.File]::ReadAllText("$env:ProgramFiles\LLVM\bin\liblldb.dll")
+          $dll = [regex]::Match($library, 'python3\d+\.dll').Value
+          $python = Get-Item "$env:RUNNER_TOOL_CACHE\Python\*\x64\$dll" | Select-Object -Last 1
+          $env:PATH += ";$($python.DirectoryName)"
+          lldb --version
           Get-Command python, lldb-dap, rust-analyzer, typescript-language-server, pyright-langserver `
             -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name): $($_.Source)" }
           # Everything on this machine runs as administrator, and the web view of such a program
