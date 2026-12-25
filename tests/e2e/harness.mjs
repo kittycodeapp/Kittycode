@@ -122,10 +122,12 @@ export async function launch({ port = 4444, folders = [], settings } = {}) {
   const project = join(work, 'demo');
   const home = join(work, 'home');
   await createProject(project);
-  if (settings) {
-    await mkdir(join(home, 'config'), { recursive: true });
-    await writeFile(join(home, 'config/settings.json'), JSON.stringify(settings));
-  }
+  // A test run must not show up on the profile of whoever has Discord open.
+  await mkdir(join(home, 'config'), { recursive: true });
+  await writeFile(
+    join(home, 'config/settings.json'),
+    JSON.stringify({ 'privacy.discordApplicationId': '', ...settings }),
+  );
   for (const [name, files] of folders)
     for (const [file, content] of Object.entries(files)) {
       await mkdir(dirname(join(work, name, file)), { recursive: true });

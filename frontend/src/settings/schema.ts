@@ -47,7 +47,7 @@ function define(
 const MONO = "'JetBrains Mono Variable', Menlo, monospace";
 
 /** KittyCode's application at Discord. An application ID is public, not a secret. */
-const DISCORD_APPLICATION = '';
+const DISCORD_APPLICATION = '1585844123292663902';
 
 export const SERVER_IDS = [
   'rust-analyzer',
@@ -141,7 +141,7 @@ export const SETTINGS: SettingDefinition[] = [
   define('Privacy', 'privacy.discordFolderName', 'Include the folder name in Discord', true),
   define('Privacy', 'privacy.discordApplicationId', 'Discord application ID', DISCORD_APPLICATION, {
     description:
-      'From the Discord Developer Portal. Discord shows the name of that application. Empty keeps the activity off.',
+      'The application at Discord whose name your profile shows. Empty keeps the activity off.',
   }),
   define('Performance', 'search.maxResults', 'Maximum search results', 5000, {
     min: 100,
