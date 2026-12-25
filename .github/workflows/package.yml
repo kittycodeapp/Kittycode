@@ -224,6 +224,10 @@ jobs:
           hdiutil detach "$mount" -quiet
           codesign --verify --deep --strict "$RUNNER_TEMP/KittyCode.app"
           lipo -archs "$RUNNER_TEMP/KittyCode.app/Contents/MacOS/kittycode"
+          # macOS hands kittycode:// links only to an application that names the scheme.
+          schemes="$(plutil -extract CFBundleURLTypes json -o - "$RUNNER_TEMP/KittyCode.app/Contents/Info.plist")"
+          echo "$schemes"
+          grep -q '"kittycode"' <<< "$schemes"
       # This machine cannot run the Apple silicon build.
       - name: Start the application
         if: matrix.arch == 'x64'
