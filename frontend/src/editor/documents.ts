@@ -162,9 +162,27 @@ function tidy(model: monaco.editor.ITextModel) {
   }
 }
 
+const turns = new WeakMap<Doc, Promise<unknown>>();
+
+/**
+ * Saving a document and looking at its file happen one after the other. A save's stamp is known
+ * only once its reply is here: whoever looked before that would take the save for someone else's.
+ */
+function inTurn<T>(doc: Doc, work: () => Promise<T>): Promise<T> {
+  const turn = (turns.get(doc) ?? Promise.resolve()).then(work, work);
+  turns.set(doc, turn);
+  return turn;
+}
+
 /** Writes the document. `overwrite` ignores changes made on disk by others. */
-export async function writeDocument(doc: Doc, overwrite = false): Promise<void> {
+export function writeDocument(doc: Doc, overwrite = false): Promise<void> {
+  return inTurn(doc, () => write(doc, overwrite));
+}
+
+async function write(doc: Doc, overwrite: boolean): Promise<void> {
   if (!doc.path) throw new Error('untitled documents need a path');
+  // Closed without saving while an earlier save was still on its way.
+  if (doc.model.isDisposed()) return;
   tidy(doc.model);
   const version = doc.model.getAlternativeVersionId();
   try {
@@ -224,11 +242,13 @@ export async function handleDiskChanges(paths: string[]): Promise<void> {
   for (const path of paths) {
     const doc = documents.get(path);
     if (!doc) continue;
-    const stamp = await api.stamp(path);
-    // Our own saves arrive here too; their stamp already matches.
-    if (stamp === null || stamp === doc.stamp) continue;
-    if (isDirty(doc.key)) setFlag('conflicts', doc.key, true);
-    else await reloadDocument(doc).catch((error: unknown) => console.warn(error));
+    await inTurn(doc, async () => {
+      const stamp = await api.stamp(path);
+      // Our own saves arrive here too; their stamp already matches.
+      if (stamp === null || stamp === doc.stamp || doc.model.isDisposed()) return;
+      if (isDirty(doc.key)) setFlag('conflicts', doc.key, true);
+      else await reloadDocument(doc).catch((error: unknown) => console.warn(error));
+    });
   }
 }
 

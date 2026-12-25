@@ -3,6 +3,13 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Saving again right after a save, or auto save doing so, could report that another program had
+  changed the file.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added
