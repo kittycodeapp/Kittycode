@@ -1,5 +1,6 @@
 /** Starts tauri-driver with an isolated profile and a fresh demo project. */
 import { execFileSync, spawn } from 'node:child_process';
+import { closeSync, openSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -128,6 +129,9 @@ export async function launch({ port = 4444, folders = [] } = {}) {
   // Its own process group, so that the driver, the web driver and the app can all be stopped.
   // Windows needs Microsoft's driver for its web view, which is not always on the PATH.
   const native = process.env.PURRSMITH_NATIVE_DRIVER;
+  // On Windows the application's processes would keep an inherited pipe open, and the test
+  // runner would wait for them. A file does no harm.
+  const log = windows ? openSync(join(output, 'driver.log'), 'a') : null;
   const server = spawn(
     'tauri-driver',
     [
@@ -136,12 +140,11 @@ export async function launch({ port = 4444, folders = [] } = {}) {
     ],
     {
       env: { ...process.env, PURRSMITH_HOME: home },
-      // On Windows the application's processes would keep an inherited pipe open, and the test
-      // runner would wait for them.
-      stdio: windows ? 'ignore' : ['ignore', 'inherit', 'inherit'],
+      stdio: ['ignore', log ?? 'inherit', log ?? 'inherit'],
       detached: !windows,
     },
   );
+  if (log !== null) closeSync(log);
   const stopServer = () => {
     try {
       if (windows) execFileSync('taskkill', ['/T', '/F', '/PID', String(server.pid)]);

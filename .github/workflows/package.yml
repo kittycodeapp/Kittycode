@@ -47,13 +47,20 @@ jobs:
         run: |
           cargo install tauri-driver --locked
           $env:PURRSMITH_NATIVE_DRIVER = "$env:EDGEWEBDRIVER\msedgedriver.exe"
+          # The driver only works with a web view of its own version.
+          & $env:PURRSMITH_NATIVE_DRIVER --version
+          $webview = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          "WebView2 runtime $((Get-ItemProperty $webview -ErrorAction SilentlyContinue).pv)"
           # One run per file, so that a hanging one does not hide what the others found.
           $failed = @()
           foreach ($suite in 'workbench', 'search-git', 'windows', 'extensions') {
-            node --test --test-force-exit --test-timeout=120000 --test-reporter=spec "tests/e2e/$suite.test.mjs"
+            node --test --test-force-exit --test-reporter=spec "tests/e2e/$suite.test.mjs"
             if ($LASTEXITCODE -ne 0) { $failed += $suite }
           }
-          if ($failed) { throw "failed: $($failed -join ', ')" }
+          if ($failed) {
+            Get-Content tests/e2e/output/driver.log -Tail 60 -ErrorAction SilentlyContinue
+            throw "failed: $($failed -join ', ')"
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -67,6 +74,17 @@ jobs:
           # `_?=` makes the uninstaller finish before it returns.
           Start-Process "$folder\uninstall.exe" -ArgumentList '/S', "_?=$folder" -Wait
           if (Test-Path "$folder\purrsmith.exe") { throw 'the program is still installed' }
+      # The silent installation above skips the wizard, so it is clicked through once as well.
+      - name: Click through the installer
+        shell: pwsh
+        timeout-minutes: 5
+        run: ./scripts/wizard.ps1 -Setup Purrsmith-windows-x64-setup.exe -Out wizard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wizard-windows
+          path: wizard
+          if-no-files-found: ignore
 
   macos:
     name: macOS ${{ matrix.arch }}

@@ -85,7 +85,7 @@ start-up code is running then. The view says so; continue and pause again.
 | Linux `.deb` and AppImage: install, start | Checked in CI |
 | Windows installer: build, silent install, start, uninstall | Checked in CI |
 | Windows: unit tests | Not finished: one test failed and stopped the run |
-| Windows: end-to-end tests | Not passing: the extension tests failed, the run then hung |
+| Windows: end-to-end tests | Not passing: the first suite failed, probably while starting, then the run hung |
 | Windows installer wizard, clicked through by a person | Untested |
 | macOS Intel: build, `.dmg`, ad-hoc signature, start | Checked in CI |
 | macOS Apple silicon: build | Untested (Clippy passed; CI had no machine for it) |

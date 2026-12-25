@@ -38,8 +38,9 @@ export class Driver {
       method,
       headers: { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
-      // A web view that stops answering must fail the test, not stall the run.
-      signal: AbortSignal.timeout(60000),
+      // A web view that stops answering must fail the test, not stall the run. Starting a session
+      // gets longer than the driver's own limit, so that its error message arrives.
+      signal: AbortSignal.timeout(path === '/session' ? 150000 : 60000),
     });
     const { value } = await response.json();
     if (!response.ok)
