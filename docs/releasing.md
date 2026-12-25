@@ -24,7 +24,8 @@ npx @tauri-apps/cli signer generate -w kittycode.key
 3. Keep `kittycode.key` and the password somewhere safe, and never commit them. Without them, no
    installed copy can be updated again.
 
-The release workflow refuses to run until both the key and the public key are there.
+The release workflow starts by signing a trial file, and stops at once if the secret is missing,
+its password is wrong, or it does not belong to the public key.
 
 ## Each release
 
