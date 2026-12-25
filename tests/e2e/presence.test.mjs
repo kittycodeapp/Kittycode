@@ -95,16 +95,21 @@ describe('Discord presence', { concurrency: false }, () => {
   it('follows the file and the line, with the logo and the download button', async () => {
     await driver.click('.tree-row', 'src');
     await driver.click('.tree-row', 'main.rs');
-    await shows('the file', (activity) => assert.match(activity.details, /^Line 1 of \d+$/));
+    await shows('the file', (activity) =>
+      assert.match(activity.details, /^main\.rs, line 1 of \d+$/),
+    );
     await driver.click('.view-line', 'fn main');
-    await shows('the line', (activity) => assert.match(activity.details, /^Line 17 of \d+$/));
+    await shows('the line', (activity) =>
+      assert.match(activity.details, /^main\.rs, line 17 of \d+$/),
+    );
     const activity = activities.at(-1);
-    assert.equal(activity.state, 'In demo');
+    // The number depends on how far the language server is.
+    assert.match(activity.state, /^In demo, \d+ errors?$/);
     assert.equal(activity.assets.large_text, 'Rust');
     assert.equal(activity.assets.large_image, 'https://kittycode.dev/discord/glass-pink/rust.png');
     assert.deepEqual(activity.buttons, [{ label: 'Download now', url: 'https://kittycode.dev' }]);
-    // Neither the file's name nor any path leaves the application.
-    assert.doesNotMatch(JSON.stringify(activity), /main\.rs|kittycode-e2e/);
+    // The file's name is shown; no path leaves the application.
+    assert.doesNotMatch(JSON.stringify(activity), /src[\\/]|kittycode-e2e/);
   });
 
   it('uses the logos of the chosen theme', async () => {
@@ -116,10 +121,16 @@ describe('Discord presence', { concurrency: false }, () => {
     );
   });
 
-  it('can leave the folder out, and be switched off', async () => {
+  it('can leave each part out, and be switched off', async () => {
     await toggle('privacy.discordFolderName');
     await backToFile();
-    await shows('no folder', (activity) => assert.equal(activity.state, undefined));
+    await shows('no folder', (activity) => assert.match(activity.state, /^\d+ errors?$/));
+    await toggle('privacy.discordErrorCount');
+    await backToFile();
+    await shows('no number', (activity) => assert.equal(activity.state, undefined));
+    await toggle('privacy.discordFileName');
+    await backToFile();
+    await shows('no name', (activity) => assert.match(activity.details, /^Line \d+ of \d+$/));
     await toggle('privacy.discordPresence');
     await shows('nothing', (activity) => assert.equal(activity, null));
   });
