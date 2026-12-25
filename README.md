@@ -31,8 +31,12 @@
 - **Extensions:** one Web Worker each, with permissions you see before enabling them.
 - **Yours:** command palette, rebindable shortcuts with conflict detection, movable panels,
   multi-root workspaces, settings that are plain JSON.
-- **Private:** no telemetry, no account, no cloud. Folders you have not trusted cannot run
-  anything.
+- **Private:** no telemetry, no account, no cloud of its own. Folders you have not trusted cannot
+  run anything.
+- **Discord presence:** once a Discord application ID is set in the settings, your profile shows
+  the folder's name, the line you are on and the language's logo in your theme's colours, with a
+  "Download now" button. The file's name and paths are never sent. Each part can be switched off
+  under Settings, Privacy.
 
 No AI features are included. [docs/ai-providers.md](docs/ai-providers.md) describes how an
 optional, local-first interface could be added.

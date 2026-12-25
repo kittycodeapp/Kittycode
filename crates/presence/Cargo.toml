@@ -1,0 +1,19 @@
+[package]
+name = "kittycode-presence"
+description = "Shows what is being edited in the Discord profile, over Discord's local IPC"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

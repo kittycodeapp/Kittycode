@@ -93,7 +93,7 @@ export const en = {
     'Signing certificates cost money every year, and this project does not have one yet. The source code is public, and GitHub builds the downloads from it.',
   'faq.data.q': 'Does it send data anywhere?',
   'faq.data.a':
-    'No telemetry, no account, no update check. The network is used when you do, for example by git push or by a command in your terminal.',
+    'No telemetry, no account, no update check. If you use Discord, it can show the folder name, line number and language on your profile; the settings switch this off. Otherwise the network is used when you do, for example by git push.',
   'faq.vscode.q': 'Can I use my VS Code extensions?',
   'faq.vscode.a': 'No. KittyCode has its own, smaller extension system.',
 
@@ -201,7 +201,7 @@ export const de: Record<Key, string> = {
     'Zertifikate zum Signieren kosten jedes Jahr Geld, und dieses Projekt hat noch keins. Der Quellcode ist öffentlich, und GitHub baut die Downloads daraus.',
   'faq.data.q': 'Werden Daten irgendwohin gesendet?',
   'faq.data.a':
-    'Keine Telemetrie, kein Konto, keine Update-Prüfung. Das Netz wird genutzt, wenn du es nutzt, etwa mit git push oder einem Befehl im Terminal.',
+    'Keine Telemetrie, kein Konto, keine Update-Prüfung. Wenn du Discord nutzt, kann dein Profil Ordnernamen, Zeilennummer und Sprache zeigen; in den Einstellungen lässt sich das abschalten. Sonst wird das Netz nur genutzt, wenn du es nutzt, etwa mit git push.',
   'faq.vscode.q': 'Kann ich meine VS-Code-Erweiterungen verwenden?',
   'faq.vscode.a': 'Nein. KittyCode hat ein eigenes, kleineres Erweiterungssystem.',
 

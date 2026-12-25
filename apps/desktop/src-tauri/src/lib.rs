@@ -8,9 +8,10 @@ mod state;
 
 use std::time::Instant;
 
+use kittycode_presence::{Presence, Timing};
 use tauri::{Manager, WindowEvent};
 
-use commands::{extensions, git, protocol, search, storage, terminal, window, workspace};
+use commands::{extensions, git, presence, protocol, search, storage, terminal, window, workspace};
 use state::{AppState, lock};
 
 /// Folders given on the command line, for `kittycode path/to/project`.
@@ -45,6 +46,10 @@ pub fn run() {
                 .or_default()
                 .initial_folders = folders_from_arguments();
             app.manage(state);
+            let (discord, work) =
+                Presence::new(kittycode_presence::candidates(), Timing::default());
+            tauri::async_runtime::spawn(work);
+            app.manage(presence::Shown::new(discord));
             // Ask the login shell now, in the background, so that the window does not wait.
             let handle = app.handle().clone();
             std::thread::spawn(move || {
@@ -58,10 +63,14 @@ pub fn run() {
         })
         .on_menu_event(|app, event| menu::forward(app, event.id().as_ref()))
         .on_window_event(|window, event| {
-            if matches!(event, WindowEvent::Destroyed)
-                && let Some(state) = window.try_state::<AppState>()
-            {
+            if !matches!(event, WindowEvent::Destroyed) {
+                return;
+            }
+            if let Some(state) = window.try_state::<AppState>() {
                 state.close_window(window.label());
+            }
+            if let Some(shown) = window.try_state::<presence::Shown>() {
+                shown.window_closed(window.label());
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -126,6 +135,7 @@ pub fn run() {
             storage::kv_set,
             storage::history_list,
             storage::history_content,
+            presence::presence_set,
             extensions::ext_list,
             extensions::ext_install,
             extensions::ext_uninstall,

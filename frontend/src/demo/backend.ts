@@ -246,6 +246,8 @@ export function createBackend(options: DemoOptions) {
     config_path: () => desktopOnly('The settings file'),
     recent_list: () => [],
     recent_remove: () => null,
+    // A web page cannot reach the Discord app.
+    presence_set: () => undefined,
     kv_get: ({ key }) => memory.get(key as string) ?? null,
     kv_set: ({ key, value }) => void memory.set(key as string, value as string),
     history_list: ({ path }) =>

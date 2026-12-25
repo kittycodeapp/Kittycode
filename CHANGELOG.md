@@ -24,6 +24,8 @@ First version, not published yet.
   browser.
 - Extensions in sandboxed workers with declared permissions.
 - Workspace trust.
+- Discord presence: folder name, line number and the language's logo in the chosen theme, with a
+  download button. It needs a Discord application ID and can be switched off.
 
 ### Known limitations
 

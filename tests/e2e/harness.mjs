@@ -113,12 +113,19 @@ export async function createProject(directory) {
   git('commit', '-qm', 'Initial commit');
 }
 
-/** `folders` are opened beside the demo project, as further workspace roots. */
-export async function launch({ port = 4444, folders = [] } = {}) {
+/**
+ * `folders` are opened beside the demo project, as further workspace roots. `settings` are in
+ * place before the application starts.
+ */
+export async function launch({ port = 4444, folders = [], settings } = {}) {
   const work = await mkdtemp(join(tmpdir(), 'kittycode-e2e-'));
   const project = join(work, 'demo');
   const home = join(work, 'home');
   await createProject(project);
+  if (settings) {
+    await mkdir(join(home, 'config'), { recursive: true });
+    await writeFile(join(home, 'config/settings.json'), JSON.stringify(settings));
+  }
   for (const [name, files] of folders)
     for (const [file, content] of Object.entries(files)) {
       await mkdir(dirname(join(work, name, file)), { recursive: true });

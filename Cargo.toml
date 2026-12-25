@@ -7,6 +7,7 @@ members = [
   "crates/fs",
   "crates/git",
   "crates/language-server",
+  "crates/presence",
   "crates/protocol",
   "crates/search",
   "crates/settings",
@@ -26,6 +27,7 @@ kittycode-extensions = { path = "crates/extensions" }
 kittycode-fs = { path = "crates/fs" }
 kittycode-git = { path = "crates/git" }
 kittycode-language-server = { path = "crates/language-server" }
+kittycode-presence = { path = "crates/presence" }
 kittycode-protocol = { path = "crates/protocol" }
 kittycode-search = { path = "crates/search" }
 kittycode-settings = { path = "crates/settings" }

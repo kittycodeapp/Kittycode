@@ -2355,6 +2355,7 @@ dependencies = [
  "kittycode-fs",
  "kittycode-git",
  "kittycode-language-server",
+ "kittycode-presence",
  "kittycode-protocol",
  "kittycode-search",
  "kittycode-settings",
@@ -2411,6 +2412,16 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "which",
+]
+
+[[package]]
+name = "kittycode-presence"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]

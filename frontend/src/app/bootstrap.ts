@@ -15,6 +15,7 @@ import { initGitEditor } from '../git/editor';
 import { initGit } from '../git/store';
 import { initExtensions, refreshExtensions } from '../extensions/store';
 import { initLanguageServers } from '../lsp/manager';
+import { initPresence } from '../presence';
 import { initSearch } from '../search/store';
 import { api, type AppInfo } from '../ipc';
 import type { Platform } from '../commands/keys';
@@ -125,6 +126,7 @@ export async function bootstrap(): Promise<AppInfo> {
   initSession(primary);
   await initLanguageServers();
   await initExtensions();
+  initPresence();
   await persistLayout();
   await wireWindow(platform);
 

@@ -10,6 +10,12 @@ export interface AppInfo {
   initialFolders: string[];
   home: string | null;
 }
+/** What the Discord profile shows. It never carries a path or a file name. */
+export interface Editing {
+  folder: string | null;
+  file: { language: string; languageName: string; line: number; lines: number } | null;
+  theme: string;
+}
 export interface WorkspaceInfo {
   roots: string[];
   trusted: boolean;
@@ -200,6 +206,8 @@ export const api = {
   },
   appReady: () => invoke<number>('app_ready'),
   appQuit: () => invoke<void>('app_quit'),
+  presenceSet: (applicationId: string, editing: Editing | null) =>
+    invoke<void>('presence_set', { applicationId, editing }),
   windowNew: (folder?: string) => invoke<void>('window_new', { folder: folder ?? null }),
 
   workspaceSet: (roots: string[], onChange: (paths: string[]) => void) => {

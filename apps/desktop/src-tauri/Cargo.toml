@@ -25,6 +25,7 @@ kittycode-extensions.workspace = true
 kittycode-fs.workspace = true
 kittycode-git.workspace = true
 kittycode-language-server.workspace = true
+kittycode-presence.workspace = true
 kittycode-protocol.workspace = true
 kittycode-search.workspace = true
 kittycode-settings.workspace = true
