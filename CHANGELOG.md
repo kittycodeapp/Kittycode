@@ -3,7 +3,7 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-25
 
 ### Added
 
@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 - Eight themes: Ocean, Neon, Sunset, Mocha, Matcha, Peach, Mint and Arctic.
 - File icons to choose from: letters, language logos, or logos in the theme's color.
 - Folder icons to choose from: outline, filled, colored by purpose, or with cat ears.
+
+### Fixed
+
+- A setting changed right after another could show its old value for a moment.
 
 ## [0.2.0] - 2026-12-25
 

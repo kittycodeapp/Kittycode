@@ -1,12 +1,13 @@
 A small, soft, fast code editor: terminal, Git, a debugger, themes with Liquid Glass and Discord
 presence.
 
-## New in 0.2.0
+## New in 0.3.0
 
-- Updates itself from now on. **If you have an older version, install this one by hand once.**
-- Windows: the title bar takes your theme, with a menu bar like in VS Code.
-- Windows: the cursor no longer stands inside the letters.
-- macOS: a designed install window.
+- **Liquid Glass:** click it under *Settings, Themes* to choose its color and strength.
+- Eight more themes: Ocean, Neon, Sunset, Mocha, Matcha, Peach, Mint and Arctic.
+- Choose your file icons (letters or language logos) and folder icons (with cat ears, too).
+
+Version 0.2.0 offers this update by itself. **From 0.1.0, install it by hand once.**
 
 ## Which file
 
@@ -28,5 +29,5 @@ Gatekeeper off.
 
 ## An early version
 
-KittyCode is developed and tested on Linux. The Windows and macOS builds were installed and
-started by a script, but nobody has used them on a real PC or Mac yet. Please report what breaks.
+KittyCode is developed and tested on Linux. On Windows and macOS a script installs and starts
+it, but much has not been tried by hand on a real PC or Mac. Please report what breaks.
