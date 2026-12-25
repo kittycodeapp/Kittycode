@@ -1,0 +1,9 @@
+{
+  "publisher": "kittycode",
+  "name": "ai-agents",
+  "version": "1.0.0",
+  "displayName": "AI Agents",
+  "description": "A button on the left that opens Claude, ChatGPT, GitHub Copilot, Cursor or Gemini beside your code. You sign in with your own account.",
+  "license": "MIT",
+  "engines": { "kittycode": ">=0.5.1" }
+}
