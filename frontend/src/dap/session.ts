@@ -57,6 +57,8 @@ export class DebugSession {
   private initialized = false;
   /** Adapter ids of breakpoints, to match later change events. */
   private placed = new Map<number, { path: string; line: number }>();
+  /** Resolves when the connection to the adapter is gone. */
+  private readonly gone: Promise<void>;
   private states = new Map<string, Map<number, BreakpointState>>();
 
   constructor(
@@ -67,6 +69,7 @@ export class DebugSession {
     if (!adapter) throw new Error(`unknown debugger type "${options.config.type}"`);
     this.adapter = adapter;
     this.client = new DapClient(transport);
+    this.gone = new Promise((resolve) => this.client.on('$closed', () => resolve()));
     this.listen();
   }
 
@@ -123,7 +126,7 @@ export class DebugSession {
     // killed if it does not.
     setTimeout(() => {
       void this.disconnect().catch(() => {});
-      setTimeout(() => this.client.close(), 500);
+      void this.left(this.attached ? 2000 : 500).then(() => this.client.close());
     }, LAST_OUTPUT_DELAY);
   }
 
@@ -296,12 +299,19 @@ export class DebugSession {
     if (threadId !== undefined) await this.client.request('pause', { threadId });
   }
 
+  private get attached(): boolean {
+    return this.options.config.request !== 'launch';
+  }
+
   /** A program that was started is ended; one that was attached to keeps running. */
   private disconnect() {
     this.leaving = true;
-    return this.client.request('disconnect', {
-      terminateDebuggee: this.options.config.request === 'launch',
-    });
+    return this.client.request('disconnect', { terminateDebuggee: !this.attached });
+  }
+
+  /** Waits for the adapter to exit by itself, but not for longer than `patience`. */
+  private left(patience: number): Promise<void> {
+    return Promise.race([this.gone, new Promise<void>((resolve) => setTimeout(resolve, patience))]);
   }
 
   /** Ends the session and the adapter. */
@@ -309,6 +319,9 @@ export class DebugSession {
     const timeout = new Promise((resolve) => setTimeout(resolve, 2000));
     const goodbye = this.disconnect().catch(() => {});
     await Promise.race([goodbye, timeout]);
+    // An adapter answers before it has let go of an attached program. Killed at that point, it
+    // takes the program down with it on Windows.
+    if (this.attached) await this.left(2000);
     this.end();
     this.client.close();
   }

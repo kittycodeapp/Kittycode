@@ -301,6 +301,36 @@ describe('attaching', () => {
     60_000,
   );
 
+  it('lets an attached adapter leave by itself before killing it', async () => {
+    const happened: string[] = [];
+    let answer: (text: string) => void = () => {};
+    let exit: (reason: string) => void = () => {};
+    const transport: Transport = {
+      send(text) {
+        const { seq, command } = JSON.parse(text) as { seq: number; command: string };
+        happened.push(command);
+        const response = { type: 'response', request_seq: seq, command, success: true };
+        answer(JSON.stringify({ seq, ...response }));
+        // The adapter is still detaching when its answer arrives.
+        setTimeout(() => {
+          happened.push('exited');
+          exit('the process exited');
+        }, 100);
+      },
+      onMessage(listener) {
+        answer = listener;
+      },
+      onClose(listener) {
+        exit = listener;
+      },
+      close() {
+        happened.push('killed');
+      },
+    };
+    await attach(transport, { type: 'gdb', pid: 1 }).stop();
+    expect(happened).toEqual(['disconnect', 'exited', 'killed']);
+  });
+
   it.each([
     ['lldb', lldb, [] as string[]],
     ['gdb', works('gdb', ['--version']) ? 'gdb' : undefined, ['--interpreter=dap']],
