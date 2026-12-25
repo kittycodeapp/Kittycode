@@ -2,7 +2,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -180,20 +179,40 @@ async function underTauriDriver({ port, env }) {
   };
 }
 
-const freePort = () =>
-  new Promise((done, fail) => {
-    const server = createServer().once('error', fail);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => done(port));
-    });
-  });
+/**
+ * What the web view on Windows is started with for the tests: the port the driver attaches to,
+ * and no slowing down of a window behind another one.
+ */
+export const browserArguments = (port = 4444) =>
+  [
+    `--remote-debugging-port=${port + 1}`,
+    '--disable-background-timer-throttling',
+    '--disable-backgrounding-occluded-windows',
+    '--disable-renderer-backgrounding',
+  ].join(' ');
+
+/** The command line of the running web view, to see which arguments it took. */
+const webViewCommandLine = () =>
+  execFileSync(
+    'powershell',
+    [
+      '-NoProfile',
+      '-Command',
+      `(Get-CimInstance Win32_Process -Filter "name='msedgewebview2.exe'").CommandLine |
+         Where-Object { $_ -notmatch '--type=' }`,
+    ],
+    { encoding: 'utf8' },
+  ).trim();
 
 /**
  * Windows: Microsoft's driver cannot start this application itself. It turns every argument into
  * a switch, and it waits for the web view's debugging port in a profile of its own choosing,
  * while the application names one. So the application is started here, as a user would start it,
  * and the driver attaches to its web view.
+ *
+ * The web view gets the port through its environment. It ignores that in a program which runs as
+ * administrator, as every program does on GitHub's machines: there the same arguments have to be
+ * in the machine's policy for WebView2, as `.github/workflows/package.yml` sets it.
  */
 async function underEdgeDriver({ port, env, work }) {
   const stopDriver = start(
@@ -210,28 +229,19 @@ async function underEdgeDriver({ port, env, work }) {
   );
   const driver = new Driver(`http://127.0.0.1:${port}`);
   await eventually(() => driver.request('GET', '/status'), 'msedgedriver', 15000);
+  const address = `127.0.0.1:${port + 1}`;
   let stopApplication = () => {};
-  let address;
   return {
     driver,
     async open(args) {
-      const debugging = await freePort();
-      address = `127.0.0.1:${debugging}`;
       stopApplication = start(
         binary,
         args,
         {
           ...env,
-          // A profile for this run alone. A web view already running on the same one would
-          // take the application in and ignore the port.
+          // A profile for this run alone, so that nothing is left over from the last one.
           WEBVIEW2_USER_DATA_FOLDER: join(work, 'webview'),
-          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: [
-            `--remote-debugging-port=${debugging}`,
-            // A window behind another one must not slow down.
-            '--disable-background-timer-throttling',
-            '--disable-backgrounding-occluded-windows',
-            '--disable-renderer-backgrounding',
-          ].join(' '),
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: browserArguments(port),
         },
         'app.log',
       );
@@ -243,7 +253,9 @@ async function underEdgeDriver({ port, env, work }) {
         },
         'the window of the application',
         60000,
-      );
+      ).catch((error) => {
+        throw new Error(`${error.message}; the web view runs as: ${webViewCommandLine() || '-'}`);
+      });
       await driver.start({
         browserName: 'webview2',
         'ms:edgeOptions': { debuggerAddress: address },
@@ -253,7 +265,8 @@ async function underEdgeDriver({ port, env, work }) {
       await endSession(driver);
       // The driver only lets go of an application it did not start.
       stopApplication();
-      // The next start must not meet the web view of this one.
+      // The next start must not meet the web view of this one: it would take the new
+      // application in, without its arguments.
       await eventually(
         async () => {
           const answer = await fetch(`http://${address}/json/version`).catch(() => null);

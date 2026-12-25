@@ -104,12 +104,23 @@ jobs:
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
           Get-Command python, lldb-dap, rust-analyzer, typescript-language-server, pyright-langserver `
             -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name): $($_.Source)" }
+          # Everything on this machine runs as administrator, and the web view of such a program
+          # ignores WEBVIEW2_* variables. It still reads the machine's policy, so the debugging
+          # port the tests attach to is set there.
+          $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $policy -Force | Out-Null
+          $arguments = node -e "import('./tests/e2e/harness.mjs').then((h) => console.log(h.browserArguments()))"
+          Set-ItemProperty $policy -Name kittycode.exe -Value $arguments
           # One run per file, so that a hanging one does not hide what the others found.
           $failed = @()
           foreach ($suite in Get-Item tests/e2e/*.test.mjs) {
+            # The web view's profile cannot be moved for the same reason, so it is emptied.
+            Remove-Item "$env:LOCALAPPDATA\dev.kittycode.ide\EBWebView" -Recurse -Force `
+              -ErrorAction SilentlyContinue
             node --test --test-force-exit --test-reporter=spec $suite.FullName
             if ($LASTEXITCODE -ne 0) { $failed += $suite.BaseName }
           }
+          Remove-Item $policy -Recurse
           if ($failed) {
             foreach ($log in 'driver.log', 'app.log') {
               "::group::$log"
