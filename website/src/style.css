@@ -650,8 +650,9 @@ footer nav {
     gap: 0.25rem;
   }
 
-  /* The interface needs room; the picture stays. */
-  #start {
+  /* The interface needs room; the picture stays, and nothing offers to try it. */
+  #start,
+  #try {
     display: none;
   }
 
