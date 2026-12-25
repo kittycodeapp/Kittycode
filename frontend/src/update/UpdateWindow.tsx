@@ -20,6 +20,8 @@ function heading({ phase, version }: UpdateState): string {
       return `KittyCode ${version} is here`;
     case 'ready':
       return `KittyCode ${version} is ready`;
+    case 'installing':
+      return `Installing KittyCode ${version}`;
     case 'failed':
       return 'The update didn’t work';
     case 'installed':
@@ -37,6 +39,8 @@ function status({ phase, version, progress, error }: UpdateState): string | null
       return progress === null ? 'Downloading…' : `Downloading… ${progress}%`;
     case 'ready':
       return 'KittyCode restarts to finish. It takes a few seconds.';
+    case 'installing':
+      return 'It opens again by itself.';
     case 'failed':
       return error;
     case 'installed':
@@ -46,6 +50,7 @@ function status({ phase, version, progress, error }: UpdateState): string | null
 
 function Buttons({ state }: { state: UpdateState }) {
   const { phase } = state;
+  if (phase === 'installing') return null;
   if (phase === 'downloading' || phase === 'ready')
     return (
       <>
@@ -87,6 +92,8 @@ function Window() {
   const box = useRef<HTMLDivElement>(null);
   const { phase, version, from, notes, progress } = state;
   const line = status(state);
+  // How far these are, nobody knows.
+  const unknown = phase === 'checking' || phase === 'installing';
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -129,12 +136,12 @@ function Window() {
             {line}
           </p>
         )}
-        {(phase === 'downloading' || phase === 'checking') && (
+        {(phase === 'downloading' || unknown) && (
           <div
-            className={`update-progress${progress === null || phase === 'checking' ? ' unknown' : ''}`}
+            className={`update-progress${unknown || progress === null ? ' unknown' : ''}`}
             role="progressbar"
-            aria-label="Download"
-            aria-valuenow={phase === 'checking' ? undefined : (progress ?? undefined)}
+            aria-label={phase === 'installing' ? 'Installation' : 'Download'}
+            aria-valuenow={unknown ? undefined : (progress ?? undefined)}
           >
             <div style={{ width: `${progress ?? 0}%` }} />
           </div>
@@ -149,9 +156,11 @@ function Window() {
             </ul>
           </section>
         )}
-        <div className="update-buttons">
-          <Buttons state={state} />
-        </div>
+        {phase !== 'installing' && (
+          <div className="update-buttons">
+            <Buttons state={state} />
+          </div>
+        )}
       </div>
     </div>
   );

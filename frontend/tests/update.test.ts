@@ -88,6 +88,27 @@ describe('updates', () => {
     expect(world.restarted).toBe(1);
   });
 
+  it('stays in the way while installing, and says when that fails', async () => {
+    const update = release();
+    let fail = (_: Error) => {};
+    update.install.mockImplementation(
+      () => new Promise<void>((_resolve, reject) => (fail = reject)),
+    );
+    world.update = update;
+    const { checkForUpdates, closeUpdateWindow, installUpdate, useUpdate } = await start();
+    await checkForUpdates('start');
+    const installing = installUpdate();
+    await vi.waitFor(() => expect(update.install).toHaveBeenCalled());
+    closeUpdateWindow();
+    await installUpdate();
+    expect(useUpdate.getState()).toMatchObject({ open: true, phase: 'installing' });
+    expect(update.install).toHaveBeenCalledOnce();
+    fail(new Error('no room'));
+    await installing;
+    expect(useUpdate.getState()).toMatchObject({ open: true, phase: 'failed', error: 'no room' });
+    expect(world.restarted).toBe(0);
+  });
+
   it('stays closed after "Later" until asked, and comes back at the next start', async () => {
     world.update = release();
     const first = await start();

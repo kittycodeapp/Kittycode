@@ -17,7 +17,8 @@ const FIRST_LOOK = 800;
 const EVERY = 4 * 60 * 60 * 1000;
 
 /** What the update window is about. `installed` is the first start after an update. */
-export type Phase = 'checking' | 'current' | 'downloading' | 'ready' | 'failed' | 'installed';
+export type Phase =
+  'checking' | 'current' | 'downloading' | 'ready' | 'installing' | 'failed' | 'installed';
 
 export interface UpdateState {
   open: boolean;
@@ -47,7 +48,8 @@ let found: Update | null = null;
 let downloaded = false;
 
 export function closeUpdateWindow(): void {
-  set({ open: false });
+  // While installing it stays: what is typed behind it would no longer be asked about.
+  if (useUpdate.getState().phase !== 'installing') set({ open: false });
 }
 
 /**
@@ -134,7 +136,7 @@ export async function retryUpdate(): Promise<void> {
 }
 
 export async function installUpdate(): Promise<void> {
-  if (!found || !downloaded) return;
+  if (!found || !downloaded || useUpdate.getState().phase === 'installing') return;
   // Out of the way of the questions about unsaved files.
   set({ open: false, phase: 'ready', error: null });
   try {
@@ -145,6 +147,7 @@ export async function installUpdate(): Promise<void> {
       return set({ open: true });
     }
     if (!(await confirmClose())) return set({ open: true });
+    set({ open: true, phase: 'installing' });
     // On Windows the installer takes over here and starts KittyCode again itself.
     await found.install();
     await api.appRestart();
@@ -156,14 +159,16 @@ export async function installUpdate(): Promise<void> {
 
 /** Says what is new on the first start after an update, and remembers which version ran. */
 export async function welcomeUpdate(current: string): Promise<void> {
-  const last = await api.kvGet('lastVersion');
+  // All read at once, before the start of the application writes any of them.
+  const [last, layout, workspace] = await Promise.all([
+    api.kvGet('lastVersion'),
+    api.kvGet('layout'),
+    api.kvGet('lastWorkspace'),
+  ]);
   if (last === current) return;
   await api.kvSet('lastVersion', current);
   // Up to 0.3.0 no version was written down. What was left behind tells an update from a first start.
-  const used =
-    last !== null ||
-    (await api.kvGet('layout')) !== null ||
-    (await api.kvGet('lastWorkspace')) !== null;
+  const used = last !== null || layout !== null || workspace !== null;
   // Going back to an older version is no news.
   if (!used || (last !== null && current.localeCompare(last, 'en', { numeric: true }) < 0)) return;
   set({
