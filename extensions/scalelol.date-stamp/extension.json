@@ -1,0 +1,19 @@
+{
+  "publisher": "scalelol",
+  "name": "date-stamp",
+  "version": "1.0.0",
+  "displayName": "Date Stamp",
+  "description": "Inserts today's date, or date and time, where the cursor is.",
+  "license": "MIT",
+  "engines": {
+    "kittycode": ">=0.1.0"
+  },
+  "main": "main.js",
+  "permissions": ["editor.write"],
+  "contributes": {
+    "commands": [
+      { "command": "scalelol.date-stamp.date", "title": "Date Stamp: Insert Date" },
+      { "command": "scalelol.date-stamp.dateTime", "title": "Date Stamp: Insert Date and Time" }
+    ]
+  }
+}
