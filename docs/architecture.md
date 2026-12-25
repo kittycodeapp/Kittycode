@@ -54,8 +54,9 @@ for starting processes is made in Rust (`process_start`), not only in the interf
 - `cargo test` — the crates and the desktop layer.
 - `npm test -w frontend` — protocol clients against real servers and adapters; parsers; a test
   that every setting is read and every bound key names an existing command.
-- `tests/e2e` — the built application, driven through `tauri-driver` and `WebKitWebDriver` with a
-  small WebDriver client of our own. Linux only: macOS has no WebDriver for WKWebView.
+- `tests/e2e` — the built application, driven with a small WebDriver client of our own: on Linux
+  through `tauri-driver` and `WebKitWebDriver`, on Windows through `msedgedriver`, attached to the
+  web view of an application the tests start themselves. macOS has no WebDriver for WKWebView.
 
 Two quirks of `WebKitWebDriver` matter when writing tests: after a synthetic right click it
 releases the wrong button, and it does not always hold Shift for typed characters that need it.

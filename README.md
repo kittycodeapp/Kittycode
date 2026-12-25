@@ -155,8 +155,10 @@ Checks and tests:
 npm run lint && npm test
 ```
 
-End-to-end tests drive the real application and need Linux with `tauri-driver`,
-`WebKitWebDriver`, a display and the language tools above:
+End-to-end tests drive the real application and need the language tools above and `debugpy`.
+On Linux they also need `tauri-driver`, `WebKitWebDriver` and a display. On Windows they need the
+`msedgedriver` of the same version as the WebView2 runtime, on the `PATH` or named by
+`KITTYCODE_NATIVE_DRIVER`. macOS offers no WebDriver for its web view.
 
 ```bash
 npx tauri build --debug --no-bundle && node --test --test-concurrency=1 tests/e2e/*.test.mjs

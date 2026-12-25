@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# End-to-end tests against the real application. Linux only: WebDriver support for the macOS
-# web view does not exist. Needs webkit2gtk-driver, `cargo install tauri-driver` and, without a
-# display, xvfb.
+# End-to-end tests against the real application, on Linux. Needs webkit2gtk-driver,
+# `cargo install tauri-driver` and, without a display, xvfb. The README says how Windows runs
+# them; macOS has no WebDriver for its web view.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
