@@ -271,6 +271,8 @@ export function createBackend(options: DemoOptions) {
     'plugin:clipboard-manager|read_text': () => navigator.clipboard.readText(),
     'plugin:opener|open_url': ({ url }) => void window.open(url as string, '_blank', 'noopener'),
     'plugin:opener|reveal_item_in_dir': () => desktopOnly('The file manager'),
+    // Otherwise “no answer” would read as “this is the newest version”.
+    'plugin:updater|check': () => desktopOnly('Updating'),
     'plugin:webview|set_webview_zoom': ({ value }) => {
       document.body.style.zoom = String(value);
     },

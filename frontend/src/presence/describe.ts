@@ -41,7 +41,8 @@ const NEAREST_GLASS: Record<string, string> = {
   green: 'mono-glass',
 };
 
-function pictures(theme: string, glassColor: string): string {
+/** Which theme’s pictures on kittycode.dev stand for this one. */
+export function picturesFor(theme: string, glassColor: string): string {
   if (PICTURED.includes(theme)) return theme;
   return (theme === LIQUID_GLASS ? NEAREST_GLASS[glassColor] : NEAREST[theme]) ?? 'glass-pink';
 }
@@ -66,7 +67,7 @@ export function describe({ roots, showFolder, theme, glassColor, file }: Shown):
   const root = (file?.path ? rootOf(file.path, roots) : undefined) ?? roots[0];
   return {
     folder: showFolder && root ? basename(root) : null,
-    theme: pictures(theme, glassColor ?? 'blue'),
+    theme: picturesFor(theme, glassColor ?? 'blue'),
     file: file && {
       language: file.language,
       languageName: file.languageName,

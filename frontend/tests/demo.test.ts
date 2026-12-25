@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { VirtualFiles } from '../src/demo/files';
 import { DemoGit } from '../src/demo/git';
+import { fromAddress, themeSettings } from '../src/demo/page';
 import { fuzzy, included, searchPattern, searchText } from '../src/demo/search';
 import { DemoShell, words } from '../src/demo/shell';
 
@@ -115,5 +116,26 @@ describe('demo search', () => {
   it('matches letters in order', () => {
     expect(fuzzy('mrs', 'src/main.rs')).not.toBeNull();
     expect(fuzzy('xyz', 'src/main.rs')).toBeNull();
+  });
+});
+
+describe('what the website tells the demo', () => {
+  it('reads the choice from the address', () => {
+    const address = fromAddress('?theme=liquid-glass&glass=pink&strength=80&asking=1');
+    expect(themeSettings(address)).toEqual({
+      'workbench.colorTheme': 'liquid-glass',
+      'workbench.liquidGlass.color': 'pink',
+      'workbench.liquidGlass.strength': 80,
+    });
+    expect(address.asking).toBe(true);
+  });
+
+  it('leaves everything it was not told as it is', () => {
+    expect(themeSettings(fromAddress(''))).toEqual({});
+    expect(fromAddress('').asking).toBe(false);
+    expect(themeSettings(fromAddress('?theme=ocean&strength=lots'))).toEqual({
+      'workbench.colorTheme': 'ocean',
+    });
+    expect(themeSettings({ theme: 7, glass: { color: null, strength: '80' } })).toEqual({});
   });
 });
