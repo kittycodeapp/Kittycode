@@ -313,7 +313,13 @@ export async function launch({ port = 4444, folders = [], settings, args, env = 
   await mkdir(output, { recursive: true });
 
   const under = windows ? underEdgeDriver : underTauriDriver;
-  const environment = { ...process.env, KITTYCODE_HOME: home, ...env };
+  const environment = {
+    ...process.env,
+    KITTYCODE_HOME: home,
+    // No test asks the real marketplace; nothing listens on this port. A debug build only.
+    KITTYCODE_MARKET_URL: 'http://127.0.0.1:9/',
+    ...env,
+  };
   const session = await under({ port, work, env: environment });
   try {
     await session.open(args ?? [project, ...folders.map(([name]) => join(work, name))]);

@@ -1,7 +1,8 @@
 /** Editor groups, their tabs and how the groups split the editor area. */
 import { create } from 'zustand';
 
-export type TabKind = 'file' | 'diff' | 'settings' | 'keybindings' | 'welcome' | 'binary';
+export type TabKind =
+  'file' | 'diff' | 'settings' | 'keybindings' | 'welcome' | 'binary' | 'extension';
 
 export interface DiffSpec {
   original: string;

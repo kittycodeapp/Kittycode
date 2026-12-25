@@ -6,6 +6,10 @@ import { fromNative } from '../lib/paths';
 export interface AppInfo {
   version: string;
   platform: 'macos' | 'linux' | 'windows';
+  /** For the About window. */
+  arch: string;
+  tauri: string;
+  webview: string;
   configDir: string;
   initialFolders: string[];
   home: string | null;
@@ -178,6 +182,12 @@ export interface ExtensionManifest {
   permissions: Permission[];
   contributes: Record<string, unknown> | null;
 }
+/** One of the list of the marketplace. */
+export interface MarketListed {
+  entry: MarketOffer['entry'] & { license: string };
+  downloads: number | null;
+}
+
 /** An extension as the marketplace lists it. */
 export interface MarketOffer {
   entry: {
@@ -355,6 +365,8 @@ export const api = {
   historyContent: (id: number) => invoke<string | null>('history_content', { id }),
 
   market: {
+    list: () => invoke<MarketListed[]>('market_list'),
+    readme: (id: string) => invoke<string>('market_readme', { id }),
     /** What links have asked for and nobody has shown yet. */
     requests: () => invoke<string[]>('market_requests'),
     offer: (id: string) => invoke<MarketOffer>('market_offer', { id }),

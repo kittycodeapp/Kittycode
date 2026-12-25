@@ -218,6 +218,8 @@ pub fn run() {
             market::market_requests,
             market::market_offer,
             market::market_install,
+            market::market_list,
+            market::market_readme,
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

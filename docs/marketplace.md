@@ -20,7 +20,8 @@ server of its own takes a submitted link and starts the check on GitHub.
    `index.json`.
 7. *Add to KittyCode* on the marketplace page opens `kittycode://install/<publisher>.<name>`. The
    application reads the index, shows publisher and permissions, and installs the package after
-   you agree, if its size, SHA-256 and manifest match.
+   you agree, if its size, SHA-256 and manifest match. *Install* in the application's Extensions
+   view goes the same way.
 
 ## Rules
 
@@ -71,5 +72,14 @@ after twenty others within a day.
 ## What the checks do not do
 
 The sandbox and the reviews lower the risk, they do not remove it. See
-[SECURITY.md](../.github/SECURITY.md). Updates are not offered inside the application yet: open
-the plugin's *Add to KittyCode* link again.
+[SECURITY.md](../.github/SECURITY.md).
+
+## What the application asks for
+
+Only when the Extensions view or a plugin's page is shown, when it is refreshed, and when a plugin
+is added:
+
+- `index.json` and the packages, from the release named `extensions`;
+- the release's description from GitHub's API, for the download counts, which also has a limit of
+  60 questions an hour for everyone behind one address, so the counts can be missing;
+- a plugin's `README.md` from the `main` branch, which does not count as a download.

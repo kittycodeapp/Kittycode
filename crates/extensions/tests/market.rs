@@ -33,6 +33,7 @@ fn entry(bytes: &[u8], version: &str, permissions: &[Permission]) -> Entry {
         display_name: "Sample".into(),
         description: String::new(),
         version: version.into(),
+        license: "MIT".into(),
         permissions: permissions.to_vec(),
         file: format!("test.sample-{version}.kcx.json"),
         size: bytes.len() as u64,
@@ -81,6 +82,44 @@ fn finds_an_entry_and_ignores_others_it_cannot_read() {
     elsewhere.file = "../../other.json".into();
     let index = json!({ "extensions": [elsewhere] }).to_string();
     assert!(market::find(&index, "test.sample").is_err());
+}
+
+#[test]
+fn lists_what_can_be_read_and_each_extension_once() {
+    let bytes = package("1.0.0", &[]);
+    let mut elsewhere = entry(&bytes, "1.0.0", &[]);
+    elsewhere.id = "test.elsewhere".into();
+    elsewhere.file = "../../other.json".into();
+    let index = json!({ "extensions": [
+        { "id": "test.later", "permissions": ["something.new"] },
+        { "id": "not an id" },
+        elsewhere,
+        entry(&bytes, "1.0.0", &[]),
+        entry(&bytes, "2.0.0", &[]),
+    ]})
+    .to_string();
+    let listed = market::list(&index).unwrap();
+    let versions: Vec<_> = listed.iter().map(|e| (&*e.id, &*e.version)).collect();
+    assert_eq!(versions, [("test.sample", "1.0.0")]);
+    assert!(market::list("{}").is_err());
+    assert!(market::list("not json").is_err());
+}
+
+#[test]
+fn counts_the_downloads_of_all_versions_together() {
+    let asset = |name: &str, count: u64| json!({ "name": name, "download_count": count });
+    let release = json!({ "assets": [
+        asset("test.sample-1.0.0.kcx.json", 2),
+        asset("test.sample-1.1.0-beta-2.kcx.json", 3),
+        asset("test.two-words-1.0.0.kcx.json", 5),
+        asset("index.json", 100),
+    ]})
+    .to_string();
+    let counts = market::download_counts(&release);
+    assert_eq!(counts.get("test.sample"), Some(&5));
+    assert_eq!(counts.get("test.two-words"), Some(&5));
+    assert_eq!(counts.len(), 2);
+    assert!(market::download_counts("not json").is_empty());
 }
 
 #[test]

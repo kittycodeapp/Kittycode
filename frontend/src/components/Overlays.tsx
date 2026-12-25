@@ -2,6 +2,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { closeMenu, dismissToast, useUi, type Dialog, type Menu } from '../state/ui';
+import { AboutWindow } from '../about/AboutWindow';
 import { UpdateWindow } from '../update/UpdateWindow';
 import { IconButton } from './IconButton';
 
@@ -186,6 +187,7 @@ export function Overlays() {
   return (
     <>
       <ContextMenu />
+      <AboutWindow />
       <UpdateWindow />
       {dialog && <DialogBox key={dialog.title} dialog={dialog} />}
       <Toasts />

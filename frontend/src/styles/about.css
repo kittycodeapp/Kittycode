@@ -1,0 +1,106 @@
+/* "About KittyCode". */
+.about-window {
+  position: relative;
+  width: min(440px, calc(100vw - 40px));
+  max-height: calc(100vh - 110px);
+  overflow: visible;
+  margin-top: 48px;
+  padding: 62px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.about-window:focus {
+  outline: none;
+}
+.about-cat {
+  position: absolute;
+  top: -50px;
+  left: calc(50% - 50px);
+  width: 100px;
+  height: 100px;
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.35));
+  animation: update-cat 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.about-cat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The pupils are text cursors, so they blink like one. */
+.about-cat svg > g:first-of-type {
+  animation: caret-eyes 1.1s steps(1) 0.6s infinite;
+}
+@keyframes caret-eyes {
+  50% {
+    opacity: 0;
+  }
+}
+.about-window h2 {
+  font-family: var(--font-brand);
+  font-size: 2em;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.about-facts {
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 8px 0 4px;
+  padding: 4px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  text-align: left;
+}
+.about-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+}
+.about-facts div + div {
+  border-top: 1px solid var(--color-border);
+}
+.about-facts dt {
+  color: var(--color-text-muted);
+}
+.about-facts dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+}
+.about-links a {
+  text-decoration: none;
+}
+.about-links a:hover {
+  text-decoration: underline;
+}
+.about-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.about-buttons .button {
+  min-width: 92px;
+  padding-block: 8px;
+}
+.about-legal {
+  font-size: 0.82em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-cat,
+  .about-cat svg > g:first-of-type {
+    animation: none;
+  }
+}

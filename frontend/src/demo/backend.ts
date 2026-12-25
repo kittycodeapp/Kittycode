@@ -119,6 +119,9 @@ export function createBackend(options: DemoOptions) {
     app_init: () => ({
       version: options.version,
       platform: options.platform,
+      arch: '',
+      tauri: '',
+      webview: '',
       configDir: '/demo/config',
       initialFolders: [ROOT],
       home: '/demo',
@@ -260,6 +263,8 @@ export function createBackend(options: DemoOptions) {
     ext_list: () => ({ extensions: [], problems: [] }),
     ext_install: () => desktopOnly('Installing extensions'),
     market_requests: () => [],
+    market_list: () => desktopOnly('The marketplace'),
+    market_readme: () => desktopOnly('The marketplace'),
 
     'plugin:dialog|open': () => {
       options.notice('Opening your own files needs the desktop app.');

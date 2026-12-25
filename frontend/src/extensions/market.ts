@@ -1,6 +1,8 @@
 /** "Add to KittyCode": what a marketplace link asks for is shown here and installed once agreed. */
 import { openUrl } from '@tauri-apps/plugin-opener';
-import { api, type MarketOffer } from '../ipc';
+import { create } from 'zustand';
+import { api, type MarketListed, type MarketOffer } from '../ipc';
+import { errorKind, errorMessage } from '../lib/errors';
 import { confirm, notify, reportError, useUi } from '../state/ui';
 import { PERMISSIONS } from './manifest';
 import { refreshExtensions } from './store';
@@ -9,6 +11,39 @@ export const MARKETPLACE = 'https://marketplace.kittycode.dev/';
 
 export function openMarketplace(): void {
   void openUrl(MARKETPLACE).catch(reportError);
+}
+
+interface MarketState {
+  /** `null` until it was asked for: nothing is loaded before somebody looks. */
+  listed: MarketListed[] | null;
+  loading: boolean;
+  error: string | null;
+  /** Whether asking again could help: in the web demo it cannot. */
+  retry: boolean;
+  /** What is being added right now. */
+  adding: string[];
+}
+
+export const useMarket = create<MarketState>(() => ({
+  listed: null,
+  loading: false,
+  error: null,
+  retry: true,
+  adding: [],
+}));
+
+export async function loadMarket(): Promise<void> {
+  if (useMarket.getState().loading) return;
+  useMarket.setState({ loading: true, error: null });
+  try {
+    useMarket.setState({ listed: await api.market.list(), loading: false });
+  } catch (error) {
+    useMarket.setState({
+      error: errorMessage(error),
+      retry: errorKind(error) !== 'demo',
+      loading: false,
+    });
+  }
 }
 
 /** A question that is open, about trusting a folder for example, is answered first. */
@@ -63,6 +98,19 @@ async function offer(id: string): Promise<void> {
 }
 
 let queue = Promise.resolve();
+
+/** "Install" or "Update" in the app: the same question as for a link, after the ones before it. */
+export function addFromMarket(id: string): Promise<void> {
+  if (useMarket.getState().adding.includes(id)) return queue;
+  useMarket.setState((s) => ({ adding: [...s.adding, id] }));
+  queue = queue
+    .then(() => offer(id))
+    .catch((error: unknown) => reportError(error, 'Marketplace'))
+    .finally(() =>
+      useMarket.setState((s) => ({ adding: s.adding.filter((other) => other !== id) })),
+    );
+  return queue;
+}
 
 /** Shows what links have asked for since the last time, one after the other. */
 export function takeMarketRequests(): void {

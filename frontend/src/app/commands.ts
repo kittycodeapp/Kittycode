@@ -1,5 +1,4 @@
 /** Registers every command of the workbench. Menus, keys, palette and buttons all run these. */
-import { getVersion } from '@tauri-apps/api/app';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { getAllWindows } from '@tauri-apps/api/window';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -42,15 +41,7 @@ import { basename, dirname } from '../lib/paths';
 import { updateSetting, updateSettings, setting } from '../settings/store';
 import { showView, toggleContainer, toggleView, isViewVisible } from '../state/layout';
 import { showChannel } from '../state/output';
-import {
-  choose,
-  closePalette,
-  confirm,
-  notify,
-  openPalette,
-  quickPick,
-  reportError,
-} from '../state/ui';
+import { closePalette, confirm, notify, openPalette, quickPick, reportError } from '../state/ui';
 import {
   addFolderDialog,
   openFolderDialog,
@@ -70,6 +61,7 @@ import {
   pasteClipboard,
   useTerminals,
 } from '../terminal/store';
+import { showAbout } from '../about';
 import { checkForUpdates } from '../update';
 
 const command = (
@@ -128,12 +120,6 @@ const CLIPBOARD_COMMANDS: [id: string, title: string, action: ClipboardAction][]
 ];
 
 const REPOSITORY = 'https://github.com/kittycodeapp/Kittycode';
-
-async function about() {
-  await choose('KittyCode', `Version ${await getVersion()}. A cozy, open source IDE.`, [
-    { id: 'ok', label: 'OK', primary: true },
-  ]);
-}
 
 function runInEditor(id: string) {
   const editor = activeEditor();
@@ -462,7 +448,7 @@ export function registerWorkbenchCommands(): void {
     command('workbench.action.openIssueReporter', 'Help', 'Report an Issue', () =>
       openUrl(`${REPOSITORY}/issues`),
     ),
-    command('workbench.action.showAboutDialog', 'Help', 'About KittyCode', about),
+    command('workbench.action.showAboutDialog', 'Help', 'About KittyCode', showAbout),
     command('kittycode.checkForUpdates', 'Help', 'Check for Updates…', () =>
       checkForUpdates('asked'),
     ),

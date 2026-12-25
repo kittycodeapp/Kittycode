@@ -41,7 +41,7 @@ A small, soft, fast IDE with a terminal, Git, a debugger, hand-made themes and L
 | **Terminal** | Your own shell in a real PTY, with tabs, splits and search |
 | **Git** | Diffs, staging, commits, branches, merge conflicts, history and inline blame |
 | **Tasks** | `tasks.json`, npm scripts and Cargo, also before debugging |
-| **Extensions** | Sandboxed, with permissions you see before enabling them |
+| **Extensions** | Search and install them inside the app or from the [marketplace](https://marketplace.kittycode.dev/). Sandboxed, with permissions you see first |
 | **Yours** | Command palette, every shortcut changeable, movable panels, several folders at once |
 | **Private** | No telemetry, no account. Folders you have not trusted cannot run anything |
 
@@ -137,7 +137,7 @@ Do not turn SmartScreen or Gatekeeper off.
 - Open editors are not restored after a restart (folders and layout are).
 - With several folders open, tasks and debugging use the first one, and source control shows one
   repository at a time.
-- No AI features in the editor, and no updates for marketplace extensions inside it.
+- No AI features in the editor.
 - Not verified: keyboard, terminal and debugger on real Macs and Windows PCs, and the Discord
   presence with the real Discord app.
 

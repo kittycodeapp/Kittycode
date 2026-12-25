@@ -1,111 +1,170 @@
-/** Installed extensions, what they may do, and switching them on and off. */
-import { FolderInput, RefreshCw, Store } from 'lucide-react';
+/** The side bar of extensions: a search, what is installed and what the marketplace has. */
+import { Download, FolderInput, RefreshCw, Search, Store } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { IconButton } from '../components/IconButton';
-import type { InstalledExtension } from '../ipc';
+import { openExtensionPage } from '../editor/actions';
 import { useSetting } from '../settings/store';
 import { reportError } from '../state/ui';
-import { PERMISSIONS } from './manifest';
-import { openMarketplace } from './market';
-import {
-  disableExtension,
-  enableExtension,
-  installFromFolder,
-  refreshExtensions,
-  uninstallExtension,
-  useExtensions,
-} from './store';
+import { ExtensionButtons } from './ExtensionButtons';
+import { ExtensionIcon } from './ExtensionIcon';
+import { items, matches, publisherName, type Item } from './listing';
+import { loadMarket, openMarketplace, useMarket } from './market';
+import { installFromFolder, refreshExtensions, useExtensions } from './store';
 
 export function ExtensionActions() {
   return (
     <>
-      <IconButton icon={Store} label="Browse marketplace" onClick={openMarketplace} />
+      <IconButton icon={Store} label="Open the marketplace website" onClick={openMarketplace} />
       <IconButton
         icon={FolderInput}
         label="Install from folder"
         onClick={() => void installFromFolder().catch(reportError)}
       />
-      <IconButton icon={RefreshCw} label="Refresh" onClick={() => void refreshExtensions()} />
+      <IconButton
+        icon={RefreshCw}
+        label="Refresh"
+        onClick={() => {
+          void refreshExtensions();
+          void loadMarket();
+        }}
+      />
     </>
   );
 }
 
-function Card({ extension }: { extension: InstalledExtension }) {
-  const failure = useExtensions((s) => s.failures[extension.id]);
-  const { manifest, enabled, needsApproval } = extension;
+function Card({ item }: { item: Item }) {
+  const failure = useExtensions((s) => s.failures[item.id]);
+  const open = () => openExtensionPage(item.id, item.name);
+  const { installed } = item;
   return (
-    <li className="extension-card" data-extension={extension.id}>
-      <div className="extension-title">
-        <strong className="ellipsis">{manifest.displayName}</strong>
-        <span className="muted">{manifest.version}</span>
-      </div>
-      <div className="muted ellipsis" title={extension.id}>
-        {manifest.publisher}
-        {manifest.license && ` · ${manifest.license}`}
-      </div>
-      {manifest.description && <p>{manifest.description}</p>}
-      {manifest.permissions.length > 0 && (
-        <ul className="permissions">
-          {manifest.permissions.map((permission) => (
-            <li key={permission} title={PERMISSIONS[permission]}>
-              {permission}
-            </li>
-          ))}
-        </ul>
-      )}
-      {failure && <p className="error selectable">{failure}</p>}
-      {needsApproval && enabled === false && manifest.permissions.length > 0 && (
-        <p className="muted">Waiting for your approval.</p>
-      )}
-      <div className="extension-buttons">
-        {enabled ? (
-          <button
-            className="button small"
-            onClick={() => void disableExtension(extension).catch(reportError)}
-          >
-            Disable
-          </button>
-        ) : (
-          <button
-            className="button small primary"
-            onClick={() => void enableExtension(extension).catch(reportError)}
-          >
-            Enable
-          </button>
-        )}
-        <button
-          className="button small"
-          onClick={() => void uninstallExtension(extension).catch(reportError)}
-        >
-          Uninstall
+    <li
+      className="extension-card"
+      data-extension={item.id}
+      data-enabled={installed?.enabled}
+      // The whole card opens the page; its buttons do their own thing.
+      onClick={(event) => !(event.target as Element).closest('button') && open()}
+    >
+      <ExtensionIcon id={item.id} name={item.name} />
+      <div className="extension-body">
+        <button className="extension-open" onClick={open}>
+          <span className="extension-title">
+            <strong className="ellipsis">{item.name}</strong>
+            <span className="muted">{item.version}</span>
+          </span>
+          <span className="muted ellipsis">{item.description}</span>
         </button>
+        {failure && <p className="error selectable">{failure}</p>}
+        {installed?.needsApproval && !installed.enabled && item.permissions.length > 0 && (
+          <p className="muted">Waiting for your approval.</p>
+        )}
+        <div className="extension-foot">
+          <span className="extension-meta muted">
+            <span className="ellipsis">{publisherName(item.publisher)}</span>
+            {item.downloads !== null && (
+              <span className="extension-downloads" title={`Downloaded ${item.downloads} times`}>
+                <Download size={11} aria-label="Downloads" />
+                {item.downloads}
+              </span>
+            )}
+          </span>
+          <span className="extension-buttons">
+            <ExtensionButtons item={item} menu />
+          </span>
+        </div>
       </div>
     </li>
+  );
+}
+
+function Section({ title, list, children }: { title: string; list: Item[]; children?: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <section aria-label={title}>
+      <header className="section-header">
+        <button onClick={() => setOpen(!open)} aria-expanded={open}>
+          {title} <span className="muted">{list.length}</span>
+        </button>
+      </header>
+      {open && (
+        <>
+          <ul>
+            {list.map((item) => (
+              <Card key={item.id} item={item} />
+            ))}
+          </ul>
+          {children}
+        </>
+      )}
+    </section>
   );
 }
 
 export function ExtensionsView() {
   const installed = useExtensions((s) => s.installed);
   const problems = useExtensions((s) => s.problems);
-  const loading = useSetting<boolean>('extensions.enabled');
+  const { listed, loading, error, retry } = useMarket();
+  const switchedOn = useSetting<boolean>('extensions.enabled');
+  const [query, setQuery] = useState('');
+  const searching = query.trim() !== '';
+
+  useEffect(() => {
+    if (useMarket.getState().listed === null) void loadMarket();
+  }, []);
+
+  const all = items(installed, listed ?? []);
+  const found = all.filter((item) => matches(item, query.trim()));
+  const own = found.filter((item) => item.installed);
+  const others = found.filter((item) => !item.installed);
+
   return (
     <div className="extensions-view">
-      {!loading && <p className="notice warning">Extensions are switched off in the settings.</p>}
-      <ul>
-        {installed.map((extension) => (
-          <Card key={extension.id} extension={extension} />
-        ))}
-      </ul>
-      {!installed.length && (
-        <div className="empty">
-          <p>No extensions are installed.</p>
-          <button className="button primary" onClick={openMarketplace}>
-            Browse Marketplace
-          </button>
-          <button className="button" onClick={() => void installFromFolder().catch(reportError)}>
-            Install from Folder…
-          </button>
-        </div>
+      <label className="extensions-search">
+        <Search size={14} aria-hidden="true" />
+        <input
+          type="search"
+          placeholder="Search extensions"
+          aria-label="Search extensions"
+          spellCheck={false}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => event.key === 'Escape' && setQuery('')}
+        />
+      </label>
+      {!switchedOn && (
+        <p className="notice warning">Extensions are switched off in the settings.</p>
       )}
+      <Section title="Installed" list={own}>
+        {!installed.length && (
+          <div className="extensions-empty">
+            <p className="muted">Nothing is installed yet.</p>
+            <button className="button" onClick={() => void installFromFolder().catch(reportError)}>
+              Install from Folder…
+            </button>
+          </div>
+        )}
+      </Section>
+      <Section title="Marketplace" list={others}>
+        {loading && <p className="extensions-empty muted">Loading the marketplace…</p>}
+        {error && !loading && (
+          <div className="extensions-empty">
+            <p className="muted selectable">{error}</p>
+            {retry ? (
+              <button className="button" onClick={() => void loadMarket()}>
+                Try again
+              </button>
+            ) : (
+              <button className="button" onClick={openMarketplace}>
+                Browse the marketplace
+              </button>
+            )}
+          </div>
+        )}
+        {listed && !loading && !others.length && (
+          <p className="extensions-empty muted">
+            {searching ? 'Nothing else matches.' : 'You have everything the marketplace offers.'}
+          </p>
+        )}
+      </Section>
       {problems.map((problem) => (
         <p key={problem} className="error selectable list-row">
           {problem}

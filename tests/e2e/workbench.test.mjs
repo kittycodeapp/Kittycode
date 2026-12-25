@@ -269,6 +269,35 @@ describe('workbench', { concurrency: false }, () => {
     await driver.press(Key.Control, 'w');
   });
 
+  it('says what is running in the About window', async () => {
+    await driver.click('.menu-title', 'Help');
+    await driver.click('.context-menu button', 'About KittyCode');
+    await driver.waitForSelector('.about-window');
+    const rows = await driver.execute(
+      `return Object.fromEntries([...document.querySelectorAll('.about-facts div')]
+         .map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]))`,
+    );
+    const { version } = JSON.parse(
+      await readFile(new URL('../../apps/desktop/src-tauri/tauri.conf.json', import.meta.url)),
+    );
+    assert.equal(rows.Version, version);
+    assert.match(rows.System, /^(Linux|macOS|Windows), /);
+    assert.match(rows.Tauri, /^2\./);
+    assert.match(rows['Web view'], /^\d+\./);
+    // The dialog fades in, and the cat jumps up.
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await driver.screenshot(join(output, 'about.png'));
+    await driver.click('.about-buttons button', 'Copy info');
+    await eventually(async () => {
+      const text = await driver.execute(
+        `return window.__TAURI_INTERNALS__.invoke('plugin:clipboard-manager|read_text')`,
+      );
+      assert.match(text, new RegExp(`^KittyCode\\nVersion: ${version}\\n`));
+    }, 'the copied info');
+    await driver.press(Key.Escape);
+    await driver.waitFor(`return !document.querySelector('.about-window')`);
+  });
+
   it('has not logged any errors', async () => {
     const errors = await driver.execute('return window.__errors');
     // Monaco's clipboard workaround for WebKit starts a clipboard write on every click and key

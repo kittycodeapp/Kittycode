@@ -73,12 +73,10 @@ describe('several windows', () => {
 
     await driver.switchTo(second);
     await driver.press(Key.Control, Key.Shift, 'x');
-    await driver.click('[data-extension="examples.text-tools"] button', 'Disable');
+    await driver.click('[data-extension="examples.text-tools"] button[aria-label^="Manage"]');
+    await driver.click('.context-menu button', 'Disable');
     await driver.switchTo(first);
-    await driver.waitFor(
-      `return document.querySelector('[data-extension="examples.text-tools"] button')
-         .textContent === 'Enable'`,
-    );
+    await driver.waitForSelector('[data-extension="examples.text-tools"][data-enabled="false"]');
     assert.equal(await paletteOffers('Sort Selected Lines'), false);
   });
 

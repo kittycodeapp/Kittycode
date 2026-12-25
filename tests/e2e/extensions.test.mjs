@@ -38,8 +38,15 @@ async function enable(id) {
   await driver.waitForSelector('.dialog');
   const text = await driver.execute(`return document.querySelector('.dialog').textContent`);
   await driver.click('.dialog button', 'Enable');
-  await has(`${card(id)} button`, 'Disable');
+  await driver.waitForSelector(`${card(id)}[data-enabled="true"]`);
   return text;
+}
+
+/** In the list, the rarer actions sit behind the gear of an extension. */
+async function disable(id) {
+  await driver.click(`${card(id)} button[aria-label^="Manage"]`);
+  await driver.click('.context-menu button', 'Disable');
+  await driver.waitForSelector(`${card(id)}[data-enabled="false"]`);
 }
 
 async function probes(channel) {
@@ -202,10 +209,10 @@ describe('extensions', () => {
     await driver.screenshot(join(output, 'extension-theme.png'));
 
     await driver.press(Key.Control, Key.Shift, 'x');
-    await driver.click(`${card('examples.sunrise')} button`, 'Disable');
+    await disable('examples.sunrise');
     await driver.waitFor(`return document.documentElement.dataset.theme === 'glass-pink'`);
     await has('.status-bar', 'Glass Pink');
-    await driver.click(`${card('examples.text-tools')} button`, 'Disable');
+    await disable('examples.text-tools');
     await has(`${card('examples.text-tools')} button`, 'Enable');
     await driver.press(Key.Control, Key.Shift, 'p');
     await driver.waitForSelector('.palette');

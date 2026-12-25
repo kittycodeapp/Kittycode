@@ -3,6 +3,7 @@ import { Columns2, Rows2, X } from 'lucide-react';
 import { useRef } from 'react';
 import { DebugToolbar } from '../debug/DebugToolbar';
 import { FileIcon } from '../components/FileIcon';
+import { ExtensionPage } from '../extensions/ExtensionPage';
 import { IconButton } from '../components/IconButton';
 import { Splitter } from '../components/Splitter';
 import { KeybindingsEditor } from '../settings/KeybindingsEditor';
@@ -148,6 +149,8 @@ function Content({ group, tab }: { group: Group; tab: Tab }) {
       return <KeybindingsEditor />;
     case 'welcome':
       return <Welcome />;
+    case 'extension':
+      return <ExtensionPage key={tab.id} id={tab.detail!} />;
     case 'binary':
       return <p className="empty">{tab.detail}</p>;
   }

@@ -1,12 +1,15 @@
-/** "Add to KittyCode" in the real app, with a marketplace that this test serves itself. */
+/**
+ * The marketplace in the real app, reached from a link and from the Extensions view, with a
+ * marketplace that this test serves itself.
+ */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { build } from '../../scripts/plugins.mjs';
+import { build, root as sources } from '../../scripts/plugins.mjs';
 import { binary, eventually, launch, output } from './harness.mjs';
 import { Key } from './webdriver.mjs';
 
@@ -32,6 +35,17 @@ const dialog = async (title) => {
 };
 
 const noDialog = () => driver.waitFor(`return !document.querySelector('.dialog')`);
+
+const card = (id) => `.extension-card[data-extension="${id}"]`;
+const section = (title) => `section[aria-label="${title}"]`;
+
+/** What GitHub says about the release that holds the packages, as far as it is used. */
+const release = {
+  assets: [
+    { name: 'scalelol.date-stamp-1.0.0.kcx.json', download_count: 12 },
+    { name: 'scalelol.date-stamp-0.9.0.kcx.json', download_count: 3 },
+  ],
+};
 
 const installed = () =>
   driver.execute(
@@ -68,9 +82,17 @@ describe('marketplace', { skip }, () => {
     packages = await mkdtemp(join(tmpdir(), 'kittycode-market-'));
     await build(packages);
     server = createServer(async (request, response) => {
+      if (request.url === '/release.json') return response.end(JSON.stringify(release));
+      // The text about a plugin comes from its folder, everything else was packed above.
+      const readme = /^\/([a-z0-9.-]+)\/README\.md$/.exec(request.url);
       try {
-        const file = await readFile(join(packages, basename(request.url)));
-        response.end(file);
+        response.end(
+          await readFile(
+            readme
+              ? join(sources, basename(readme[1]), 'README.md')
+              : join(packages, basename(request.url)),
+          ),
+        );
       } catch {
         response.writeHead(404).end();
       }
@@ -85,6 +107,15 @@ describe('marketplace', { skip }, () => {
       },
     });
     driver = app.driver;
+    // What goes wrong in the page from here on is looked at below.
+    await driver.waitFor(`return !!window.__TAURI_INTERNALS__`);
+    await driver.execute(`
+      window.__errors = [];
+      addEventListener('error', (e) => window.__errors.push(String(e.message)));
+      addEventListener('unhandledrejection', (e) => window.__errors.push(String(e.reason)));
+      const original = console.error;
+      console.error = (...args) => { window.__errors.push(args.join(' ')); original(...args); };
+    `);
   }, long);
 
   after(async () => {
@@ -132,6 +163,105 @@ describe('marketplace', { skip }, () => {
     await startAgain('kittycode://install/kittycode.nothing');
     await has('.toast', 'kittycode.nothing is not in the marketplace');
     await noDialog();
+  });
+
+  it('lists the marketplace beside what is installed', long, async () => {
+    // The errors up to here were asked for.
+    await driver.execute('window.__errors.length = 0');
+    await driver.press(Key.Control, Key.Shift, 'x');
+    await driver.waitForSelector('.extensions-view');
+    await has(`${section('Installed')} ${card('kittycode.json-tools')}`, 'JSON Tools');
+    await has(`${section('Marketplace')} ${card('kittycode.encode-decode')}`, 'Encode and Decode');
+    // All versions of a plugin count together.
+    await has(`${card('scalelol.date-stamp')} .extension-downloads`, '15');
+    await driver.screenshot(join(output, 'extensions-market.png'));
+  });
+
+  it('finds an extension by searching and installs it from there', long, async () => {
+    await driver.click('.extensions-search input');
+    await driver.type('stamp date');
+    await driver.waitFor(`return document.querySelectorAll('.extension-card').length === 1`);
+    await driver.click(`${card('scalelol.date-stamp')} button`, 'Install');
+    const text = await dialog('Add Date Stamp?');
+    assert.match(text, /by scalelol/);
+    await driver.click('.dialog button', 'Add');
+    await has(`${section('Installed')} ${card('scalelol.date-stamp')}`, 'Date Stamp');
+    await driver.click('.extensions-search input');
+    await driver.press(Key.Escape);
+    await driver.waitFor(`return document.querySelectorAll('.extension-card').length > 1`);
+  });
+
+  it('shows the page of an extension with its README', long, async () => {
+    await driver.click(`${card('scalelol.date-stamp')} .extension-open`);
+    await has('.extension-page h1', 'Date Stamp');
+    await has('.extension-page', 'Change the text of files of the open folder');
+    await has('.extension-page', 'Date Stamp: Insert Date and Time');
+    await has('.extension-page .markdown li', 'writes');
+    await has('.extension-page', '15 downloads');
+    // The page is painted a moment after it is there.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await driver.screenshot(join(output, 'extension-page.png'));
+  });
+
+  it('removes it again from the list', long, async () => {
+    await driver.click('button[aria-label="Manage Date Stamp"]');
+    await driver.click('.context-menu button', 'Uninstall');
+    await dialog('Uninstall Date Stamp?');
+    await driver.click('.dialog button', 'Uninstall');
+    await has(`${section('Marketplace')} ${card('scalelol.date-stamp')}`, 'Install');
+    assert.deepEqual(await installed(), [['kittycode.json-tools', true]]);
+    // The page stays, and offers it again.
+    await has('.extension-page button', 'Install');
+    await driver.press(Key.Control, 'w');
+  });
+
+  it('updates an installed extension, and runs the new code at once', long, async () => {
+    const id = 'kittycode.encode-decode';
+    const manifest = JSON.parse(await readFile(join(sources, id, 'extension.json'), 'utf8'));
+    // An older copy that does something else under the same command.
+    const old = join(packages, 'old');
+    await mkdir(old);
+    await writeFile(join(old, 'extension.json'), JSON.stringify({ ...manifest, version: '0.9.0' }));
+    await writeFile(
+      join(old, 'main.js'),
+      `exports.activate = () => kittycode.commands.registerCommand('${id}.base64Encode',
+         () => kittycode.editor.replaceDocument('the old code'));`,
+    );
+    await driver.execute(
+      `const { invoke } = window.__TAURI_INTERNALS__;
+       return invoke('ext_install', { source: arguments[0] })
+         .then(({ id }) => invoke('ext_set_enabled', { id, enabled: true }))`,
+      old,
+    );
+    await driver.click('button[aria-label="Refresh"]');
+    await has(`${section('Installed')} ${card(id)}`, '0.9.0');
+    const shows = (text) =>
+      driver.waitFor(
+        `return document.querySelector('.view-lines').textContent
+           .replaceAll('\\u00a0', ' ') === arguments[0]`,
+        { args: [text], what: `the editor showing "${text}"` },
+      );
+    await runCommand('Base64: Encode Selection');
+    await shows('the old code');
+
+    await driver.click(`${card(id)} button`, 'Update to 1.0.0');
+    await dialog('Update Encode and Decode to 1.0.0?');
+    await driver.click('.dialog button', 'Update');
+    await has(`${card(id)} .extension-title`, '1.0.0');
+    await noDialog();
+    await driver.click('.view-lines');
+    await driver.press(Key.Control, 'a');
+    await runCommand('Base64: Encode Selection');
+    await shows(Buffer.from('the old code').toString('base64'));
+  });
+
+  it('has not logged any errors', long, async () => {
+    const errors = await driver.execute('return window.__errors');
+    const clipboardNoise = /NotAllowedError: The request is not allowed|^Canceled: Canceled$/;
+    assert.deepEqual(
+      errors.filter((error) => !clipboardNoise.test(error)),
+      [],
+    );
   });
 
   it('still opens a window when it is started again', long, async () => {

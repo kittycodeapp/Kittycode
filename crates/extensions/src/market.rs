@@ -4,7 +4,7 @@
 //! A package is one JSON file holding the extension's text files. `scripts/plugins.mjs` writes it
 //! and the index; the limits here and there must match.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
@@ -35,6 +35,8 @@ pub struct Entry {
     #[serde(default)]
     pub description: String,
     pub version: String,
+    #[serde(default)]
+    pub license: String,
     #[serde(default)]
     pub permissions: Vec<Permission>,
     /// The package's file name, next to the index.
@@ -67,15 +69,8 @@ pub fn requested_id(link: &str) -> Option<&str> {
     is_id(id).then_some(id)
 }
 
-/// Looks an extension up in the index. Only the wanted entry has to be readable, so that a later
-/// marketplace can list things this version does not know.
-pub fn find(index: &str, id: &str) -> Result<Entry, ExtensionError> {
-    let index: Value = serde_json::from_str(index)?;
-    let entry = index["extensions"]
-        .as_array()
-        .and_then(|entries| entries.iter().find(|entry| entry["id"] == id))
-        .filter(|_| is_id(id))
-        .ok_or_else(|| refuse(format!("{id} is not in the marketplace")))?;
+/// One entry of the index, if this version can read it and it names a plain file.
+fn read_entry(entry: &Value, id: &str) -> Result<Entry, ExtensionError> {
     let entry: Entry = serde_json::from_value(entry.clone())
         .map_err(|error| refuse(format!("{id} needs a newer KittyCode ({error})")))?;
     let plain_name = entry.file.ends_with(".json")
@@ -90,6 +85,59 @@ pub fn find(index: &str, id: &str) -> Result<Entry, ExtensionError> {
         )));
     }
     Ok(entry)
+}
+
+/// Looks an extension up in the index. Only the wanted entry has to be readable, so that a later
+/// marketplace can list things this version does not know.
+pub fn find(index: &str, id: &str) -> Result<Entry, ExtensionError> {
+    let index: Value = serde_json::from_str(index)?;
+    let entry = index["extensions"]
+        .as_array()
+        .and_then(|entries| entries.iter().find(|entry| entry["id"] == id))
+        .filter(|_| is_id(id))
+        .ok_or_else(|| refuse(format!("{id} is not in the marketplace")))?;
+    read_entry(entry, id)
+}
+
+/// Everything the index lists, without the entries this version cannot read.
+pub fn list(index: &str) -> Result<Vec<Entry>, ExtensionError> {
+    let index: Value = serde_json::from_str(index)?;
+    let entries = index["extensions"]
+        .as_array()
+        .ok_or_else(|| refuse("the marketplace index lists nothing"))?;
+    let mut seen = HashSet::new();
+    Ok(entries
+        .iter()
+        .filter_map(|entry| {
+            let id = entry["id"].as_str().filter(|id| is_id(id))?;
+            read_entry(entry, id).ok()
+        })
+        .filter(|entry| seen.insert(entry.id.clone()))
+        .collect())
+}
+
+/// How often each extension was downloaded, all versions together, from what GitHub says about
+/// the release that holds the packages. Its files are named `<id>-<version>.kcx.json`.
+pub fn download_counts(release: &str) -> HashMap<String, u64> {
+    let release: Value = serde_json::from_str(release).unwrap_or_default();
+    let mut counts = HashMap::new();
+    for asset in release["assets"].as_array().into_iter().flatten() {
+        let id = asset["name"]
+            .as_str()
+            .and_then(|name| name.strip_suffix(".kcx.json"))
+            .and_then(|name| {
+                // A name may hold '-' itself, and so may a version after its own first one.
+                name.match_indices('-')
+                    .find(|(at, _)| semver::Version::parse(&name[at + 1..]).is_ok())
+                    .map(|(at, _)| &name[..at])
+            })
+            .filter(|id| is_id(id));
+        if let Some(id) = id {
+            *counts.entry(id.to_string()).or_insert(0) +=
+                asset["download_count"].as_u64().unwrap_or(0);
+        }
+    }
+    counts
 }
 
 /// A file path that means the same on every system.

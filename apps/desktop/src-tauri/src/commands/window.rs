@@ -9,6 +9,10 @@ use crate::state::{AppState, lock};
 pub struct AppInfo {
     pub version: &'static str,
     pub platform: &'static str,
+    /// These three are for the About window.
+    pub arch: &'static str,
+    pub tauri: &'static str,
+    pub webview: String,
     pub config_dir: String,
     pub initial_folders: Vec<String>,
     pub home: Option<String>,
@@ -24,6 +28,9 @@ pub fn app_init(window: Window, state: State<'_, AppState>) -> AppInfo {
     AppInfo {
         version: env!("CARGO_PKG_VERSION"),
         platform: std::env::consts::OS,
+        arch: std::env::consts::ARCH,
+        tauri: tauri::VERSION,
+        webview: tauri::webview_version().unwrap_or_default(),
         config_dir: state.config.directory().to_string_lossy().into_owned(),
         initial_folders,
         home: std::env::var("HOME")

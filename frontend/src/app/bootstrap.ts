@@ -18,6 +18,7 @@ import { initExtensions, refreshExtensions } from '../extensions/store';
 import { initLanguageServers } from '../lsp/manager';
 import { initPresence } from '../presence';
 import { initSearch } from '../search/store';
+import { useAbout } from '../about';
 import { api, type AppInfo } from '../ipc';
 import type { Platform } from '../commands/keys';
 import { loadSettings, reloadSettings, setting, useSettings } from '../settings/store';
@@ -89,6 +90,7 @@ async function wireWindow(platform: Platform) {
 
 export async function bootstrap(): Promise<AppInfo> {
   const info = await api.appInit();
+  useAbout.setState({ info });
   const platform = info.platform === 'macos' ? 'mac' : 'other';
   const primary = getCurrentWindow().label === 'main';
 

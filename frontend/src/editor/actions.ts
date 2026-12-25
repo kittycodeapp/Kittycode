@@ -84,6 +84,11 @@ export function openPage(kind: 'settings' | 'keybindings' | 'welcome'): void {
   openTab({ id: kind, kind, title: titles[kind] });
 }
 
+/** The page of an extension, installed or not. `detail` is its id. */
+export function openExtensionPage(id: string, name: string): void {
+  openTab({ id: `extension:${id}`, kind: 'extension', title: name, detail: id }, { preview: true });
+}
+
 export function openDiff(id: string, title: string, diff: Tab['diff'], path?: string): void {
   openTab({ id: `diff:${id}`, kind: 'diff', title, diff, path, docKey: diff?.modifiedKey });
 }

@@ -5,18 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
 ### Added
 
+- The Extensions view searches the marketplace and installs and updates from it. Every extension
+  has a page with its publisher, downloads, permissions and, where it has one, its README.
 - "Add to KittyCode": a link from the marketplace opens KittyCode, shows what the extension may do
   and installs it once you agree.
 - Four extensions to start with: JSON Tools, Encode and Decode, Case Converter and Markdown Tools.
-- Extensions can be submitted to the marketplace through an issue form; they are checked, reviewed
-  and added by pull request.
+- Extensions can be sent in on the marketplace website; they are checked, reviewed and added by
+  pull request.
+- A new "About KittyCode" window with the version, the system, links and a button that copies the
+  details for a bug report.
 
 ### Changed
 
 - Starting KittyCode again while it runs opens a window of the running one, on Windows and Linux.
-
 - Discord also shows the file's name and the number of errors. Whoever sees your profile can read
   the name; both can be switched off under *Settings, Privacy*.
 

@@ -17,6 +17,12 @@ use crate::state::{AppState, lock};
 
 /// The index and the packages are files of one release, which also counts the downloads.
 const MARKET: &str = "https://github.com/kittycodeapp/Kittycode/releases/download/extensions/";
+const RELEASE: &str =
+    "https://api.github.com/repos/kittycodeapp/Kittycode/releases/tags/extensions";
+/// The folders the packages are built from, for the text that describes one.
+const SOURCES: &str = "https://raw.githubusercontent.com/kittycodeapp/Kittycode/main/extensions/";
+const MAX_RELEASE_BYTES: u64 = 4 * 1024 * 1024;
+const MAX_README_BYTES: u64 = 256 * 1024;
 
 /// Extensions asked for by a link and not yet shown to the user.
 #[derive(Default)]
@@ -60,10 +66,12 @@ fn override_url() -> Option<String> {
         .filter(|_| cfg!(debug_assertions))
 }
 
-async fn download(file: &str, limit: u64) -> CommandResult<Vec<u8>> {
-    let unreachable = |error: reqwest::Error| {
-        CommandError::other(format!("The marketplace cannot be reached: {error}"))
-    };
+fn unreachable(error: reqwest::Error) -> CommandError {
+    CommandError::other(format!("The marketplace cannot be reached: {error}"))
+}
+
+/// Asks for `url`; with a test marketplace, for `test_path` there instead.
+async fn download(url: &str, test_path: &str, limit: u64) -> CommandResult<Vec<u8>> {
     if rustls::crypto::CryptoProvider::get_default().is_none() {
         // The provider the updater uses as well; the default one would add a C library to the
         // build. Installing fails only if someone else was faster.
@@ -78,7 +86,10 @@ async fn download(file: &str, limit: u64) -> CommandResult<Vec<u8>> {
         .timeout(Duration::from_secs(60))
         .build()
         .map_err(unreachable)?;
-    let url = format!("{}{file}", test.as_deref().unwrap_or(MARKET));
+    let url = match test {
+        Some(test) => format!("{test}{test_path}"),
+        None => url.to_string(),
+    };
     let mut response = client
         .get(url)
         .send()
@@ -97,9 +108,56 @@ async fn download(file: &str, limit: u64) -> CommandResult<Vec<u8>> {
     Ok(bytes)
 }
 
+/// A file of the release with the packages.
+async fn release_file(file: &str, limit: u64) -> CommandResult<Vec<u8>> {
+    download(&format!("{MARKET}{file}"), file, limit).await
+}
+
+async fn index() -> CommandResult<String> {
+    let bytes = release_file("index.json", market::MAX_INDEX_BYTES).await?;
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
 async fn look_up(id: &str) -> CommandResult<Entry> {
-    let index = download("index.json", market::MAX_INDEX_BYTES).await?;
-    Ok(market::find(&String::from_utf8_lossy(&index), id)?)
+    Ok(market::find(&index().await?, id)?)
+}
+
+#[derive(Serialize)]
+pub struct Listed {
+    entry: Entry,
+    /// Unknown when GitHub does not say, for example after too many questions in an hour.
+    downloads: Option<u64>,
+}
+
+/// What the Extensions view shows of the marketplace.
+#[tauri::command]
+pub async fn market_list() -> CommandResult<Vec<Listed>> {
+    let entries = market::list(&index().await?)?;
+    let counts = download(RELEASE, "release.json", MAX_RELEASE_BYTES)
+        .await
+        .map(|bytes| market::download_counts(&String::from_utf8_lossy(&bytes)))
+        .ok();
+    Ok(entries
+        .into_iter()
+        .map(|entry| Listed {
+            downloads: counts
+                .as_ref()
+                .map(|counts| counts.get(&entry.id).copied().unwrap_or(0)),
+            entry,
+        })
+        .collect())
+}
+
+/// The README of an extension in the marketplace. Reading it does not count as a download.
+#[tauri::command]
+pub async fn market_readme(id: String) -> CommandResult<String> {
+    // It becomes part of an address.
+    if !market::is_id(&id) {
+        return Err(CommandError::other(format!("{id} is not an extension")));
+    }
+    let path = format!("{id}/README.md");
+    let bytes = download(&format!("{SOURCES}{path}"), &path, MAX_README_BYTES).await?;
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
 #[derive(Serialize)]
@@ -131,7 +189,7 @@ pub async fn market_install(
             entry.display_name
         )));
     }
-    let bytes = download(&entry.file, entry.size).await?;
+    let bytes = release_file(&entry.file, entry.size).await?;
     let installed = {
         let registry = lock(&state.extensions);
         registry.install_bundle(&bytes, &entry)?;

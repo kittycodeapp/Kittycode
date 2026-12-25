@@ -15,7 +15,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         "KittyCode",
         true,
         &[
-            &PredefinedMenuItem::about(app, None, None)?,
+            &item("workbench.action.showAboutDialog", "About KittyCode")?,
             &separator()?,
             &item("workbench.action.openSettings", "Settings…")?,
             &item("kittycode.checkForUpdates", "Check for Updates…")?,

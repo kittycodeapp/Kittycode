@@ -4,6 +4,15 @@ An extension is a folder with an `extension.json` and, optionally, one script. I
 Extensions view with *Install from folder*. Two examples are in
 [`examples/extensions`](../examples/extensions).
 
+## Finding and installing
+
+The Extensions view (`Ctrl+Shift+X`, on a Mac `⌘⇧X`) lists what is installed and, below it, what
+the [marketplace](marketplace.md) offers, with a search over both. Choosing one opens its page:
+publisher, version, downloads, license, what it may do and its `README.md`. *Install* and *Update*
+show the permissions first. The list is fetched from GitHub the first time the view or an
+extension's page is shown, also right after a start if the view was left open, and when you press
+*Refresh*.
+
 ## Offering it in the marketplace
 
 Put the extension in a public GitHub repository and enter its link on the
