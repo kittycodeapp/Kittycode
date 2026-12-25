@@ -43,7 +43,8 @@ A small, soft, fast IDE with a terminal, Git, a debugger, hand-made themes and L
 | **Tasks** | `tasks.json`, npm scripts and Cargo, also before debugging |
 | **Extensions** | Search and install them inside the app or from the [marketplace](https://marketplace.kittycode.dev/). Sandboxed, with permissions you see first |
 | **Yours** | Command palette, every shortcut changeable, movable panels, several folders at once |
-| **Private** | No telemetry, no account. Folders you have not trusted cannot run anything |
+| **AI agents** | Claude, ChatGPT, GitHub Copilot, Cursor and Gemini beside your code, with their own programs and your own account, once you add the *AI Agents* extension |
+| **Private** | No telemetry, no account of its own. Folders you have not trusted cannot run anything |
 
 Under the hood: Rust, Tauri 2, React and Monaco.
 
@@ -137,7 +138,8 @@ Do not turn SmartScreen or Gatekeeper off.
 - Open editors are not restored after a restart (folders and layout are).
 - With several folders open, tasks and debugging use the first one, and source control shows one
   repository at a time.
-- No AI features in the editor.
+- No AI suggestions while you type. The AI agents are the providers' own programs in a side
+  view.
 - Not verified: keyboard, terminal and debugger on real Macs and Windows PCs, and the Discord
   presence with the real Discord app.
 

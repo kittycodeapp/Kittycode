@@ -83,8 +83,30 @@ export interface NewTerminal {
   onExit?: (code: number | null) => void;
 }
 
-export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
+export function newTerminal(options: NewTerminal = {}): Promise<Session> {
   showView('terminal');
+  return createSession(options, (state, id) => {
+    const tabs = [...state.tabs];
+    const current = tabs.findIndex((t) => t.id === state.activeTab);
+    let activeTab = state.activeTab;
+    if (options.split && current >= 0) {
+      tabs[current] = { ...tabs[current]!, sessions: [...tabs[current]!.sessions, id] };
+    } else {
+      activeTab = `tab-${id}`;
+      tabs.push({ id: activeTab, sessions: [id] });
+    }
+    return { tabs, activeTab, activeSession: id };
+  });
+}
+
+/**
+ * Starts a shell. `place` puts it into the list of terminals; without it the terminal belongs to
+ * whoever asked, which shows its element itself.
+ */
+export async function createSession(
+  options: NewTerminal,
+  place?: (state: TerminalState, id: string) => Partial<TerminalState>,
+): Promise<Session> {
   // Fonts must be there before xterm measures its cells. `document.fonts.ready` is not enough:
   // it resolves at once for a font that nothing has asked for yet.
   await loadFont(setting.string('terminal.fontFamily'));
@@ -121,23 +143,10 @@ export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
     exited: false,
   };
 
-  useTerminals.setState((state) => {
-    const tabs = [...state.tabs];
-    const current = tabs.findIndex((t) => t.id === state.activeTab);
-    let activeTab = state.activeTab;
-    if (options.split && current >= 0) {
-      tabs[current] = { ...tabs[current]!, sessions: [...tabs[current]!.sessions, id] };
-    } else {
-      activeTab = `tab-${id}`;
-      tabs.push({ id: activeTab, sessions: [id] });
-    }
-    return {
-      sessions: { ...state.sessions, [id]: session },
-      tabs,
-      activeTab,
-      activeSession: id,
-    };
-  });
+  useTerminals.setState((state) => ({
+    sessions: { ...state.sessions, [id]: session },
+    ...place?.(state, id),
+  }));
 
   const spawn: TerminalOptions = {
     shell,
@@ -224,13 +233,22 @@ export function activeSession(): Session | undefined {
   return activeSession ? sessions[activeSession] : undefined;
 }
 
+/** The terminal that has the keyboard, which may be one outside the list, or else the active one. */
+function focusedSession(): Session | undefined {
+  const focused = document.activeElement;
+  return (
+    Object.values(useTerminals.getState().sessions).find((s) => s.element.contains(focused)) ??
+    activeSession()
+  );
+}
+
 export async function copySelection(): Promise<void> {
-  const selection = activeSession()?.term.getSelection();
+  const selection = focusedSession()?.term.getSelection();
   if (selection) await writeText(selection);
 }
 
 export async function pasteClipboard(): Promise<void> {
-  const session = activeSession();
+  const session = focusedSession();
   if (session) session.term.paste(await readText());
 }
 

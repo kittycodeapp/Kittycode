@@ -3,6 +3,7 @@ import { IconButton } from '../components/IconButton';
 import { beginDrag, useDrop } from '../lib/drag';
 import { moveView, toggleContainer, useLayout, type ViewId } from '../state/layout';
 import { useProblemCount } from '../state/problems';
+import { useViewShown } from './shown';
 import { VIEWS } from './ViewHost';
 import { VIEW_META } from './views';
 
@@ -33,7 +34,9 @@ function PanelTab({ id, active }: { id: ViewId; active: boolean }) {
 
 export function Panel() {
   const views = useLayout((state) => state.views.panel);
-  const active = useLayout((state) => state.active.panel);
+  const shown = useViewShown();
+  const chosen = useLayout((state) => state.active.panel);
+  const active = shown(chosen) ? chosen : 'terminal';
   const maximized = useLayout((state) => state.maximized);
   const { component: View, actions: Actions, title } = VIEWS[active] ?? VIEWS.terminal!;
   const drop = useDrop({
@@ -45,7 +48,7 @@ export function Panel() {
       <header className="panel-header">
         <div className="panel-tabs" role="tablist" ref={drop}>
           {views
-            .filter((id) => VIEWS[id])
+            .filter((id) => VIEWS[id] && shown(id))
             .map((id) => (
               <PanelTab key={id} id={id} active={id === active} />
             ))}

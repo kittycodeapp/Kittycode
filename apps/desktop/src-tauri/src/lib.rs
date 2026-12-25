@@ -15,7 +15,8 @@ use tauri::{AppHandle, Manager, WindowEvent};
 use tauri_plugin_deep_link::DeepLinkExt;
 
 use commands::{
-    extensions, git, market, presence, protocol, search, storage, terminal, window, workspace,
+    agents, extensions, git, market, presence, protocol, search, storage, terminal, window,
+    workspace,
 };
 use state::{AppState, lock};
 
@@ -191,6 +192,7 @@ pub fn run() {
             terminal::terminal_ack,
             terminal::terminal_kill,
             terminal::terminal_shells,
+            agents::agents_detect,
             protocol::lsp_detect,
             protocol::dap_detect,
             protocol::process_start,

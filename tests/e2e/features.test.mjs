@@ -118,7 +118,6 @@ describe('workbench features', () => {
     // Source control works on one folder at a time and says which.
     await driver.press(Key.Control, Key.Shift, 'e');
     await driver.click('.activity-item[data-view="scm"]');
-    await has('.repository-picker option', 'second');
     await pickRepository('second');
     await has('.git-view', 'not a Git repository');
     await pickRepository('demo');

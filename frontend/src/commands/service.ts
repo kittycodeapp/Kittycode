@@ -6,6 +6,7 @@ import {
   DEFAULT_BINDINGS,
   MAC_TERMINAL_BINDINGS,
   NON_MAC_TERMINAL_BINDINGS,
+  PANEL_TERMINAL_COMMANDS,
   TERMINAL_PASSTHROUGH,
 } from './defaults';
 import { buildKeymap, resolveKey, type Binding, type KeyContext, type Keymap } from './keybindings';
@@ -123,6 +124,12 @@ export function installKeyHandler(isDebugging: () => boolean): () => void {
     const result = resolveKey(keymap, chords, context, pending);
     if (pending) reset();
     if (result.type === 'pass') return;
+    if (
+      result.type === 'run' &&
+      element?.closest?.('.agent-run') &&
+      PANEL_TERMINAL_COMMANDS.includes(result.command)
+    )
+      return;
     if (
       result.type === 'run' &&
       context.terminal &&

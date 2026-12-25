@@ -1,0 +1,103 @@
+/**
+ * The agents the view offers. Each is the provider's own command-line program: it signs in with
+ * the provider and talks to it, and KittyCode only runs it in a terminal. The commands are the
+ * providers' (checked in December 2026), and a command is run only after the person clicks.
+ */
+import { siClaude, siCursor, siGithubcopilot, siGooglegemini, type SimpleIcon } from 'simple-icons';
+
+/** The extension that switches the agents on. The view itself is part of the application. */
+export const AGENTS_EXTENSION = 'kittycode.ai-agents';
+
+export const enabledIn = (installed: { id: string; enabled: boolean }[]): boolean =>
+  installed.some((extension) => extension.id === AGENTS_EXTENSION && extension.enabled);
+
+export type AgentId = 'claude' | 'codex' | 'copilot' | 'cursor' | 'antigravity';
+
+export interface Agent {
+  id: AgentId;
+  name: string;
+  /** The program's name and whose it is. */
+  program: string;
+  /** `null` where there is no logo to use. */
+  icon: SimpleIcon | null;
+  /** Arguments that sign in; `null` where the program asks by itself at its first start. */
+  signIn: string[] | null;
+  account: string;
+  install: { unix: string; windows: string };
+}
+
+export const AGENTS: Agent[] = [
+  {
+    id: 'claude',
+    name: 'Claude',
+    program: 'Claude Code by Anthropic',
+    icon: siClaude,
+    signIn: ['auth', 'login'],
+    account: 'your Claude account',
+    install: {
+      unix: 'curl -fsSL https://claude.ai/install.sh | bash',
+      windows: 'irm https://claude.ai/install.ps1 | iex',
+    },
+  },
+  {
+    id: 'codex',
+    name: 'ChatGPT',
+    program: 'Codex by OpenAI',
+    icon: null,
+    signIn: ['login'],
+    account: 'your ChatGPT account',
+    install: {
+      unix: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh',
+      windows: 'irm https://chatgpt.com/codex/install.ps1 | iex',
+    },
+  },
+  {
+    id: 'copilot',
+    name: 'GitHub Copilot',
+    program: 'Copilot CLI by GitHub',
+    icon: siGithubcopilot,
+    signIn: ['login'],
+    account: 'your GitHub account',
+    install: {
+      unix: 'curl -fsSL https://gh.io/copilot-install | bash',
+      windows: 'winget install GitHub.Copilot',
+    },
+  },
+  {
+    id: 'cursor',
+    name: 'Cursor',
+    program: 'Cursor Agent',
+    icon: siCursor,
+    signIn: ['login'],
+    account: 'your Cursor account',
+    install: {
+      unix: 'curl https://cursor.com/install -fsS | bash',
+      windows: "irm 'https://cursor.com/install?win32=true' | iex",
+    },
+  },
+  {
+    id: 'antigravity',
+    name: 'Gemini',
+    program: 'Antigravity CLI by Google',
+    icon: siGooglegemini,
+    signIn: null,
+    account: 'your Google account',
+    install: {
+      unix: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
+      windows: 'irm https://antigravity.google/cli/install.ps1 | iex',
+    },
+  },
+];
+
+export const agent = (id: AgentId): Agent => AGENTS.find((entry) => entry.id === id)!;
+
+/**
+ * A line for the shell that runs the program found at `program`. Its full path is used: on
+ * Windows the bare name would pick a `.ps1` file first, which PowerShell may refuse to run.
+ */
+export function commandLine(program: string, args: string[], windows: boolean): string {
+  const quoted = windows
+    ? `& '${program.replaceAll("'", "''")}'`
+    : `'${program.replaceAll("'", `'\\''`)}'`;
+  return [quoted, ...args].join(' ');
+}

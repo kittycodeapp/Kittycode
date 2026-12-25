@@ -15,6 +15,7 @@ import { initGitEditor } from '../git/editor';
 import { initGit } from '../git/store';
 import { takeMarketRequests } from '../extensions/market';
 import { initExtensions, refreshExtensions } from '../extensions/store';
+import { initAgents } from '../agents/store';
 import { initLanguageServers } from '../lsp/manager';
 import { initPresence } from '../presence';
 import { initSearch } from '../search/store';
@@ -132,6 +133,7 @@ export async function bootstrap(): Promise<AppInfo> {
   await initDebugger();
   initSearch();
   initTerminals();
+  initAgents();
   initSession(primary);
   initUpdates(primary, info.version);
   await initLanguageServers();

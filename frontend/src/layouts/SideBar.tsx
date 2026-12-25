@@ -1,8 +1,8 @@
-import { useLayout } from '../state/layout';
+import { useSideView } from './shown';
 import { VIEWS } from './ViewHost';
 
 export function SideBar() {
-  const active = useLayout((state) => state.active.sidebar);
+  const active = useSideView();
   const definition = VIEWS[active] ?? VIEWS.explorer!;
   const { component: View, actions: Actions, title } = definition;
   return (

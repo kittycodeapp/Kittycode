@@ -15,6 +15,9 @@ time for a project of this size.
 - **Extensions** run in a Web Worker each. Network, storage, thread and messaging globals are
   removed before their code runs. What they may do is checked by the host and, for files, in
   Rust. An automated test tries to get around this from inside an extension.
+- **The AI Agents view** starts an agent in a folder only once the folder is trusted. Which
+  programs it looks for is fixed in the application, and it runs an installer only after the
+  command has been shown and confirmed.
 
 ## The marketplace
 
@@ -42,6 +45,10 @@ time for a project of this size.
   configurations and language server plugins to run with your rights.
 - **Language servers, debug adapters, Git and your shell** run with your rights and may use the
   network themselves.
+- **AI agents** are the providers' programs, not part of KittyCode. They run with your rights, can
+  read, change and run things, and send what they work on to their provider, under that provider's
+  terms. Their installers are the providers' scripts, taken from the providers' addresses as they
+  are at that moment.
 
 ## Known advisories
 

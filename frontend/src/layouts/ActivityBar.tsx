@@ -5,6 +5,7 @@ import { beginDrag, useDrop } from '../lib/drag';
 import { useGit } from '../git/store';
 import { moveView, toggleView, useLayout, type ViewId } from '../state/layout';
 import { showMenu } from '../state/ui';
+import { useViewShown } from './shown';
 import { VIEWS } from './ViewHost';
 import { VIEW_META } from './views';
 
@@ -35,6 +36,7 @@ function Item({ id }: { id: ViewId }) {
 
 export function ActivityBar() {
   const views = useLayout((state) => state.views.sidebar);
+  const shown = useViewShown();
   const drop = useDrop({
     accepts: ['view'],
     drop: (drag) => moveView(drag.data.view as ViewId, 'sidebar'),
@@ -42,7 +44,7 @@ export function ActivityBar() {
   return (
     <nav className="activity-bar" aria-label="Views" ref={drop}>
       {views
-        .filter((id) => VIEWS[id])
+        .filter((id) => VIEWS[id] && shown(id))
         .map((id) => (
           <Item key={id} id={id} />
         ))}

@@ -225,6 +225,13 @@ const workspace = (info: WorkspaceInfo): WorkspaceInfo => ({
   roots: info.roots.map(fromNative),
 });
 
+export interface DetectedAgents {
+  /** Where each installed agent is, by its id. */
+  programs: Record<string, string>;
+  path: string;
+  home: string;
+}
+
 export const api = {
   appInit: async (): Promise<AppInfo> => {
     const info = await invoke<AppInfo>('app_init');
@@ -342,6 +349,7 @@ export const api = {
     shells: () => invoke<ShellInfo[]>('terminal_shells'),
   },
 
+  agentsDetect: (fresh: boolean) => invoke<DetectedAgents>('agents_detect', { fresh }),
   lspDetect: () => invoke<DetectedServer[]>('lsp_detect'),
   dapDetect: () => invoke<DetectedAdapter[]>('dap_detect'),
   processStart: (spec: LaunchSpec, onEvent: (event: ProcessEvent) => void) => {

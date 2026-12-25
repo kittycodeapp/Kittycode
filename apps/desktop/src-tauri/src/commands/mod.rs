@@ -1,5 +1,6 @@
 //! Tauri commands. Each module is a thin adapter from IPC to one of the workspace crates.
 
+pub mod agents;
 pub mod extensions;
 pub mod git;
 pub mod market;

@@ -8,6 +8,7 @@ export const VIEW_IDS = [
   'scm',
   'debug',
   'extensions',
+  'agents',
   'terminal',
   'problems',
   'output',
@@ -20,18 +21,19 @@ export interface LayoutState {
   views: Record<Container, ViewId[]>;
   active: Record<Container, ViewId>;
   visible: Record<Container, boolean>;
-  size: { sidebar: number; panel: number; panelRight: number };
+  /** `agents` is the side bar's width while it shows the agents, which need more room. */
+  size: { sidebar: number; agents: number; panel: number; panelRight: number };
   maximized: boolean;
 }
 
 export const defaultLayout = (): LayoutState => ({
   views: {
-    sidebar: ['explorer', 'search', 'scm', 'debug', 'extensions'],
+    sidebar: ['explorer', 'search', 'scm', 'debug', 'extensions', 'agents'],
     panel: ['terminal', 'problems', 'output', 'debugConsole'],
   },
   active: { sidebar: 'explorer', panel: 'terminal' },
   visible: { sidebar: true, panel: false },
-  size: { sidebar: 270, panel: 250, panelRight: 420 },
+  size: { sidebar: 270, agents: 440, panel: 250, panelRight: 420 },
   maximized: false,
 });
 
@@ -112,6 +114,7 @@ export function mergeLayout(saved: unknown): LayoutState {
     },
     size: {
       sidebar: size(value.size?.sidebar, base.size.sidebar),
+      agents: size(value.size?.agents, base.size.agents),
       panel: size(value.size?.panel, base.size.panel),
       panelRight: size(value.size?.panelRight, base.size.panelRight),
     },

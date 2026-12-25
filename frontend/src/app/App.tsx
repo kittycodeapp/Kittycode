@@ -4,6 +4,7 @@ import { Splitter } from '../components/Splitter';
 import { EditorArea } from '../editor/EditorArea';
 import { ActivityBar } from '../layouts/ActivityBar';
 import { Panel } from '../layouts/Panel';
+import { useSideView } from '../layouts/shown';
 import { SideBar } from '../layouts/SideBar';
 import { StatusBar } from '../layouts/StatusBar';
 import { TitleBar } from '../layouts/TitleBar';
@@ -16,7 +17,7 @@ type Size = keyof ReturnType<typeof defaultLayout>['size'];
 /** A splitter that resizes the side bar or panel; dragging it far enough hides the container. */
 function Resizer({ size, vertical, sign }: { size: Size; vertical: boolean; sign: 1 | -1 }) {
   const start = useRef(0);
-  const container = size === 'sidebar' ? 'sidebar' : 'panel';
+  const container = size === 'sidebar' || size === 'agents' ? 'sidebar' : 'panel';
   return (
     <Splitter
       direction={vertical ? 'vertical' : 'horizontal'}
@@ -42,14 +43,16 @@ export function App({ mac }: { mac: boolean }) {
   const sideRight = useSetting<string>('workbench.sideBarPosition') === 'right';
   const panelRight = useSetting<string>('workbench.panelPosition') === 'right';
   const statusBar = useSetting<boolean>('workbench.statusBar');
+  // The agents' programs need more columns than a list of files does.
+  const sideWidth = useSideView() === 'agents' ? 'agents' : 'sidebar';
 
   const sidebar = visible.sidebar && (
     <>
-      {sideRight && <Resizer size="sidebar" vertical sign={-1} />}
-      <div className="sidebar-slot" style={{ width: size.sidebar }}>
+      {sideRight && <Resizer size={sideWidth} vertical sign={-1} />}
+      <div className="sidebar-slot" style={{ width: size[sideWidth] }}>
         <SideBar />
       </div>
-      {!sideRight && <Resizer size="sidebar" vertical sign={1} />}
+      {!sideRight && <Resizer size={sideWidth} vertical sign={1} />}
     </>
   );
   const panelSize = panelRight ? size.panelRight : size.panel;

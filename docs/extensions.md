@@ -88,4 +88,5 @@ Network access, storage, new workers and `eval` are not available. See
 ## Not in the API yet
 
 Views, tree items, status bar entries, language configuration, debug adapters and language servers
-cannot be contributed.
+cannot be contributed. The [AI agents](ai-providers.md) view is built into the application; the
+extension `kittycode.ai-agents` only switches it on.

@@ -1,28 +1,26 @@
-# AI providers: a plan, not a feature
+# AI agents
 
-KittyCode contains no AI features and sends nothing anywhere. This is how an optional interface
-could be added without changing that for people who do not want it.
+KittyCode has no AI of its own and no suggestions while you type. With the extension
+*AI Agents* (`kittycode.ai-agents`) installed and enabled, a view in the side bar runs
+the providers' own command-line agents: Claude Code, Codex, Copilot CLI, Cursor Agent and
+Antigravity CLI.
 
-## Rules
+## How it works
 
-- Off until the user configures a provider. No default provider, no built-in key.
-- Nothing is sent without an action by the user, and what will be sent is shown first: which
-  files, which lines, to which address.
-- Local models are first-class: a provider on `localhost` needs no account.
+- The view is part of the application (`frontend/src/agents`), because extensions cannot
+  contribute views or start programs. The extension has no code: its exact id,
+  `kittycode.ai-agents`, is what shows the view.
+- `agents_detect` looks for the programs in the `PATH` of your login shell and where their
+  installers put them. The list of names is fixed in `commands/agents.rs`.
+- Each agent runs in a terminal of its own inside the view. Signing in is the program's own
+  command; KittyCode never handles a password or a token.
+- Working in a folder asks for workspace trust first.
+- An installer is the provider's command (`frontend/src/agents/catalog.ts`). It is shown, and runs
+  only when confirmed.
+
+## Rules for anything added later
+
+- Off until the user sets it up. No default provider, no built-in key.
+- Nothing is sent without an action by the user.
 - Keys are kept in the system keychain, not in `settings.json`.
 - Untrusted folders cannot configure or trigger a provider.
-
-## Shape
-
-```ts
-interface AiProvider {
-  id: string;
-  /** Where requests go, shown to the user before the first one. */
-  endpoint: string;
-  complete(request: { messages: Message[]; signal: AbortSignal }): AsyncIterable<string>;
-}
-```
-
-The request would be made in Rust, behind a command that checks trust and the configured address,
-so that the content security policy of the web view stays as strict as it is. Extensions would not
-get the interface without a permission of their own.

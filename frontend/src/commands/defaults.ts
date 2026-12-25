@@ -127,6 +127,15 @@ export const MAC_TERMINAL_BINDINGS: Binding[] = [
  * Outside macOS, Ctrl combinations belong to the shell while the terminal is focused; only
  * these commands are still handled by the IDE there.
  */
+/**
+ * Commands of the terminal panel. A terminal elsewhere, the AI view's, has no find bar and nothing
+ * to split, so their keys belong to the program in it.
+ */
+export const PANEL_TERMINAL_COMMANDS = [
+  'workbench.action.terminal.find',
+  'workbench.action.terminal.split',
+];
+
 export const TERMINAL_PASSTHROUGH = [
   'workbench.action.showCommands',
   'workbench.action.togglePanel',

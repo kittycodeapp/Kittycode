@@ -1,4 +1,5 @@
 /** The views that can be shown in the side bar and the panel. */
+import { AgentsActions, AgentsView } from '../agents/AgentsView';
 import { DebugConsole, DebugConsoleActions } from '../debug/DebugConsole';
 import { DebugActions, DebugView } from '../debug/DebugView';
 import { ExplorerActions, Explorer } from '../explorer/Explorer';
@@ -26,6 +27,7 @@ export const VIEWS: Partial<Record<ViewId, ViewDefinition>> = {
   debug: view('debug', DebugView, DebugActions),
   debugConsole: view('debugConsole', DebugConsole, DebugConsoleActions),
   extensions: view('extensions', ExtensionsView, ExtensionActions),
+  agents: view('agents', AgentsView, AgentsActions),
   terminal: view('terminal', TerminalView, TerminalActions),
   problems: view('problems', ProblemsView),
   output: view('output', OutputView, OutputActions),

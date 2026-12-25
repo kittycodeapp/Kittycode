@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-25
+
+### Added
+
+- AI agents: the extension *AI Agents* adds a button to the bar on the left. The view behind it
+  runs Claude Code, Codex (ChatGPT), GitHub Copilot, Cursor and Antigravity (Gemini) beside your
+  code. Each is the provider's own program and signs you in with your own account.
+
+### Changed
+
+- A calmer look: corners are rounded less, menus and drop-down lists are new, the command palette
+  has a search line, headings are no longer in capitals and the status bar is quiet.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added

@@ -2,6 +2,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   Blocks,
+  Bot,
   Bug,
   CircleAlert,
   Files,
@@ -28,6 +29,7 @@ export const VIEW_META: Record<ViewId, { title: string; icon: LucideIcon; comman
   scm: { title: 'Source Control', icon: GitBranch, command: 'workbench.view.scm' },
   debug: { title: 'Run and Debug', icon: Bug, command: 'workbench.view.debug' },
   extensions: { title: 'Extensions', icon: Blocks, command: 'workbench.view.extensions' },
+  agents: { title: 'AI Agents', icon: Bot, command: 'workbench.view.agents' },
   terminal: {
     title: 'Terminal',
     icon: SquareTerminal,

@@ -1,15 +1,11 @@
 A small, soft, fast code editor: terminal, Git, a debugger, themes with Liquid Glass and Discord
 presence.
 
-## New in 0.5.0
+## New in 0.5.1
 
-- **Extensions inside the app:** search the marketplace, install and update from the Extensions
-  view, and read each extension's page with its permissions.
-- **Add to KittyCode:** the button on the marketplace website opens the app and installs the plugin
-  once you agree.
-- **A new About window** with your version and system, ready to copy into a bug report.
-- Discord also shows the file's name and the number of errors. Both can be switched off under
-  Settings, Privacy.
+- **AI agents:** install the extension *AI Agents* and open Claude, ChatGPT, GitHub Copilot, Cursor
+  or Gemini beside your code, each with the provider's own program and your own account.
+- **A calmer look:** less round corners, new menus and drop-down lists, and a quiet status bar.
 
 From 0.2.0 on, KittyCode offers this update by itself. **From 0.1.0, install it by hand once.**
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { eventually, launch, output } from './harness.mjs';
+import { choose, eventually, launch, output } from './harness.mjs';
 import { Key } from './webdriver.mjs';
 
 let app;
@@ -24,16 +24,6 @@ const centre = (selector, text = '') =>
      const box = el.getBoundingClientRect();
      return [box.left + box.width / 2, box.top + box.height / 2];`,
     { args: [selector, text], what: `${selector} "${text}"` },
-  );
-
-const choose = (selector, value) =>
-  driver.execute(
-    `const select = document.querySelector(arguments[0]);
-     const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-     set.call(select, arguments[1]);
-     select.dispatchEvent(new Event('change', { bubbles: true }));`,
-    selector,
-    value,
   );
 
 async function open(name) {
@@ -65,7 +55,7 @@ describe('saving, moving and coming back', () => {
     await driver.waitForSelector('.settings-page');
     await driver.click('.settings-page nav button', 'Files');
     await driver.waitForSelector('[id="setting-files.autoSave"]');
-    await choose('[id="setting-files.autoSave"]', 'afterDelay');
+    await choose(driver, '[id="setting-files.autoSave"]', 'afterDelay');
     await open('README.md');
     await driver.press(Key.Control, Key.End);
     await driver.type('unattended');
@@ -89,11 +79,9 @@ describe('saving, moving and coming back', () => {
     await writeFile(inProject('loop.py'), 'import time\n\nwhile True:\n    time.sleep(0.05)\n');
     await open('loop.py');
     await driver.press(Key.Control, Key.Shift, 'd');
-    await driver.waitFor(
-      `return [...document.querySelectorAll('.debug-launcher option')]
-         .some((o) => o.textContent === 'Debug current Python file')`,
-    );
-    await choose('.debug-launcher select', 'Debug current Python file');
+    await choose(driver, '.debug-launcher .select', 'Debug current Python file', {
+      timeout: 30000,
+    });
     await driver.press(Key.F5);
     const paused = `return !!document.querySelector('.debug-view .frame')`;
     // The button is disabled until the program runs.

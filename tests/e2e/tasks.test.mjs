@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { eventually, launch } from './harness.mjs';
+import { choose, eventually, launch } from './harness.mjs';
 import { Key } from './webdriver.mjs';
 
 let app;
@@ -50,18 +50,7 @@ async function pick(command, entry) {
 
 async function startDebugging(name) {
   await driver.press(Key.Control, Key.Shift, 'd');
-  await driver.waitFor(
-    `return [...document.querySelectorAll('.debug-launcher option')]
-       .some((o) => o.value === arguments[0])`,
-    { args: [name] },
-  );
-  await driver.execute(
-    `const select = document.querySelector('.debug-launcher select');
-     const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-     set.call(select, arguments[0]);
-     select.dispatchEvent(new Event('change', { bubbles: true }));`,
-    name,
-  );
+  await choose(driver, '.debug-launcher .select', name, { timeout: 30000 });
   await driver.press(Key.F5);
 }
 

@@ -261,6 +261,10 @@ describe('workbench', { concurrency: false }, () => {
     await driver.press(Key.Control, ',');
     await driver.waitForSelector('.settings-page');
     await driver.click('.page-body nav button', 'Editor');
+    // Below the fold: WebKit's driver does not scroll a nested list to it.
+    await driver.execute(
+      `document.getElementById('setting-editor.minimap').scrollIntoView({ block: 'center' })`,
+    );
     await driver.click('#setting-editor\\.minimap');
     await eventually(async () => {
       const settings = JSON.parse(await readFile(join(app.home, 'config/settings.json'), 'utf8'));
