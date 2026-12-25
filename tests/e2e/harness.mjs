@@ -126,7 +126,12 @@ export async function launch({ port = 4444, folders = [], settings } = {}) {
   await mkdir(join(home, 'config'), { recursive: true });
   await writeFile(
     join(home, 'config/settings.json'),
-    JSON.stringify({ 'privacy.discordApplicationId': '', ...settings }),
+    JSON.stringify({
+      'privacy.discordApplicationId': '',
+      // Nor may it fetch and offer a newer release in the middle of a test.
+      'privacy.checkForUpdates': false,
+      ...settings,
+    }),
   );
   for (const [name, files] of folders)
     for (const [file, content] of Object.entries(files)) {

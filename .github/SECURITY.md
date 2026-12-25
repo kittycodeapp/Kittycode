@@ -23,6 +23,9 @@ time for a project of this size.
   are removed from the worker. Treat installing an extension like installing any program: the
   permissions limit the API, they are not a proof against a determined attacker who finds a gap
   in the web engine.
+- **Updates** are installed only when their signature fits the key built into the application.
+  Whoever holds that private key, or can publish releases of this repository with it, can run code
+  on every installed copy.
 - **A trusted folder can run code.** Trusting it allows its build scripts, tasks, debug
   configurations and language server plugins to run with your rights.
 - **Language servers, debug adapters, Git and your shell** run with your rights and may use the

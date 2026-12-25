@@ -18,6 +18,8 @@ const ALLOWED = new Set([
   'BSD-2-Clause',
   'BSD-3-Clause',
   'BSL-1.0',
+  // Data, not code: Mozilla's root certificates, asked for by web builds of a TLS library only.
+  'CDLA-Permissive-2.0',
   'CC0-1.0',
   'ISC',
   'MIT',

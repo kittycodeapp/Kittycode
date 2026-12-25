@@ -26,8 +26,10 @@ import { reportError } from '../state/ui';
 import { setRoots } from '../state/workspace';
 import { initTerminals } from '../terminal/store';
 import { applyTheme } from '../themes/apply';
+import { initUpdates } from '../update';
 import { registerWorkbenchCommands } from './commands';
 import { initSession } from './session';
+import { loadFont, remeasureWhenFontsLoad } from '../lib/fonts';
 import { fromNative, uriPath } from '../lib/paths';
 
 function applyAppearance() {
@@ -109,6 +111,9 @@ export async function bootstrap(): Promise<AppInfo> {
   });
 
   await loadSettings();
+  // Before the first editor or terminal measures it.
+  remeasureWhenFontsLoad();
+  await loadFont(setting.string('editor.fontFamily'));
   applyAppearance();
   useSettings.subscribe(applyAppearance);
   await loadKeybindings(platform);
@@ -124,6 +129,7 @@ export async function bootstrap(): Promise<AppInfo> {
   initSearch();
   initTerminals();
   initSession(primary);
+  initUpdates(primary);
   await initLanguageServers();
   await initExtensions();
   initPresence();

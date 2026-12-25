@@ -1,7 +1,7 @@
 /** Context menu, modal dialog and notifications. */
 import { X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { closeMenu, dismissToast, useUi, type Dialog } from '../state/ui';
+import { closeMenu, dismissToast, useUi, type Dialog, type Menu } from '../state/ui';
 import { IconButton } from './IconButton';
 
 function ContextMenu() {
@@ -22,7 +22,9 @@ function ContextMenu() {
   useEffect(() => {
     if (!menu) return;
     const outside = (event: Event) => {
-      if (!ref.current?.contains(event.target as Node)) closeMenu();
+      const target = event.target as Element;
+      // The menu bar opens and closes its menus itself.
+      if (!ref.current?.contains(target) && !target.closest?.('[data-menubar]')) closeMenu();
     };
     window.addEventListener('pointerdown', outside, true);
     window.addEventListener('blur', closeMenu);
@@ -33,8 +35,16 @@ function ContextMenu() {
   }, [menu]);
 
   if (!menu) return null;
+  const dismiss = (from: Menu) => {
+    closeMenu();
+    from.returnFocus?.focus();
+  };
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') return closeMenu();
+    if (event.key === 'Escape') return dismiss(menu);
+    if (menu.onStep && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+      return menu.onStep(event.key === 'ArrowRight' ? 1 : -1);
+    }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
     const items = [...ref.current!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
@@ -61,7 +71,7 @@ function ContextMenu() {
             className={item.danger ? 'danger' : undefined}
             disabled={item.disabled}
             onClick={() => {
-              closeMenu();
+              dismiss(menu);
               item.run?.();
             }}
           >

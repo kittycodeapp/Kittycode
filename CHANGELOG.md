@@ -3,15 +3,25 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.1] - 2026-12-25
+## [0.2.0] - 2026-12-25
+
+Versions before this one cannot update themselves: install this one by hand, once.
+
+### Added
+
+- Automatic updates through `update.kittycode.dev`, signed, with a notice to restart, and
+  *Help, Check for Updates*.
+- Windows and Linux: a menu bar with File, Edit, Selection, View, Go, Run, Terminal and Help.
+- Windows: a title bar of the application's own, in the colors of the theme.
 
 ### Changed
 
 - macOS: the disk image opens as a designed window, with the way into Applications drawn and the
-  first start explained.
+  first start explained. The system menu gained View, Go and Terminal.
 
 ### Fixed
 
+- Windows: the cursor could stand inside the letters, more so the further right.
 - Opening the list of color themes no longer switches to the first theme for a moment, which
   showed as a flash and a short freeze.
 

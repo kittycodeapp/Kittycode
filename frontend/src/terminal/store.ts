@@ -12,6 +12,7 @@ import { showView } from '../state/layout';
 import { reportError } from '../state/ui';
 import { useWorkspace } from '../state/workspace';
 import { currentTheme, themeApplied } from '../themes/apply';
+import { loadFont } from '../lib/fonts';
 import { os } from '../lib/os';
 import { basename, fromNative } from '../lib/paths';
 
@@ -81,8 +82,9 @@ export interface NewTerminal {
 
 export async function newTerminal(options: NewTerminal = {}): Promise<Session> {
   showView('terminal');
-  // Fonts must be ready before xterm measures its cells.
-  await document.fonts.ready;
+  // Fonts must be there before xterm measures its cells. `document.fonts.ready` is not enough:
+  // it resolves at once for a font that nothing has asked for yet.
+  await loadFont(setting.string('terminal.fontFamily'));
   const id = `t${++counter}`;
   const element = document.createElement('div');
   element.className = 'terminal-host';

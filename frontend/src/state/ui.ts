@@ -18,6 +18,18 @@ export interface MenuItem {
   separator?: boolean;
 }
 
+export interface Menu {
+  x: number;
+  y: number;
+  items: MenuItem[];
+  /** Which button of the menu bar opened it. */
+  owner?: number;
+  /** Gets the keyboard back before an item runs, so that it acts where the person was. */
+  returnFocus?: HTMLElement | null;
+  /** Moves to the neighbouring menu of the bar, with the left and right arrows. */
+  onStep?: (step: 1 | -1) => void;
+}
+
 export interface Dialog {
   title: string;
   message?: string;
@@ -48,7 +60,7 @@ export interface PaletteState {
 
 interface UiState {
   toasts: Toast[];
-  menu: { x: number; y: number; items: MenuItem[] } | null;
+  menu: Menu | null;
   dialog: Dialog | null;
   palette: PaletteState | null;
 }
@@ -90,6 +102,10 @@ export function showMenu(event: { clientX: number; clientY: number }, items: Men
 
 export function closeMenu() {
   useUi.setState({ menu: null });
+}
+
+export function openMenu(menu: Menu) {
+  useUi.setState({ menu });
 }
 
 function openDialog(dialog: Omit<Dialog, 'resolve'>) {

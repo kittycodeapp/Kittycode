@@ -134,6 +134,10 @@ export const SETTINGS: SettingDefinition[] = [
   define('Privacy', 'privacy.localHistory', 'Keep local file history', true, {
     description: 'Stored on this computer only. KittyCode has no telemetry.',
   }),
+  define('Privacy', 'privacy.checkForUpdates', 'Check for updates automatically', true, {
+    description:
+      'Asks update.kittycode.dev for the newest version, at start and every few hours. Nothing about you or your files is sent.',
+  }),
   define('Privacy', 'privacy.discordPresence', 'Show activity in Discord', true, {
     description:
       'While KittyCode is open, your Discord profile shows the folder name, the line you are on and the language. Needs the Discord desktop app.',

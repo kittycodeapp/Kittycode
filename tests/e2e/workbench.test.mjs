@@ -183,6 +183,80 @@ describe('workbench', { concurrency: false }, () => {
     await driver.screenshot(join(output, 'theme-white.png'));
   });
 
+  it('runs commands from the menu bar', async () => {
+    const sideBar = `return !!document.querySelector('.sidebar-slot')`;
+    for (const shown of [false, true]) {
+      await driver.click('.menu-title', 'View');
+      await driver.click('.context-menu button', 'Toggle Side Bar');
+      await driver.waitFor(`return !document.querySelector('.context-menu')`);
+      assert.equal(await driver.execute(sideBar), shown);
+    }
+    // What cannot be done now is greyed out.
+    await driver.click('.menu-title', 'Run');
+    const stop = `return [...document.querySelectorAll('.context-menu button')]
+      .find((b) => b.textContent.includes('Stop Debugging')).disabled`;
+    assert.equal(await driver.execute(stop), true);
+    // The arrows walk along the bar, and Escape closes.
+    await driver.press(Key.Right);
+    await driver.waitFor(
+      `return document.querySelector('.menu-title[aria-expanded="true"]')?.textContent === 'Terminal'`,
+    );
+    await driver.press(Key.Escape);
+    await driver.waitFor(`return !document.querySelector('.context-menu')`);
+  });
+
+  it('copies and pastes through the Edit menu without losing the place', async () => {
+    const choose = async (menu, entry) => {
+      await driver.click('.menu-title', menu);
+      await driver.click('.context-menu button', entry);
+    };
+    const text = () =>
+      // The editor that has the keyboard: a menu entry must give it back.
+      driver.execute(
+        `const editor = document.activeElement?.closest('.monaco-editor');
+         return editor && [...editor.querySelectorAll('.view-line')]
+           .sort((a, b) => parseInt(a.style.top) - parseInt(b.style.top))
+           .map((l) => l.textContent.replaceAll('\\u00a0', ' ')).join('|')`,
+      );
+    await choose('File', 'New File');
+    await driver.waitFor(`return document.activeElement?.closest('.monaco-editor') !== null`);
+    await driver.type('purr');
+    // Nothing is selected, so the line is copied, and pasted as a line.
+    await choose('Edit', 'Copy');
+    await choose('Edit', 'Paste');
+    await eventually(async () => assert.equal(await text(), 'purr|purr'), 'line pasted');
+    await choose('Selection', 'Select All');
+    await choose('Edit', 'Cut');
+    await eventually(async () => assert.equal(await text(), ''), 'cut');
+    await choose('Edit', 'Paste');
+    await eventually(async () => assert.equal(await text(), 'purr|purr'), 'pasted back');
+    await choose('Edit', 'Undo');
+    await eventually(async () => assert.equal(await text(), ''), 'undone');
+    await driver.press(Key.Control, 'w');
+    await driver.click('.dialog button', "Don't Save");
+  });
+
+  it('keeps the cursor right after the text, however long the line is', async () => {
+    await driver.click('.menu-title', 'File');
+    await driver.click('.context-menu button', 'New File');
+    await driver.waitFor(`return document.activeElement?.closest('.monaco-editor') !== null`);
+    // A width measured with the wrong font adds up with every letter.
+    await driver.type('let wide = "MMMMMMMMMMiiiiiiiiiiwwwwwwwwww0123456789"; // purr purr purr');
+    const gap = () =>
+      driver.execute(`
+        const editor = document.activeElement.closest('.monaco-editor');
+        const line = editor.querySelector('.view-line');
+        const end = Math.max(...[...line.querySelectorAll('span span')]
+          .map((span) => span.getBoundingClientRect().right));
+        return editor.querySelector('.cursors-layer .cursor').getBoundingClientRect().left - end;`);
+    await eventually(async () => {
+      const off = await gap();
+      assert.ok(Math.abs(off) <= 3, `the cursor is ${off} pixels off the end of the line`);
+    }, 'cursor at the end');
+    await driver.press(Key.Control, 'w');
+    await driver.click('.dialog button', "Don't Save");
+  });
+
   it('changes settings in the settings page', async () => {
     await driver.press(Key.Control, ',');
     await driver.waitForSelector('.settings-page');

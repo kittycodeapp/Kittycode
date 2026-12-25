@@ -18,6 +18,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &PredefinedMenuItem::about(app, None, None)?,
             &separator()?,
             &item("workbench.action.openSettings", "Settings…")?,
+            &item("kittycode.checkForUpdates", "Check for Updates…")?,
             &separator()?,
             &PredefinedMenuItem::services(app, None)?,
             &PredefinedMenuItem::hide_others(app, None)?,
@@ -56,6 +57,46 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &PredefinedMenuItem::select_all(app, None)?,
         ],
     )?;
+    let view = Submenu::with_items(
+        app,
+        "View",
+        true,
+        &[
+            &item("workbench.action.showCommands", "Command Palette…")?,
+            &separator()?,
+            &item("workbench.view.explorer", "Explorer")?,
+            &item("workbench.view.scm", "Source Control")?,
+            &item("workbench.view.debug", "Run and Debug")?,
+            &item("workbench.view.extensions", "Extensions")?,
+            &item("workbench.actions.view.problems", "Problems")?,
+            &separator()?,
+            &item(
+                "workbench.action.toggleSidebarVisibility",
+                "Toggle Side Bar",
+            )?,
+            &item("workbench.action.togglePanel", "Toggle Panel")?,
+        ],
+    )?;
+    let go = Submenu::with_items(
+        app,
+        "Go",
+        true,
+        &[
+            &item("workbench.action.quickOpen", "Go to File…")?,
+            &item("editor.action.gotoLine", "Go to Line…")?,
+            &item("editor.action.revealDefinition", "Go to Definition")?,
+        ],
+    )?;
+    let terminal = Submenu::with_items(
+        app,
+        "Terminal",
+        true,
+        &[
+            &item("workbench.action.terminal.new", "New Terminal")?,
+            &item("workbench.action.terminal.split", "Split Terminal")?,
+            &item("workbench.action.terminal.kill", "Kill Terminal")?,
+        ],
+    )?;
     let run = Submenu::with_items(
         app,
         "Run",
@@ -78,7 +119,19 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &PredefinedMenuItem::fullscreen(app, None)?,
         ],
     )?;
-    Menu::with_items(app, &[&application, &file, &edit, &run, &window])
+    Menu::with_items(
+        app,
+        &[
+            &application,
+            &file,
+            &edit,
+            &view,
+            &go,
+            &run,
+            &terminal,
+            &window,
+        ],
+    )
 }
 
 /// Sends the chosen command to the focused window.

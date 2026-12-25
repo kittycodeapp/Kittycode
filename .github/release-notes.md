@@ -1,9 +1,11 @@
 A small, soft, fast code editor: terminal, Git, a debugger, ten themes and Discord presence.
 
-## New in 0.1.1
+## New in 0.2.0
 
+- Updates itself from now on. **If you have an older version, install this one by hand once.**
+- Windows: the title bar takes your theme, with a menu bar like in VS Code.
+- Windows: the cursor no longer stands inside the letters.
 - macOS: a designed install window.
-- Opening the list of color themes no longer flashes and freezes for a moment.
 
 ## Which file
 
@@ -15,7 +17,7 @@ A small, soft, fast code editor: terminal, Git, a debugger, ten themes and Disco
 | Linux | `KittyCode-linux-x86_64.AppImage` |
 | Debian, Ubuntu | `KittyCode-linux-amd64.deb` |
 
-`SHA256SUMS.txt` holds the checksums.
+`SHA256SUMS.txt` holds the checksums. The other files are for the built-in updater.
 
 ## Your system will warn you
 

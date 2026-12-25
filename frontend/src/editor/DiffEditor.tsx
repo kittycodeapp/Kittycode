@@ -26,6 +26,7 @@ export function DiffEditor({ tab }: { tab: Tab }) {
       const instance = monaco.editor.createDiffEditor(host.current!, {
         ...editorOptions(),
         automaticLayout: true,
+        disableMonospaceOptimizations: true,
         fixedOverflowWidgets: true,
         readOnly: !right,
         originalEditable: false,

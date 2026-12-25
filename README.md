@@ -62,6 +62,12 @@ line you are on and the language's logo in your theme's colors, with a "Download
 on by default. File names and paths are never sent, and each part can be switched off under
 *Settings, Privacy*.
 
+## Updates
+
+KittyCode asks `update.kittycode.dev` for the newest version, at start and every few hours. It
+downloads it, checks its signature and offers to restart. Nothing about you or your files is sent.
+It can be switched off under *Settings, Privacy*, and *Help, Check for Updates* looks at once.
+
 ## Install
 
 | System | File | How |
@@ -109,7 +115,7 @@ Do not turn SmartScreen or Gatekeeper off.
 - Open editors are not restored after a restart (folders and layout are).
 - With several folders open, tasks and debugging use the first one, and source control shows one
   repository at a time.
-- No extension marketplace, no auto update, no AI features.
+- No extension marketplace, no AI features.
 - Not verified: keyboard, terminal and debugger on real Macs and Windows PCs, and the Discord
   presence with the real Discord app.
 
@@ -159,6 +165,7 @@ npx tauri build --debug --no-bundle && node --test --test-concurrency=1 tests/e2
 ## More
 
 [Architecture](docs/architecture.md) ·
+[Releases and updates](docs/releasing.md) ·
 [Writing extensions](docs/extensions.md) ·
 [Performance](docs/performance.md) ·
 [Changelog](CHANGELOG.md) ·

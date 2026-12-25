@@ -7,6 +7,7 @@
     "core:default",
     "core:window:allow-start-dragging",
     "core:window:allow-toggle-maximize",
+    "core:window:allow-minimize",
     "core:window:allow-close",
     "core:window:allow-destroy",
     "core:window:allow-set-title",
@@ -15,6 +16,7 @@
     "clipboard-manager:allow-write-text",
     "dialog:allow-open",
     "dialog:allow-save",
-    "opener:default"
+    "opener:default",
+    "updater:default"
   ]
 }

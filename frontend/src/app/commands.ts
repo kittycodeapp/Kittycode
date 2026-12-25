@@ -1,6 +1,8 @@
 /** Registers every command of the workbench. Menus, keys, palette and buttons all run these. */
+import { getVersion } from '@tauri-apps/api/app';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { getAllWindows } from '@tauri-apps/api/window';
+import { openUrl } from '@tauri-apps/plugin-opener';
 import { registerCommands, type Command } from '../commands/registry';
 import {
   closeActiveTab,
@@ -14,6 +16,7 @@ import {
   saveActive,
   saveAll,
 } from '../editor/actions';
+import { clipboardAction, type ClipboardAction } from '../editor/clipboard';
 import { documentTitle, openDocument } from '../editor/documents';
 import * as git from '../git/actions';
 import { refreshGit } from '../git/store';
@@ -39,7 +42,15 @@ import { basename, dirname } from '../lib/paths';
 import { updateSetting, setting } from '../settings/store';
 import { showView, toggleContainer, toggleView, isViewVisible } from '../state/layout';
 import { showChannel } from '../state/output';
-import { closePalette, confirm, notify, openPalette, quickPick, reportError } from '../state/ui';
+import {
+  choose,
+  closePalette,
+  confirm,
+  notify,
+  openPalette,
+  quickPick,
+  reportError,
+} from '../state/ui';
 import {
   addFolderDialog,
   openFolderDialog,
@@ -58,6 +69,7 @@ import {
   pasteClipboard,
   useTerminals,
 } from '../terminal/store';
+import { checkForUpdates } from '../update';
 
 const command = (
   id: string,
@@ -106,6 +118,21 @@ const EDITOR_COMMANDS: [id: string, title: string][] = [
   ['editor.foldAll', 'Fold All'],
   ['editor.unfoldAll', 'Unfold All'],
 ];
+
+const CLIPBOARD_COMMANDS: [id: string, title: string, action: ClipboardAction][] = [
+  ['editor.action.clipboardCutAction', 'Cut', 'cut'],
+  ['editor.action.clipboardCopyAction', 'Copy', 'copy'],
+  ['editor.action.clipboardPasteAction', 'Paste', 'paste'],
+  ['editor.action.selectAll', 'Select All', 'selectAll'],
+];
+
+const REPOSITORY = 'https://github.com/kittycodeapp/Kittycode';
+
+async function about() {
+  await choose('KittyCode', `Version ${await getVersion()}. A cozy, open source IDE.`, [
+    { id: 'ok', label: 'OK', primary: true },
+  ]);
+}
 
 function runInEditor(id: string) {
   const editor = activeEditor();
@@ -390,6 +417,18 @@ export function registerWorkbenchCommands(): void {
     command('workbench.action.terminal.find', Terminal, 'Find in Terminal', () =>
       useTerminals.setState({ finding: true }),
     ),
+    ...CLIPBOARD_COMMANDS.map(([id, title, action]) =>
+      // For the menu bar: the keys do this by themselves.
+      command(id, 'Edit', title, () => clipboardAction(action), { hidden: true }),
+    ),
+    command('workbench.action.openDocumentationUrl', 'Help', 'Documentation', () =>
+      openUrl(`${REPOSITORY}#readme`),
+    ),
+    command('workbench.action.openIssueReporter', 'Help', 'Report an Issue', () =>
+      openUrl(`${REPOSITORY}/issues`),
+    ),
+    command('workbench.action.showAboutDialog', 'Help', 'About KittyCode', about),
+    command('kittycode.checkForUpdates', 'Help', 'Check for Updates…', () => checkForUpdates(true)),
     command('workbench.action.terminal.copy', Terminal, 'Copy Selection', copySelection),
     command('workbench.action.terminal.paste', Terminal, 'Paste', () =>
       pasteClipboard().catch(reportError),

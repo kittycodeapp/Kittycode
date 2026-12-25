@@ -8,15 +8,41 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Version tag to create, such as v0.1.1
+        description: Version tag to create, such as v0.2.0
         required: true
 
 permissions:
   contents: read
 
 jobs:
+  # Before an hour of building: is everything there that a release needs?
+  ready:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag has to match the version of the application
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          version="v$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
+          [ "$TAG" = "$version" ] || { echo "Tag $TAG does not match version $version."; exit 1; }
+      # Without them, the copies built now could never be updated.
+      - name: The keys for updates have to be set up
+        env:
+          PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          public="$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').plugins.updater.pubkey")"
+          if [ -z "$PRIVATE_KEY" ] || [ -z "$public" ]; then
+            echo "::error::The update keys are missing: see docs/releasing.md."
+            exit 1
+          fi
+
   packages:
+    needs: ready
     uses: ./.github/workflows/package.yml
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 
   draft:
     needs: packages
@@ -33,10 +59,11 @@ jobs:
           pattern: kittycode-*
           merge-multiple: true
           path: downloads
-      - name: The tag has to match the version of the application
+      - name: Write what the updater reads
         run: |
-          version="v$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
-          [ "$TAG" = "$version" ] || { echo "Tag $TAG does not match version $version."; exit 1; }
+          node scripts/latest-json.mjs downloads "$TAG"
+          # The signatures are in the manifest now.
+          rm downloads/*.sig
       - name: Create the draft
         run: |
           (cd downloads && sha256sum KittyCode-* > SHA256SUMS.txt)

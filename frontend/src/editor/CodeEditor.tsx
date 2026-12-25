@@ -30,6 +30,8 @@ export function editorOptions(): monaco.editor.IEditorOptions & monaco.editor.IG
 
 const sharedOptions: monaco.editor.IStandaloneEditorConstructionOptions = {
   automaticLayout: true,
+  // Places the cursor by the text as drawn, not by counting columns: see `lib/fonts.ts`.
+  disableMonospaceOptimizations: true,
   fixedOverflowWidgets: true,
   glyphMargin: true,
   lineDecorationsWidth: 8,

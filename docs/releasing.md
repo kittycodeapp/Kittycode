@@ -1,0 +1,34 @@
+# Releases and updates
+
+## How updates reach people
+
+KittyCode asks `https://update.kittycode.dev/latest.json` for the newest version, at start and
+every few hours. That address is a Cloudflare Worker ([`scripts/update-worker.js`](../scripts/update-worker.js))
+which hands on the `latest.json` of the latest GitHub release. A newer version is downloaded,
+checked against the public key built into the application, and installed when the person chooses
+*Restart now*. An update therefore goes out the moment a release is published.
+
+## The signing key, once
+
+Updates are only installed if they are signed. Make the key on your own computer:
+
+```bash
+npx @tauri-apps/cli signer generate -w kittycode.key
+```
+
+1. Put the content of `kittycode.key.pub` into `plugins.updater.pubkey` in
+   `apps/desktop/src-tauri/tauri.conf.json`.
+2. On GitHub, under *Settings, Secrets and variables, Actions*, add the secret
+   `TAURI_SIGNING_PRIVATE_KEY` with the content of `kittycode.key`, and
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` with its password.
+3. Keep `kittycode.key` and the password somewhere safe, and never commit them. Without them, no
+   installed copy can be updated again.
+
+The release workflow refuses to run until both the key and the public key are there.
+
+## Each release
+
+1. Set the version in `Cargo.toml` and `tauri.conf.json`, run `cargo update -w`, and describe the
+   changes in `CHANGELOG.md` and `.github/release-notes.md`.
+2. On GitHub, under *Actions, Release, Run workflow*, enter the tag, for example `v0.2.0`.
+3. Read the draft under *Releases* and publish it.

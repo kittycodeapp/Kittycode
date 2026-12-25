@@ -48,6 +48,13 @@ pub fn app_quit(app: AppHandle) {
     app.exit(0);
 }
 
+/// Starts the application anew, after an update replaced it.
+#[tauri::command]
+pub fn app_restart(app: AppHandle) {
+    app.state::<AppState>().terminals.kill_all();
+    app.restart();
+}
+
 pub fn open_window(app: &AppHandle, folder: Option<String>) -> tauri::Result<()> {
     let state = app.state::<AppState>();
     let label = format!("win-{}", state.next_id());
@@ -65,6 +72,9 @@ pub fn open_window(app: &AppHandle, folder: Option<String>) -> tauri::Result<()>
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true);
+    // Windows' own title bar cannot take the theme's colors, so the interface draws one.
+    #[cfg(windows)]
+    let builder = builder.decorations(false);
     builder.build()?;
     Ok(())
 }

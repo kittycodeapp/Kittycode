@@ -206,6 +206,7 @@ export const api = {
   },
   appReady: () => invoke<number>('app_ready'),
   appQuit: () => invoke<void>('app_quit'),
+  appRestart: () => invoke<void>('app_restart'),
   presenceSet: (applicationId: string, editing: Editing | null) =>
     invoke<void>('presence_set', { applicationId, editing }),
   windowNew: (folder?: string) => invoke<void>('window_new', { folder: folder ?? null }),

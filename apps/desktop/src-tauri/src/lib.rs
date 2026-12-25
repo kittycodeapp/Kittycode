@@ -30,6 +30,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(move |app| {
             let paths = app.path();
             // KITTYCODE_HOME isolates the profile, which the end-to-end tests rely on.
@@ -77,6 +78,7 @@ pub fn run() {
             window::app_init,
             window::app_ready,
             window::app_quit,
+            window::app_restart,
             window::window_new,
             workspace::workspace_set,
             workspace::workspace_set_trust,
