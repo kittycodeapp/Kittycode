@@ -146,7 +146,7 @@ Linux. The full table is in [docs/status.md](docs/status.md).
 
 - Using the app on macOS and Windows: menu bar, keyboard, terminal, debugger. There the
   installers were only installed and started by a script.
-- The Apple silicon build.
+- Starting the Apple silicon build: it is built, but never ran.
 - Discord presence with the real Discord app: it was tested against a stand-in.
 - The release workflow, which has never run.
 

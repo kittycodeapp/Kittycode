@@ -209,6 +209,14 @@ OnUnitActiveSec=10min
 WantedBy=timers.target
 EOF
 
+# Without a file of its own, cloudflared would read whatever another tunnel on this server keeps in
+# /etc/cloudflared/config.yml.
+put "$ETC/cloudflared.yml" 0644 <<EOF
+$MARK
+# The routes of this tunnel are set in the Cloudflare dashboard, not here.
+no-autoupdate: true
+EOF
+
 put "$UNITS/kittycode-tunnel.service" 0644 <<EOF
 $MARK
 [Unit]
@@ -219,7 +227,7 @@ Wants=network-online.target
 [Service]
 DynamicUser=yes
 EnvironmentFile=/etc/kittycode/tunnel.env
-ExecStart=$CLOUDFLARED tunnel --no-autoupdate run
+ExecStart=$CLOUDFLARED tunnel --config /etc/kittycode/cloudflared.yml --no-autoupdate run
 Restart=always
 RestartSec=5
 $HARDENING
@@ -250,7 +258,8 @@ done
   die "Der Webserver antwortet nicht. Mehr dazu: journalctl -u kittycode-site -n 30"
 sleep 3
 systemctl is-active --quiet kittycode-tunnel.service ||
-  die "Der Tunnel läuft nicht. Mehr dazu: journalctl -u kittycode-tunnel -n 30"
+  die "Der Tunnel läuft nicht. Mehr dazu: journalctl -u kittycode-tunnel -n 30
+Falsches Token? Dann: sudo bash $0 --new-token"
 
 say "Fertig"
 echo "Die Seite läuft lokal auf http://127.0.0.1:$PORT und sollte gleich unter"
