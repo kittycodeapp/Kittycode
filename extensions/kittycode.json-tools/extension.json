@@ -1,0 +1,29 @@
+{
+  "publisher": "kittycode",
+  "name": "json-tools",
+  "version": "1.0.0",
+  "displayName": "JSON Tools",
+  "description": "Formats, minifies and sorts JSON, the selection or the whole file.",
+  "license": "MIT",
+  "engines": {
+    "kittycode": ">=0.1.0"
+  },
+  "main": "main.js",
+  "permissions": ["editor.read", "editor.write", "notifications"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "kittycode.json-tools.format",
+        "title": "JSON: Format"
+      },
+      {
+        "command": "kittycode.json-tools.minify",
+        "title": "JSON: Minify"
+      },
+      {
+        "command": "kittycode.json-tools.sortKeys",
+        "title": "JSON: Sort Keys"
+      }
+    ]
+  }
+}

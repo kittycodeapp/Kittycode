@@ -1,0 +1,25 @@
+{
+  "publisher": "kittycode",
+  "name": "markdown-tools",
+  "version": "1.0.0",
+  "displayName": "Markdown Tools",
+  "description": "Writes a table of contents and lines up the columns of tables.",
+  "license": "MIT",
+  "engines": {
+    "kittycode": ">=0.1.0"
+  },
+  "main": "main.js",
+  "permissions": ["editor.read", "editor.write", "notifications"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "kittycode.markdown-tools.toc",
+        "title": "Markdown: Insert Table of Contents"
+      },
+      {
+        "command": "kittycode.markdown-tools.formatTables",
+        "title": "Markdown: Format Tables"
+      }
+    ]
+  }
+}

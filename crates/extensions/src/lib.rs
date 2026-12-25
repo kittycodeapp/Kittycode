@@ -6,7 +6,8 @@
 //! see `frontend/src/extensions/host.ts`.
 
 mod manifest;
+pub mod market;
 mod registry;
 
 pub use manifest::{Manifest, ManifestError, Permission};
-pub use registry::{ExtensionError, Installed, Listing, Registry};
+pub use registry::{ExtensionError, Installed, Listing, Registry, Status};

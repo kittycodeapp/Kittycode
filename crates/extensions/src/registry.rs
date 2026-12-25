@@ -6,6 +6,7 @@ use semver::Version;
 use serde::{Deserialize, Serialize};
 
 use crate::manifest::{Manifest, ManifestError, Permission, is_contained};
+use crate::market;
 
 const MANIFEST: &str = "extension.json";
 const MAX_PACKAGE_BYTES: u64 = 20 * 1024 * 1024;
@@ -51,6 +52,16 @@ pub struct Installed {
     pub enabled: bool,
     /// The extension asks for more than the user has approved.
     pub needs_approval: bool,
+}
+
+/// How a package of the marketplace relates to what is installed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Status {
+    New,
+    Update,
+    /// This version or a newer one.
+    Installed,
 }
 
 #[derive(Debug, Serialize)]
@@ -206,6 +217,35 @@ impl Registry {
             self.save_states(&states)?;
         }
         Ok(self.describe(manifest, &states))
+    }
+
+    pub fn status_of(&self, entry: &market::Entry) -> Status {
+        let version = |text: &str| Version::parse(text).ok();
+        match self.get(&entry.id) {
+            Ok(installed) if version(&installed.manifest.version) >= version(&entry.version) => {
+                Status::Installed
+            }
+            Ok(_) => Status::Update,
+            Err(_) => Status::New,
+        }
+    }
+
+    /// Installs a package downloaded from the marketplace, once it is the one `entry` describes.
+    pub fn install_bundle(&self, bytes: &[u8], entry: &market::Entry) -> Result<Installed> {
+        if !market::is_id(&entry.id) {
+            return Err(ExtensionError::Package(format!(
+                "{} is not an id",
+                entry.id
+            )));
+        }
+        // Folders starting with '.' are not listed as extensions.
+        let unpacked = self.directory.join(format!(".download-{}", entry.id));
+        let _ = fs::remove_dir_all(&unpacked);
+        fs::create_dir_all(&unpacked)?;
+        let installed =
+            market::unpack(bytes, entry, &unpacked).and_then(|()| self.install(&unpacked));
+        let _ = fs::remove_dir_all(&unpacked);
+        installed
     }
 
     pub fn uninstall(&self, id: &str) -> Result<()> {

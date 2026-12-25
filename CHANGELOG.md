@@ -5,7 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 
 ## [Unreleased]
 
+### Added
+
+- "Add to KittyCode": a link from the marketplace opens KittyCode, shows what the extension may do
+  and installs it once you agree.
+- Four extensions to start with: JSON Tools, Encode and Decode, Case Converter and Markdown Tools.
+
 ### Changed
+
+- Starting KittyCode again while it runs opens a window of the running one, on Windows and Linux.
 
 - Discord also shows the file's name and the number of errors. Whoever sees your profile can read
   the name; both can be switched off under *Settings, Privacy*.

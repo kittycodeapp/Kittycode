@@ -27,7 +27,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev \
-            libayatana-appindicator3-dev librsvg2-dev webkit2gtk-driver xvfb lldb gdb zsh
+            libayatana-appindicator3-dev librsvg2-dev webkit2gtk-driver xvfb dbus lldb gdb zsh
       # The version comes from rust-toolchain.toml. It is made the default too, because the
       # tests run rust-analyzer in temporary projects outside this folder.
       - name: Rust
@@ -51,12 +51,14 @@ jobs:
       - run: cargo test --workspace
       - run: npm run lint
       - run: npm test -w frontend
+      - run: node --test tests/plugins/*.test.mjs
       # The browser demo on the website is built from these sources.
       - run: npm run build:demo -w frontend
       - name: End-to-end tests
         run: |
           npx tauri build --debug --no-bundle
-          xvfb-run -a --server-args="-screen 0 1440x900x24" \
+          # A session bus, over which a second start of the application reaches the first.
+          xvfb-run -a --server-args="-screen 0 1440x900x24" dbus-run-session -- \
             node --test --test-concurrency=1 --test-reporter=spec tests/e2e/*.test.mjs
       - uses: actions/upload-artifact@v4
         if: failure()

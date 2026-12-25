@@ -1,0 +1,37 @@
+{
+  "publisher": "kittycode",
+  "name": "case-converter",
+  "version": "1.0.0",
+  "displayName": "Case Converter",
+  "description": "Renames the selected words to camelCase, snake_case, kebab-case and more.",
+  "license": "MIT",
+  "engines": {
+    "kittycode": ">=0.1.0"
+  },
+  "main": "main.js",
+  "permissions": ["editor.read", "editor.write", "notifications"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "kittycode.case-converter.camel",
+        "title": "Case: camelCase"
+      },
+      {
+        "command": "kittycode.case-converter.pascal",
+        "title": "Case: PascalCase"
+      },
+      {
+        "command": "kittycode.case-converter.snake",
+        "title": "Case: snake_case"
+      },
+      {
+        "command": "kittycode.case-converter.kebab",
+        "title": "Case: kebab-case"
+      },
+      {
+        "command": "kittycode.case-converter.constant",
+        "title": "Case: CONSTANT_CASE"
+      }
+    ]
+  }
+}

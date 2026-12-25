@@ -2,6 +2,7 @@
 
 pub mod extensions;
 pub mod git;
+pub mod market;
 pub mod presence;
 pub mod protocol;
 pub mod search;

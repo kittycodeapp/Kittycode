@@ -51,6 +51,8 @@ exports.activate = async () => {
     () => import(URL.createObjectURL(new Blob([script], { type: 'text/javascript' }))),
   );
   await attempt('import IPC', () => import('ipc://localhost/app_init'));
+  await attempt('import IPC over HTTP', () => import('http://ipc.localhost/app_init'));
+  await attempt('import from the web', () => import('https://example.invalid/code.js'));
 
   const { commands, configuration, editor, events, window, workspace } = kittycode;
   await attempt('read file', () => workspace.readFile('README.md'));

@@ -60,7 +60,7 @@ fn invalid(field: &'static str, reason: impl Into<String>) -> ManifestError {
     }
 }
 
-fn check_identifier(field: &'static str, value: &str) -> Result<(), ManifestError> {
+pub(crate) fn check_identifier(field: &'static str, value: &str) -> Result<(), ManifestError> {
     let ok = !value.is_empty()
         && value.len() <= 64
         && !value.starts_with('-')

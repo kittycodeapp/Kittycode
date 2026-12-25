@@ -13,6 +13,7 @@ import { initDebugEditor } from '../debug/editor';
 import { initDebugger, isDebugging } from '../debug/store';
 import { initGitEditor } from '../git/editor';
 import { initGit } from '../git/store';
+import { takeMarketRequests } from '../extensions/market';
 import { initExtensions, refreshExtensions } from '../extensions/store';
 import { initLanguageServers } from '../lsp/manager';
 import { initPresence } from '../presence';
@@ -69,6 +70,7 @@ async function wireWindow(platform: Platform) {
     void (payload === 'settings' ? reloadSettings() : loadKeybindings(platform));
   });
   await webview.listen('extensions-changed', () => void refreshExtensions());
+  await webview.listen('market-requested', takeMarketRequests);
   await webview.listen<string>('menu-command', (event) => void executeCommand(event.payload));
   await getCurrentWindow().onCloseRequested(async (event) => {
     if (!(await confirmClose())) event.preventDefault();
@@ -147,10 +149,10 @@ export async function bootstrap(): Promise<AppInfo> {
       folders = [];
     }
   }
-  if (folders.length) {
-    const existing = [];
-    for (const folder of folders) if (await api.isDir(folder)) existing.push(folder);
-    if (existing.length) void setRoots(existing);
-  }
+  const existing = [];
+  for (const folder of folders) if (await api.isDir(folder)) existing.push(folder);
+  const opened = existing.length ? setRoots(existing) : Promise.resolve();
+  // A link may be what started the app. Ask after the folder, which may have its own question.
+  void opened.then(takeMarketRequests);
   return info;
 }

@@ -1,0 +1,33 @@
+{
+  "publisher": "kittycode",
+  "name": "encode-decode",
+  "version": "1.0.0",
+  "displayName": "Encode and Decode",
+  "description": "Base64 and URL encoding of the selected text, with full Unicode.",
+  "license": "MIT",
+  "engines": {
+    "kittycode": ">=0.1.0"
+  },
+  "main": "main.js",
+  "permissions": ["editor.read", "editor.write", "notifications"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "kittycode.encode-decode.base64Encode",
+        "title": "Base64: Encode Selection"
+      },
+      {
+        "command": "kittycode.encode-decode.base64Decode",
+        "title": "Base64: Decode Selection"
+      },
+      {
+        "command": "kittycode.encode-decode.urlEncode",
+        "title": "URL: Encode Selection"
+      },
+      {
+        "command": "kittycode.encode-decode.urlDecode",
+        "title": "URL: Decode Selection"
+      }
+    ]
+  }
+}

@@ -12,7 +12,7 @@ pub async fn ext_list(state: State<'_, AppState>) -> CommandResult<Listing> {
 }
 
 /// Extensions run in every window: the others must follow what was done in this one.
-fn tell_other_windows(window: &Window) {
+pub(crate) fn tell_other_windows(window: &Window) {
     for label in window.app_handle().webview_windows().into_keys() {
         if label != window.label() {
             let _ = window.emit_to(label.as_str(), "extensions-changed", ());

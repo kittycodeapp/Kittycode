@@ -214,3 +214,19 @@ fn editor_changes_cannot_reach_protected_folders() {
             .is_ok()
     );
 }
+
+/// The plugins in `extensions/` are what the marketplace hands out.
+#[test]
+fn every_marketplace_plugin_installs() {
+    let dir = tempfile::tempdir().unwrap();
+    let registry = Registry::new(dir.path(), env!("CARGO_PKG_VERSION"));
+    let plugins = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../extensions");
+    for plugin in fs::read_dir(plugins).unwrap() {
+        let plugin = plugin.unwrap().path();
+        let installed = registry.install(&plugin).unwrap();
+        assert!(plugin.ends_with(&installed.id), "{}", plugin.display());
+        if let Some(main) = &installed.manifest.main {
+            assert!(registry.read_asset(&installed.id, main).is_ok());
+        }
+    }
+}

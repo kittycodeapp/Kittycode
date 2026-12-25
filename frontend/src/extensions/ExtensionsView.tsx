@@ -1,10 +1,11 @@
 /** Installed extensions, what they may do, and switching them on and off. */
-import { FolderInput, RefreshCw } from 'lucide-react';
+import { FolderInput, RefreshCw, Store } from 'lucide-react';
 import { IconButton } from '../components/IconButton';
 import type { InstalledExtension } from '../ipc';
 import { useSetting } from '../settings/store';
 import { reportError } from '../state/ui';
 import { PERMISSIONS } from './manifest';
+import { openMarketplace } from './market';
 import {
   disableExtension,
   enableExtension,
@@ -17,6 +18,7 @@ import {
 export function ExtensionActions() {
   return (
     <>
+      <IconButton icon={Store} label="Browse marketplace" onClick={openMarketplace} />
       <IconButton
         icon={FolderInput}
         label="Install from folder"
@@ -96,10 +98,10 @@ export function ExtensionsView() {
       {!installed.length && (
         <div className="empty">
           <p>No extensions are installed.</p>
-          <button
-            className="button primary"
-            onClick={() => void installFromFolder().catch(reportError)}
-          >
+          <button className="button primary" onClick={openMarketplace}>
+            Browse Marketplace
+          </button>
+          <button className="button" onClick={() => void installFromFolder().catch(reportError)}>
             Install from Folder…
           </button>
         </div>

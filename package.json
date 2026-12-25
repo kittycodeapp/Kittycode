@@ -8,10 +8,10 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "lint": "npm run lint -w frontend && prettier --check tests/e2e scripts examples && node scripts/licenses.mjs --check",
-    "format": "npm run format -w frontend && prettier --write tests/e2e scripts examples",
+    "lint": "npm run lint -w frontend && prettier --check tests/e2e tests/plugins scripts examples extensions && node scripts/licenses.mjs --check",
+    "format": "npm run format -w frontend && prettier --write tests/e2e tests/plugins scripts examples extensions",
     "typecheck": "npm run typecheck -w frontend",
-    "test": "npm run test -w frontend && cargo test"
+    "test": "npm run test -w frontend && node --test tests/plugins/*.test.mjs && cargo test"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1"

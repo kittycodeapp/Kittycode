@@ -259,6 +259,7 @@ export function createBackend(options: DemoOptions) {
 
     ext_list: () => ({ extensions: [], problems: [] }),
     ext_install: () => desktopOnly('Installing extensions'),
+    market_requests: () => [],
 
     'plugin:dialog|open': () => {
       options.notice('Opening your own files needs the desktop app.');

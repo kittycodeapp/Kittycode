@@ -6,27 +6,72 @@ mod error;
 mod menu;
 mod state;
 
+use std::ffi::OsString;
+use std::path::Path;
 use std::time::Instant;
 
 use kittycode_presence::{Presence, Timing};
-use tauri::{Manager, WindowEvent};
+use tauri::{AppHandle, Manager, WindowEvent};
+use tauri_plugin_deep_link::DeepLinkExt;
 
-use commands::{extensions, git, presence, protocol, search, storage, terminal, window, workspace};
+use commands::{
+    extensions, git, market, presence, protocol, search, storage, terminal, window, workspace,
+};
 use state::{AppState, lock};
 
 /// Folders given on the command line, for `kittycode path/to/project`.
-fn folders_from_arguments() -> Vec<String> {
-    std::env::args_os()
-        .skip(1)
-        .filter_map(|argument| dunce::canonicalize(argument).ok())
+fn folders(arguments: impl Iterator<Item = OsString>, directory: &Path) -> Vec<String> {
+    arguments
+        .filter_map(|argument| dunce::canonicalize(directory.join(argument)).ok())
         .filter(|path| path.is_dir())
         .map(|path| path.to_string_lossy().into_owned())
         .collect()
 }
 
+/// KittyCode was started again while it runs. Links need it to be one process, so this does what
+/// the second process did: open a window.
+fn launched_again(app: &AppHandle, arguments: Vec<String>, directory: String) {
+    // The deep link plugin has had the link already, and it needs no new window.
+    if arguments
+        .iter()
+        .skip(1)
+        .any(|a| a.starts_with("kittycode:"))
+    {
+        return;
+    }
+    let mut wanted: Vec<Option<String>> = folders(
+        arguments.into_iter().skip(1).map(OsString::from),
+        Path::new(&directory),
+    )
+    .into_iter()
+    .map(Some)
+    .collect();
+    if wanted.is_empty() {
+        wanted.push(None);
+    }
+    let app = app.clone();
+    // Creating a window from the event loop's own thread deadlocks on Windows.
+    tauri::async_runtime::spawn(async move {
+        for folder in wanted {
+            if let Err(error) = window::open_window(&app, folder) {
+                eprintln!("KittyCode could not open a window: {error}");
+            }
+        }
+    });
+}
+
 pub fn run() {
     let started = Instant::now();
-    let result = tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    // A test's isolated profile must not hand its launch to the KittyCode someone has open.
+    if std::env::var_os("KITTYCODE_HOME").is_none()
+        || std::env::var_os("KITTYCODE_SINGLE_INSTANCE").is_some()
+    {
+        // This has to be the first plugin.
+        builder = builder.plugin(tauri_plugin_single_instance::init(launched_again));
+    }
+    let result = builder
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -45,8 +90,30 @@ pub fn run() {
             lock(&state.windows)
                 .entry("main".into())
                 .or_default()
-                .initial_folders = folders_from_arguments();
+                .initial_folders = folders(std::env::args_os().skip(1), Path::new("."));
             app.manage(state);
+            app.manage(market::Requests::default());
+            let handle = app.handle().clone();
+            app.deep_link().on_open_url(move |event| {
+                for url in event.urls() {
+                    market::open_link(&handle, url.as_str());
+                }
+            });
+            // The link that started the app arrived before anything listened.
+            if let Ok(Some(urls)) = app.deep_link().get_current() {
+                for url in urls {
+                    market::open_link(app.handle(), url.as_str());
+                }
+            }
+            // Installers register the link's scheme; an AppImage has none that would.
+            let register = (cfg!(windows) && !cfg!(debug_assertions))
+                || (cfg!(target_os = "linux") && app.env().appimage.is_some());
+            if register
+                && std::env::var_os("KITTYCODE_HOME").is_none()
+                && let Err(error) = app.deep_link().register_all()
+            {
+                eprintln!("KittyCode could not register its links: {error}");
+            }
             let (discord, work) =
                 Presence::new(kittycode_presence::candidates(), Timing::default());
             tauri::async_runtime::spawn(work);
@@ -146,6 +213,9 @@ pub fn run() {
             extensions::ext_check_edit,
             extensions::ext_read_workspace,
             extensions::ext_write_workspace,
+            market::market_requests,
+            market::market_offer,
+            market::market_install,
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

@@ -285,9 +285,10 @@ async function underEdgeDriver({ port, env, work }) {
 
 /**
  * `folders` are opened beside the demo project, as further workspace roots. `settings` are in
- * place before the application starts.
+ * place before the application starts. `args` replaces the command line, which otherwise names
+ * the folders; `env` is added to the environment.
  */
-export async function launch({ port = 4444, folders = [], settings } = {}) {
+export async function launch({ port = 4444, folders = [], settings, args, env = {} } = {}) {
   // The long form: Windows hands out a shortened one, which the application would not report.
   const work = await realpath(await mkdtemp(join(tmpdir(), 'kittycode-e2e-')));
   const project = join(work, 'demo');
@@ -312,9 +313,10 @@ export async function launch({ port = 4444, folders = [], settings } = {}) {
   await mkdir(output, { recursive: true });
 
   const under = windows ? underEdgeDriver : underTauriDriver;
-  const session = await under({ port, work, env: { ...process.env, KITTYCODE_HOME: home } });
+  const environment = { ...process.env, KITTYCODE_HOME: home, ...env };
+  const session = await under({ port, work, env: environment });
   try {
-    await session.open([project, ...folders.map(([name]) => join(work, name))]);
+    await session.open(args ?? [project, ...folders.map(([name]) => join(work, name))]);
   } catch (error) {
     session.stop();
     throw error;
@@ -323,6 +325,7 @@ export async function launch({ port = 4444, folders = [], settings } = {}) {
     driver: session.driver,
     project,
     home,
+    env: environment,
     /** Ends the application and starts it again, without naming a folder. */
     async restart() {
       await session.quit();

@@ -178,6 +178,21 @@ export interface ExtensionManifest {
   permissions: Permission[];
   contributes: Record<string, unknown> | null;
 }
+/** An extension as the marketplace lists it. */
+export interface MarketOffer {
+  entry: {
+    id: string;
+    publisher: string;
+    displayName: string;
+    description: string;
+    version: string;
+    permissions: InstalledExtension['manifest']['permissions'];
+    /** Identifies the package the user is shown. */
+    sha256: string;
+  };
+  status: 'new' | 'update' | 'installed';
+}
+
 export interface InstalledExtension {
   id: string;
   manifest: ExtensionManifest;
@@ -338,6 +353,14 @@ export const api = {
   kvSet: (key: string, value: string) => invoke<void>('kv_set', { key, value }),
   historyList: (path: string) => invoke<HistoryEntry[]>('history_list', { path }),
   historyContent: (id: number) => invoke<string | null>('history_content', { id }),
+
+  market: {
+    /** What links have asked for and nobody has shown yet. */
+    requests: () => invoke<string[]>('market_requests'),
+    offer: (id: string) => invoke<MarketOffer>('market_offer', { id }),
+    install: (id: string, sha256: string) =>
+      invoke<InstalledExtension>('market_install', { id, sha256 }),
+  },
 
   ext: {
     list: () => invoke<ExtensionListing>('ext_list'),
