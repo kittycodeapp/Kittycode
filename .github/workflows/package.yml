@@ -85,6 +85,14 @@ jobs:
           rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
           npm install -g typescript-language-server typescript@6 pyright
           python -m pip install debugpy
+      # LLVM's debugger on this machine needs the DLL of Python 3.10, which it was built with.
+      # That Python is not made the default: `python` stays the one with debugpy.
+      - name: Python for LLDB
+        id: lldb-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          update-environment: false
       - name: End-to-end tests on the installed application
         continue-on-error: true
         timeout-minutes: 30
@@ -102,13 +110,13 @@ jobs:
           & $env:KITTYCODE_NATIVE_DRIVER --version
           # The screen of this machine is smaller than the window the application opens.
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
-          # LLVM's debugger needs the DLL of the Python it was built with, which is not the Python
-          # on this machine's PATH. Added at the end, so that `python` stays the same.
-          $library = [IO.File]::ReadAllText("$env:ProgramFiles\LLVM\bin\liblldb.dll")
-          $dll = [regex]::Match($library, 'python3\d+\.dll').Value
-          $python = Get-Item "$env:RUNNER_TOOL_CACHE\Python\*\x64\$dll" | Select-Object -Last 1
-          $env:PATH += ";$($python.DirectoryName)"
+          $env:PATH += ";$(Split-Path '${{ steps.lldb-python.outputs.python-path }}')"
           lldb --version
+          if ($LASTEXITCODE -ne 0) {
+            $library = [IO.File]::ReadAllText("$env:ProgramFiles\LLVM\bin\liblldb.dll")
+            $dll = [regex]::Match($library, 'python3\d+\.dll').Value
+            "::warning::LLDB does not start (exit code $LASTEXITCODE). It asks for $dll."
+          }
           Get-Command python, lldb-dap, rust-analyzer, typescript-language-server, pyright-langserver `
             -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name): $($_.Source)" }
           # Everything on this machine runs as administrator, and the web view of such a program
