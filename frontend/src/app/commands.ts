@@ -463,7 +463,9 @@ export function registerWorkbenchCommands(): void {
       openUrl(`${REPOSITORY}/issues`),
     ),
     command('workbench.action.showAboutDialog', 'Help', 'About KittyCode', about),
-    command('kittycode.checkForUpdates', 'Help', 'Check for Updates…', () => checkForUpdates(true)),
+    command('kittycode.checkForUpdates', 'Help', 'Check for Updates…', () =>
+      checkForUpdates('asked'),
+    ),
     command('workbench.action.terminal.copy', Terminal, 'Copy Selection', copySelection),
     command('workbench.action.terminal.paste', Terminal, 'Paste', () =>
       pasteClipboard().catch(reportError),

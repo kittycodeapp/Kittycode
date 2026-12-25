@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 
 ## [Unreleased]
 
+### Changed
+
+- Updates have a window of their own: it opens at start when a new version is out, shows what it
+  brings and how far the download is, and says what is new after the restart.
+
 ### Fixed
 
 - Saving again right after a save, or auto save doing so, could report that another program had

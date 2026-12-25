@@ -26,5 +26,20 @@ for (const [target, file] of Object.entries(files)) {
   };
 }
 
-const manifest = { version: tag.replace(/^v/, ''), pub_date: new Date().toISOString(), platforms };
+const version = tag.replace(/^v/, '');
+// The application shows these points when it offers the update.
+const releaseNotes = await readFile(
+  new URL('../.github/release-notes.md', import.meta.url),
+  'utf8',
+);
+const notes = releaseNotes
+  .split(/^## /m)
+  .find((section) => section.split(/\r?\n/)[0].trim() === `New in ${version}`);
+if (!notes) throw new Error(`.github/release-notes.md has no "New in ${version}"`);
+const manifest = {
+  version,
+  notes: notes.slice(notes.indexOf('\n')).trim(),
+  pub_date: new Date().toISOString(),
+  platforms,
+};
 await writeFile(join(folder, 'latest.json'), `${JSON.stringify(manifest, null, 2)}\n`);

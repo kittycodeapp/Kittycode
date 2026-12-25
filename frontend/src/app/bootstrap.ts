@@ -129,7 +129,7 @@ export async function bootstrap(): Promise<AppInfo> {
   initSearch();
   initTerminals();
   initSession(primary);
-  initUpdates(primary);
+  initUpdates(primary, info.version);
   await initLanguageServers();
   await initExtensions();
   initPresence();

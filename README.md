@@ -85,9 +85,10 @@ on by default. File names and paths are never sent, and each part can be switche
 
 ## Updates
 
-KittyCode asks `update.kittycode.dev` for the newest version, at start and every few hours. It
-downloads it, checks its signature and offers to restart. Nothing about you or your files is sent.
-It can be switched off under *Settings, Privacy*, and *Help, Check for Updates* looks at once.
+KittyCode asks `update.kittycode.dev` for the newest version, at start and every few hours. A new
+one opens a window that shows what it brings, downloads it, checks its signature and offers to
+restart. Nothing about you or your files is sent. It can be switched off under *Settings, Privacy*,
+and *Help, Check for Updates* looks at once.
 
 ## Install
 
