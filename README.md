@@ -7,21 +7,21 @@
 **The code editor that purrs.**<br>
 A small, soft, fast IDE with a terminal, Git, a debugger and ten hand-made themes.
 
-[![Latest release](https://img.shields.io/github/v/release/realryz/kittycode?color=ff6fb5&label=release)](https://github.com/realryz/kittycode/releases/latest)
-[![CI](https://github.com/realryz/kittycode/actions/workflows/ci.yml/badge.svg)](https://github.com/realryz/kittycode/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/scalelol/kittycode?color=ff6fb5&label=release)](https://github.com/scalelol/kittycode/releases/latest)
+[![CI](https://github.com/scalelol/kittycode/actions/workflows/ci.yml/badge.svg)](https://github.com/scalelol/kittycode/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-9d7bff)](LICENSE)
 
 ### Download
 
-[**Windows**](https://github.com/realryz/kittycode/releases/latest/download/KittyCode-windows-x64-setup.exe)
+[**Windows**](https://github.com/scalelol/kittycode/releases/latest/download/KittyCode-windows-x64-setup.exe)
 &nbsp;&nbsp;·&nbsp;&nbsp;
-[**macOS, Apple silicon**](https://github.com/realryz/kittycode/releases/latest/download/KittyCode-macos-arm64.dmg)
+[**macOS, Apple silicon**](https://github.com/scalelol/kittycode/releases/latest/download/KittyCode-macos-arm64.dmg)
 &nbsp;&nbsp;·&nbsp;&nbsp;
-[**macOS, Intel**](https://github.com/realryz/kittycode/releases/latest/download/KittyCode-macos-x64.dmg)
+[**macOS, Intel**](https://github.com/scalelol/kittycode/releases/latest/download/KittyCode-macos-x64.dmg)
 &nbsp;&nbsp;·&nbsp;&nbsp;
-[**Linux AppImage**](https://github.com/realryz/kittycode/releases/latest/download/KittyCode-linux-x86_64.AppImage)
+[**Linux AppImage**](https://github.com/scalelol/kittycode/releases/latest/download/KittyCode-linux-x86_64.AppImage)
 &nbsp;&nbsp;·&nbsp;&nbsp;
-[**Debian, Ubuntu**](https://github.com/realryz/kittycode/releases/latest/download/KittyCode-linux-amd64.deb)
+[**Debian, Ubuntu**](https://github.com/scalelol/kittycode/releases/latest/download/KittyCode-linux-amd64.deb)
 
 </div>
 
@@ -29,7 +29,7 @@ A small, soft, fast IDE with a terminal, Git, a debugger and ten hand-made theme
 
 > **An early version.** KittyCode is developed and tested on Linux. The Windows and macOS
 > downloads were installed and started by a script, but nobody has used them on a real PC or Mac
-> yet. Please [report what breaks](https://github.com/realryz/kittycode/issues).
+> yet. Please [report what breaks](https://github.com/scalelol/kittycode/issues).
 
 ## What it does
 
@@ -126,7 +126,7 @@ sudo apt-get install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo
 ```
 
 ```bash
-git clone https://github.com/realryz/kittycode.git
+git clone https://github.com/scalelol/kittycode.git
 ```
 
 ```bash
