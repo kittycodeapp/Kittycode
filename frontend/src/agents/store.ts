@@ -4,6 +4,7 @@ import { api, type DetectedAgents } from '../ipc';
 import { useExtensions } from '../extensions/store';
 import { getCommand, registerCommands } from '../commands/registry';
 import { os } from '../lib/os';
+import { basename, fromNative } from '../lib/paths';
 import { setting, useSettings } from '../settings/store';
 import { showView } from '../state/layout';
 import { confirm, notify, reportError } from '../state/ui';
@@ -19,6 +20,7 @@ export interface Run {
   session: string;
   /** `undefined` while it runs, else the exit code. */
   exit?: number | null;
+  startedAt: number;
 }
 
 interface AgentsState {
@@ -27,6 +29,8 @@ interface AgentsState {
   runs: Partial<Record<AgentId, Run>>;
   /** The agent whose terminal fills the view; `null` shows the list. */
   shown: AgentId | null;
+  /** What each program says about being signed in: `null` where it cannot say, nothing while asked. */
+  connected: Partial<Record<AgentId, boolean | null>>;
 }
 
 export const useAgents = create<AgentsState>(() => ({
@@ -34,17 +38,42 @@ export const useAgents = create<AgentsState>(() => ({
   checking: false,
   runs: {},
   shown: null,
+  connected: {},
 }));
+
+/** When each agent's program last printed something. */
+const heard = new Map<AgentId, number>();
+export const lastHeard = (id: AgentId): number | undefined => heard.get(id);
 
 export async function detect(fresh: boolean): Promise<void> {
   useAgents.setState({ checking: true });
   try {
-    useAgents.setState({ found: await api.agentsDetect(fresh) });
+    const found = await api.agentsDetect(fresh);
+    useAgents.setState({ found });
+    for (const id of Object.keys(found.programs) as AgentId[]) void check(id);
   } catch (error) {
     reportError(error, 'Could not look for the agents');
   } finally {
     useAgents.setState({ checking: false });
   }
+}
+
+/** Which question about an agent is the newest: an older answer is out of date. */
+const asked = new Map<AgentId, number>();
+
+/** Asks the program whether it is signed in. */
+export async function check(id: AgentId): Promise<void> {
+  const question = (asked.get(id) ?? 0) + 1;
+  asked.set(id, question);
+  const connected = await api.agentsSignedIn(id).catch(() => null);
+  if (asked.get(id) !== question) return;
+  useAgents.setState((state) => ({ connected: { ...state.connected, [id]: connected } }));
+}
+
+/** Drops what is known, for while a sign-in changes it. */
+function forget(id: AgentId): void {
+  asked.set(id, (asked.get(id) ?? 0) + 1);
+  useAgents.setState((state) => ({ connected: { ...state.connected, [id]: undefined } }));
 }
 
 function change(id: AgentId, run: Run | undefined): void {
@@ -56,13 +85,21 @@ export function stop(id: AgentId): void {
   if (!run) return;
   change(id, undefined);
   closeSession(run.session);
+  // A stopped sign-in may or may not have got through.
+  if (run.task === 'signIn') void check(id);
 }
 
 /** Agents whose terminal is being started: a second click must not start a second one. */
 const starting = new Set<AgentId>();
 
 /** Runs one thing for an agent in a terminal of the view, in place of what ran for it before. */
-async function start(id: AgentId, task: Task, command: string, cwd: string): Promise<void> {
+async function start(
+  id: AgentId,
+  task: Task,
+  command: string,
+  cwd: string,
+  echo: string,
+): Promise<void> {
   const { found } = useAgents.getState();
   if (!found || starting.has(id)) return;
   starting.add(id);
@@ -74,11 +111,16 @@ async function start(id: AgentId, task: Task, command: string, cwd: string): Pro
     // Stopped or replaced meanwhile.
     if (run?.session !== started) return;
     // Before the run is marked as over, so that the view knows the looking has begun.
-    if (task === 'install' && code === 0) void detect(true);
+    if (task === 'install' && code === 0) void installed(id, started);
+    if (task === 'signIn') forget(id);
     change(id, { ...run, exit: code });
+    if (task !== 'install') void check(id);
   };
+  heard.delete(id);
   const session = await createSession({
     command,
+    echo,
+    onOutput: () => heard.set(id, Date.now()),
     cwd,
     title: agent(id).name,
     env: { PATH: found.path },
@@ -87,7 +129,8 @@ async function start(id: AgentId, task: Task, command: string, cwd: string): Pro
   // It could not be started; that has been reported.
   if (!useTerminals.getState().sessions[session.id]) return;
   started = session.id;
-  change(id, { task, session: started });
+  if (task === 'signIn') forget(id);
+  change(id, { task, session: started, startedAt: Date.now() });
   useAgents.setState({ shown: id });
   // It may have ended before its id was known here.
   if (ended) finish((ended as { code: number | null }).code);
@@ -101,7 +144,8 @@ export async function work(id: AgentId): Promise<void> {
   if (!root) return notify('Open a folder first: the agent works in it.', 'info');
   if (!(await requestTrust())) return;
   const { path } = useAgents.getState().found!;
-  await start(id, 'work', commandLine(program, [], os() === 'windows', path), root);
+  const line = commandLine(program, [], os() === 'windows', path);
+  await start(id, 'work', line, root, fileName(program));
 }
 
 export async function signIn(id: AgentId): Promise<void> {
@@ -111,20 +155,37 @@ export async function signIn(id: AgentId): Promise<void> {
   if (!program || !args) return;
   // Not in the project's folder: signing in has no business with its files.
   const line = commandLine(program, args, os() === 'windows', found.path);
-  await start(id, 'signIn', line, found.home);
+  await start(id, 'signIn', line, found.home, [fileName(program), ...args].join(' '));
+}
+
+const fileName = (path: string) => basename(fromNative(path)).replace(/\.(exe|cmd|ps1)$/i, '');
+
+/** Installs the program if it is missing, then signs in. */
+export async function connect(id: AgentId): Promise<void> {
+  if (useAgents.getState().found?.programs[id]) await signIn(id);
+  else await install(id);
+}
+
+/** Looks for what an installer put there and goes on to the sign-in. */
+async function installed(id: AgentId, session: string): Promise<void> {
+  await detect(true);
+  // Unless the person has stopped or replaced it meanwhile.
+  if (useAgents.getState().runs[id]?.session !== session) return;
+  if (useAgents.getState().found?.programs[id] && agent(id).signIn) await signIn(id);
 }
 
 export async function install(id: AgentId): Promise<void> {
   const { found } = useAgents.getState();
   if (!found) return;
-  const { name, program, install: commands } = agent(id);
+  const { name, program, install: commands, account, signIn: signsIn } = agent(id);
   const command = os() === 'windows' ? commands.windows : commands.unix;
   const agreed = await confirm(
     `Install ${name}?`,
-    `This runs the installer of ${program} in a terminal:\n\n${command}`,
+    `This runs the installer of ${program} in a terminal:\n\n${command}` +
+      (signsIn ? `\n\nAfter that you sign in with ${account}.` : ''),
     'Install',
   );
-  if (agreed) await start(id, 'install', command, found.home);
+  if (agreed) await start(id, 'install', command, found.home, command);
 }
 
 /** The command that opens the view exists only while the view does. */

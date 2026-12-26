@@ -1,7 +1,8 @@
 /**
  * The agents the view offers. Each is the provider's own command-line program: it signs in with
  * the provider and talks to it, and KittyCode only runs it in a terminal. The commands are the
- * providers' (checked in December 2026), and a command is run only after the person clicks.
+ * providers' (checked in December 2026). Installing, signing in and working start only when the
+ * person clicks; showing the list also asks Claude and Codex whether they are signed in.
  */
 import { siClaude, siCursor, siGithubcopilot, siGooglegemini, type SimpleIcon } from 'simple-icons';
 

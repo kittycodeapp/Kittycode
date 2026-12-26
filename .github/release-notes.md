@@ -1,11 +1,11 @@
 A small, soft, fast code editor: terminal, Git, a debugger, themes with Liquid Glass and Discord
 presence.
 
-## New in 0.5.1
+## New in 0.5.2
 
-- **AI agents:** install the extension *AI Agents* and open Claude, ChatGPT, GitHub Copilot, Cursor
-  or Gemini beside your code, each with the provider's own program and your own account.
-- **A calmer look:** less round corners, new menus and drop-down lists, and a quiet status bar.
+- **AI agents, easier to connect:** one *Connect* button installs and signs in, the view says
+  what is going on, and Claude and ChatGPT show when you are connected.
+- **No more empty box** while an installer downloads without saying anything.
 
 From 0.2.0 on, KittyCode offers this update by itself. **From 0.1.0, install it by hand once.**
 

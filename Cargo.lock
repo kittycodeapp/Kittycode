@@ -2457,7 +2457,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-debugger"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "serde",
  "which",
@@ -2465,7 +2465,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-desktop"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "dunce",
  "kittycode-debugger",
@@ -2496,7 +2496,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-extensions"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "dunce",
  "kittycode-fs",
@@ -2510,7 +2510,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-fs"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "dunce",
  "ignore",
@@ -2523,7 +2523,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-git"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "serde",
  "tempfile",
@@ -2533,7 +2533,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-language-server"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "serde",
  "which",
@@ -2541,7 +2541,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-presence"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -2551,7 +2551,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-protocol"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "serde",
  "thiserror 2.0.24",
@@ -2560,7 +2560,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-search"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "fuzzy-matcher",
  "globset",
@@ -2577,7 +2577,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-settings"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "kittycode-fs",
  "rusqlite",
@@ -2589,7 +2589,7 @@ dependencies = [
 
 [[package]]
 name = "kittycode-terminal"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "portable-pty",
  "serde",

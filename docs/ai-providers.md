@@ -14,6 +14,11 @@ Antigravity CLI.
   installers put them. The list of names is fixed in `commands/agents.rs`.
 - Each agent runs in a terminal of its own inside the view. Signing in is the program's own
   command; KittyCode never handles a password or a token.
+- *Connect* installs a missing program and then signs in. A status strip says what runs, because
+  an installer can stay silent for minutes.
+- Whether you are connected is what the program itself says (`claude auth status`,
+  `codex login status`, run in your home folder when the list is shown). The others have no such
+  command, so the view does not claim it for them.
 - Working in a folder asks for workspace trust first.
 - An installer is the provider's command (`frontend/src/agents/catalog.ts`). It is shown, and runs
   only when confirmed.

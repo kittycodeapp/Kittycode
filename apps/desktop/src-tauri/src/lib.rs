@@ -193,6 +193,7 @@ pub fn run() {
             terminal::terminal_kill,
             terminal::terminal_shells,
             agents::agents_detect,
+            agents::agents_signed_in,
             protocol::lsp_detect,
             protocol::dap_detect,
             protocol::process_start,

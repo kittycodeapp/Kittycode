@@ -1,10 +1,10 @@
 import { ArrowLeft, Bot, RefreshCw, RotateCw, Square } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '@xterm/xterm/css/xterm.css';
 import { IconButton } from '../components/IconButton';
 import { useTerminals, type Session } from '../terminal/store';
 import { agent, AGENTS, type Agent, type AgentId } from './catalog';
-import { detect, install, signIn, stop, useAgents, work, type Run } from './store';
+import { connect, detect, lastHeard, signIn, stop, useAgents, work, type Run } from './store';
 
 export function AgentsActions() {
   const checking = useAgents((s) => s.checking);
@@ -34,14 +34,21 @@ function Logo({ of }: { of: Agent }) {
 
 function Row({ of }: { of: Agent }) {
   const program = useAgents((s) => s.found?.programs[of.id]);
+  const connected = useAgents((s) => s.connected[of.id]);
   const run = useAgents((s) => s.runs[of.id]);
   const running = run && run.exit === undefined;
+  const asking = !!program && connected === undefined;
+  const needsSignIn = !program || connected === false;
   return (
     <li className="agent" data-agent={of.id}>
       <Logo of={of} />
       <span className="agent-name">
         <strong>{of.name}</strong>
-        <span className="muted">{of.program}</span>
+        {program && connected ? (
+          <span className="agent-connected">Connected</span>
+        ) : (
+          <span className="muted">{of.program}</span>
+        )}
       </span>
       {running ? (
         <button
@@ -50,23 +57,29 @@ function Row({ of }: { of: Agent }) {
         >
           Show
         </button>
-      ) : program ? (
-        <button className="button small primary" onClick={() => void work(of.id)}>
-          Open
+      ) : asking ? (
+        <button className="button small" disabled>
+          Checking…
+        </button>
+      ) : needsSignIn ? (
+        <button className="button small primary" onClick={() => void connect(of.id)}>
+          Connect
         </button>
       ) : (
-        <button className="button small" onClick={() => void install(of.id)}>
-          Install
+        <button className="button small" onClick={() => void work(of.id)}>
+          Open
         </button>
       )}
-      {program && !running && (
+      {program && !running && !asking && connected !== true && (
         <div className="agent-more">
-          {of.signIn ? (
+          {!of.signIn ? (
+            <span className="muted">Asks you to sign in when it first starts.</span>
+          ) : needsSignIn ? (
+            <span className="muted">Not connected yet.</span>
+          ) : (
             <button className="text-button" onClick={() => void signIn(of.id)}>
               Sign in
             </button>
-          ) : (
-            <span className="muted">Asks you to sign in when it first starts.</span>
           )}
         </div>
       )}
@@ -93,11 +106,56 @@ function AgentTerminal({ session }: { session: Session }) {
   return <div ref={ref} className="terminal-pane" />;
 }
 
+const elapsed = (ms: number) => {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
+
+/** Says what is going on from the first moment: an installer can stay silent for minutes. */
+function Progress({ of, run }: { of: Agent; run: Run }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, []);
+  const heard = lastHeard(of.id);
+  // A running agent speaks for itself once it has drawn something.
+  if (run.task === 'work' && heard) return null;
+  const quiet = now - (heard ?? run.startedAt) > 8000;
+  const title = {
+    install: `Installing ${of.name}…`,
+    signIn: `Connecting to ${of.name}…`,
+    work: `Starting ${of.name}…`,
+  }[run.task];
+  const hint = {
+    install: quiet
+      ? 'The download shows no progress and can take a few minutes. Answer any question below.'
+      : 'The installer runs below.',
+    signIn: 'Follow the terminal below. Signing in usually finishes in your browser.',
+    work: quiet ? 'This takes longer than usual.' : '',
+  }[run.task];
+  return (
+    <div className="agent-progress" role="status">
+      <span className="agent-spinner" aria-hidden />
+      <div>
+        <div>
+          <strong>{title}</strong> <span className="muted">{elapsed(now - run.startedAt)}</span>
+        </div>
+        {hint && <div className="muted">{hint}</div>}
+      </div>
+    </div>
+  );
+}
+
 /** What to do once the program in the terminal has ended. */
 function Ended({ of, run }: { of: Agent; run: Run }) {
   const program = useAgents((s) => s.found?.programs[of.id]);
   const checking = useAgents((s) => s.checking);
+  const connected = useAgents((s) => s.connected[of.id]);
   const worked = run.exit === 0;
+  const asking = run.task === 'signIn' && connected === undefined;
+  // Where the program cannot say, its exit code has to do.
+  const refused = run.task === 'signIn' && (connected === false || (connected === null && !worked));
   const installed = !worked
     ? 'The installer did not finish. The terminal says why.'
     : checking
@@ -108,11 +166,15 @@ function Ended({ of, run }: { of: Agent; run: Run }) {
   const message =
     run.task === 'install'
       ? installed
-      : run.task === 'signIn'
-        ? worked
-          ? 'You are signed in.'
-          : 'Signing in did not finish. The terminal says why.'
-        : 'The session has ended.';
+      : run.task !== 'signIn'
+        ? 'The session has ended.'
+        : asking
+          ? 'Checking…'
+          : refused
+            ? 'Signing in did not finish. The terminal says why.'
+            : connected
+              ? `Connected to ${of.name}.`
+              : 'You are signed in.';
   return (
     <div className="agent-ended" role="status">
       <span>{message}</span>
@@ -121,11 +183,17 @@ function Ended({ of, run }: { of: Agent; run: Run }) {
           Sign in
         </button>
       ) : (
-        program && (
+        program &&
+        !asking &&
+        (refused ? (
+          <button className="button small primary" onClick={() => void signIn(of.id)}>
+            Try again
+          </button>
+        ) : (
           <button className="button small primary" onClick={() => void work(of.id)}>
             {run.task === 'work' ? 'Start again' : 'Open'}
           </button>
-        )
+        ))
       )}
     </div>
   );
@@ -159,6 +227,7 @@ function Running({ id, run }: { id: AgentId; run: Run }) {
           }}
         />
       </div>
+      {run.exit === undefined && <Progress key={run.session} of={of} run={run} />}
       <AgentTerminal key={session.id} session={session} />
       {run.exit !== undefined && <Ended of={of} run={run} />}
     </div>

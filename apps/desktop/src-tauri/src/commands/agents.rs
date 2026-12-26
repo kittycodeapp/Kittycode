@@ -2,7 +2,11 @@
 //! extension can have this look for anything else.
 
 use std::collections::HashMap;
+use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use tauri::State;
@@ -45,6 +49,100 @@ pub async fn agents_detect(state: State<'_, AppState>, fresh: bool) -> CommandRe
         })
     })
     .await
+}
+
+/// How long a program may take to say whether it is signed in.
+const STATUS_PATIENCE: Duration = Duration::from_secs(15);
+
+/// Whether an agent's program says it is signed in. `None` for one that cannot say.
+#[tauri::command]
+pub async fn agents_signed_in(
+    state: State<'_, AppState>,
+    id: String,
+) -> CommandResult<Option<bool>> {
+    let env = state.env().clone();
+    blocking(move || {
+        let home = std::env::home_dir().unwrap_or_default();
+        let path = search_path(&env, &home);
+        let program = find(&path).remove(id.as_str());
+        Ok(program.and_then(|program| {
+            let mut command = Command::new(program);
+            command
+                .args(status_arguments(&id)?)
+                .envs(&env)
+                .env("PATH", &path)
+                .current_dir(&home);
+            let (code, output) = run(command, STATUS_PATIENCE)?;
+            read_status(&id, code, &output)
+        }))
+    })
+    .await
+}
+
+/// The providers' own commands that answer the question without signing anything in.
+fn status_arguments(id: &str) -> Option<&'static [&'static str]> {
+    match id {
+        "claude" => Some(&["auth", "status"]),
+        "codex" => Some(&["login", "status"]),
+        _ => None,
+    }
+}
+
+fn read_status(id: &str, code: Option<i32>, output: &str) -> Option<bool> {
+    match id {
+        // Claude prints JSON.
+        "claude" => serde_json::from_str::<serde_json::Value>(output)
+            .ok()?
+            .get("loggedIn")?
+            .as_bool(),
+        // Codex answers with its exit code.
+        "codex" => match code? {
+            0 => Some(true),
+            1 => Some(false),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// Runs a program to its end and returns its exit code and what it printed.
+fn run(mut command: Command, patience: Duration) -> Option<(Option<i32>, String)> {
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000); // no window
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut stdout = child.stdout.take()?;
+    // Read by a thread of its own: something the program leaves running can keep the pipe open.
+    let (sender, chunks) = mpsc::channel::<Vec<u8>>();
+    std::thread::spawn(move || {
+        let mut buffer = [0; 4096];
+        while let Ok(read @ 1..) = stdout.read(&mut buffer) {
+            if sender.send(buffer[..read].to_vec()).is_err() {
+                break;
+            }
+        }
+    });
+    let started = Instant::now();
+    let status = loop {
+        if let Some(status) = child.try_wait().ok()? {
+            break status;
+        }
+        if started.elapsed() > patience {
+            let _ = child.kill();
+            let _ = child.wait();
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    let mut output = Vec::new();
+    while let Ok(chunk) = chunks.recv_timeout(Duration::from_millis(200)) {
+        output.extend(chunk);
+    }
+    Some((status.code(), String::from_utf8_lossy(&output).into_owned()))
 }
 
 /// The `PATH` of the environment, and where the installers of the agents put their programs even
@@ -129,6 +227,31 @@ mod tests {
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn reads_what_the_programs_say_about_signing_in() {
+        assert_eq!(
+            read_status("claude", Some(1), r#"{"loggedIn": false}"#),
+            Some(false)
+        );
+        assert_eq!(
+            read_status("claude", Some(0), r#"{"loggedIn": true}"#),
+            Some(true)
+        );
+        assert_eq!(read_status("claude", Some(0), "Welcome!"), None);
+        assert_eq!(read_status("codex", Some(0), ""), Some(true));
+        assert_eq!(read_status("codex", Some(1), ""), Some(false));
+        assert_eq!(read_status("codex", Some(2), ""), None);
+        assert_eq!(status_arguments("copilot"), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn gives_up_on_a_program_that_does_not_answer() {
+        let mut command = Command::new("sleep");
+        command.arg("5");
+        assert!(run(command, Duration::from_millis(200)).is_none());
     }
 
     #[cfg(unix)]

@@ -350,6 +350,7 @@ export const api = {
   },
 
   agentsDetect: (fresh: boolean) => invoke<DetectedAgents>('agents_detect', { fresh }),
+  agentsSignedIn: (id: string) => invoke<boolean | null>('agents_signed_in', { id }),
   lspDetect: () => invoke<DetectedServer[]>('lsp_detect'),
   dapDetect: () => invoke<DetectedAdapter[]>('dap_detect'),
   processStart: (spec: LaunchSpec, onEvent: (event: ProcessEvent) => void) => {

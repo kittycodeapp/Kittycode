@@ -30,23 +30,44 @@ describe('the AI agents', { skip }, () => {
   before(async () => {
     if (skip) return;
     programs = await mkdtemp(join(tmpdir(), 'kittycode-agents-'));
-    // Claude is "installed"; what it is started with shows in its terminal.
+    // Claude is "installed" and not signed in yet. What it is started with shows in its terminal.
     await writeFile(
       join(programs, 'claude'),
       `#!/bin/sh
+if [ "$1 $2" = "auth status" ]; then
+  # Slow to say yes, as a real program can be: the view must not guess in the meantime.
+  if [ -f "$HOME/claude-signed-in" ]; then sleep 3; echo '{"loggedIn": true}'; else echo '{"loggedIn": false}'; fi
+  exit 0
+fi
 echo "stand-in args=[$*] dir=$(basename "$PWD")"
-if [ "$1" = auth ]; then exit 0; fi
+if [ "$1" = auth ]; then
+  # The first try is refused, as when the browser page is closed.
+  if [ ! -f "$HOME/claude-tried" ]; then touch "$HOME/claude-tried"; exit 1; fi
+  touch "$HOME/claude-signed-in"
+  exit 0
+fi
 read line
 echo "you said $line"
 `,
     );
-    // Stands in for the download of an installer: what it prints "installs" Codex.
+    // What the installer below puts in place.
+    await writeFile(
+      join(programs, 'codex.stub'),
+      `#!/bin/sh
+if [ "$1 $2" = "login status" ]; then [ -f "$HOME/codex-signed-in" ]; exit; fi
+if [ "$1" = login ]; then echo "stand-in signs in to codex"; touch "$HOME/codex-signed-in"; fi
+`,
+    );
+    // Stands in for the download of an installer, which is silent for a while, as curl -s is.
+    // What it prints then "installs" Codex. Copilot's download fails.
     await writeFile(
       join(programs, 'curl'),
       `#!/bin/sh
+case "$2" in *gh.io*) echo "curl: (22) not there" >&2; exit 22 ;; esac
+sleep 11
 cat <<'INSTALLER'
 mkdir -p "$HOME/.local/bin"
-printf '#!/bin/sh\\necho codex\\n' > "$HOME/.local/bin/codex"
+cp "$HOME/codex.stub" "$HOME/.local/bin/codex"
 chmod +x "$HOME/.local/bin/codex"
 INSTALLER
 `,
@@ -104,15 +125,20 @@ INSTALLER
     await driver.waitForSelector(activity);
   });
 
-  it('lists the agents and which are installed', long, async () => {
+  it('lists the agents and whether they are connected', long, async () => {
     await driver.click(activity);
     await driver.waitForSelector('.agent');
+    await driver.waitFor(
+      `return document.querySelector('.agent[data-agent="claude"]')
+         .textContent.includes('Not connected yet')`,
+      { what: 'Claude to say that it is not signed in' },
+    );
     assert.deepEqual(await rows(), {
-      claude: 'Open',
-      codex: 'Install',
-      copilot: 'Install',
-      cursor: 'Install',
-      antigravity: 'Install',
+      claude: 'Connect',
+      codex: 'Connect',
+      copilot: 'Connect',
+      cursor: 'Connect',
+      antigravity: 'Connect',
     });
     const width = await driver.execute(
       `return document.querySelector('.sidebar-slot').getBoundingClientRect().width`,
@@ -122,38 +148,77 @@ INSTALLER
   });
 
   it('shows the command before installing anything', long, async () => {
-    await driver.click('.agent[data-agent="codex"] button', 'Install');
+    await driver.click('.agent[data-agent="codex"] button', 'Connect');
     await driver.waitForSelector('.dialog');
     const text = await driver.execute(`return document.querySelector('.dialog').textContent`);
     assert.match(text, /curl -fsSL https:\/\/chatgpt\.com\/codex\/install\.sh \| sh/);
+    assert.match(text, /After that you sign in with your ChatGPT account/);
     await driver.click('.dialog button', 'Cancel');
     await driver.waitFor(`return !document.querySelector('.dialog')`);
     assert.equal(await driver.execute(`return !!document.querySelector('.agent-run')`), false);
   });
 
-  it('installs with the confirmed command and finds what it installed', long, async () => {
-    await driver.click('.agent[data-agent="codex"] button', 'Install');
+  it('says what goes on while the installer is silent, then signs in', long, async () => {
+    await driver.click('.agent[data-agent="codex"] button', 'Connect');
     await driver.waitForSelector('.dialog');
     await driver.click('.dialog button', 'Install');
+    // Never an empty box: the command and the step are there from the start.
+    await terminalShows('$ curl -fsSL https://chatgpt.com/codex/install.sh | sh');
     await driver.waitFor(
-      `return document.querySelector('.agent-ended')?.textContent.includes('is installed')`,
-      { what: 'the installed agent to be found', timeout: 30000 },
+      `return document.querySelector('.agent-progress')?.textContent.includes('Installing ChatGPT')`,
     );
-    assert.equal(
-      await driver.execute(`return document.querySelector('.agent-ended button').textContent`),
-      'Sign in',
+    await driver.waitFor(
+      `return document.querySelector('.agent-progress')?.textContent.includes('shows no progress')`,
+      { what: 'the hint about a silent download', timeout: 30000 },
     );
+    await driver.screenshot(join(output, 'agents-installing.png'));
+    await driver.waitFor(
+      `return document.querySelector('.agent-ended')?.textContent.includes('Connected to ChatGPT')`,
+      { what: 'the sign-in after the installation', timeout: 30000 },
+    );
+    await terminalShows('stand-in signs in to codex');
     await driver.click('button[aria-label="Stop and close"]');
     await driver.waitForSelector('.agent-list');
+    await driver.waitFor(
+      `return document.querySelector('.agent[data-agent="codex"] .agent-connected')`,
+      { what: 'ChatGPT to be listed as connected' },
+    );
     assert.equal((await rows()).codex, 'Open');
   });
 
-  it('signs in with the provider’s own command', long, async () => {
-    await driver.click('.agent[data-agent="claude"] .text-button', 'Sign in');
+  it('says so when a download fails', long, async () => {
+    await driver.click('.agent[data-agent="copilot"] button', 'Connect');
+    await driver.waitForSelector('.dialog');
+    await driver.click('.dialog button', 'Install');
+    await driver.waitFor(
+      `return document.querySelector('.agent-ended')?.textContent.includes('was not found')`,
+    );
+    await terminalShows('curl: (22) not there');
+    await driver.click('button[aria-label="Stop and close"]');
+    await driver.waitForSelector('.agent-list');
+    assert.equal((await rows()).copilot, 'Connect');
+  });
+
+  it('signs in with the provider’s own command, and can try again', long, async () => {
+    await driver.click('.agent[data-agent="claude"] button', 'Connect');
     await terminalShows('stand-in args=[auth login]');
     await driver.waitFor(
-      `return document.querySelector('.agent-ended')?.textContent.includes('signed in')`,
+      `return document.querySelector('.agent-ended')?.textContent.includes('did not finish')`,
     );
+    await driver.execute(`
+      window.__ended = [];
+      new MutationObserver(() => {
+        const text = document.querySelector('.agent-ended span')?.textContent;
+        if (text && window.__ended.at(-1) !== text) window.__ended.push(text);
+      }).observe(document.querySelector('.sidebar-slot'),
+        { subtree: true, childList: true, characterData: true });`);
+    await driver.click('.agent-ended button', 'Try again');
+    await driver.waitFor(
+      `return document.querySelector('.agent-ended')?.textContent.includes('Connected to Claude')`,
+    );
+    const said = await driver.execute(`return window.__ended`);
+    assert.deepEqual(said.slice(said.indexOf('Checking…')), ['Checking…', 'Connected to Claude.']);
+    await driver.screenshot(join(output, 'agents-connected.png'));
   });
 
   it('runs the agent in the open folder and types into it', long, async () => {

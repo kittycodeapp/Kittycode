@@ -81,6 +81,10 @@ export interface NewTerminal {
   split?: boolean;
   /** Called once when the process ends. */
   onExit?: (code: number | null) => void;
+  /** Shown as the first line, so that the terminal says what runs before the program does. */
+  echo?: string;
+  /** Called whenever the process prints something. */
+  onOutput?: () => void;
 }
 
 export function newTerminal(options: NewTerminal = {}): Promise<Session> {
@@ -148,6 +152,8 @@ export async function createSession(
     ...place?.(state, id),
   }));
 
+  if (options.echo) term.write(`\x1b[2m$ ${options.echo}\x1b[0m\r\n`);
+
   const spawn: TerminalOptions = {
     shell,
     command: options.command,
@@ -168,6 +174,7 @@ export async function createSession(
     session.backend = await api.terminal.spawn(
       spawn,
       (data) => {
+        options.onOutput?.();
         // Acknowledging after xterm has processed the data throttles runaway programs.
         term.write(data, () => {
           if (session.backend !== null)
