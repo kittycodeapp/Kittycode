@@ -20,6 +20,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
   anything.
 - AI agents: installing ChatGPT no longer stops at the question whether to start Codex, so the
   sign-in follows by itself.
+- AI agents: on Linux an installer no longer stops to ask about the `PATH`.
+- Terminal: links that a program marks as such, as Claude's sign-in link, now open in the browser
+  when clicked.
 
 ## [0.5.1] - 2026-12-25
 

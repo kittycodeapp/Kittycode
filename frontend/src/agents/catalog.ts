@@ -118,3 +118,15 @@ export function commandLine(
     : [`/usr/bin/env PATH=${quote(path)}:"$PATH"`, quote(program)];
   return [...run, ...args].join(' ');
 }
+
+/**
+ * A line that runs an installer's `command`. On Unix the folders that are searched for the
+ * programs are added at the end of `PATH`: a login shell may set it anew, and an installer that
+ * does not find its target folder there asks whether to change the shell's configuration and
+ * waits for the answer.
+ */
+export function installLine(command: string, windows: boolean, path: string): string {
+  return windows
+    ? command
+    : `/usr/bin/env PATH="$PATH":${quote(path)} /bin/sh -c ${quote(command)}`;
+}

@@ -115,6 +115,7 @@ export async function createSession(
   // it resolves at once for a font that nothing has asked for yet.
   await loadFont(setting.string('terminal.fontFamily'));
   const id = `t${++counter}`;
+  const openLink = (_event: MouseEvent, url: string) => void openUrl(url).catch(reportError);
   const element = document.createElement('div');
   element.className = 'terminal-host';
   const term = new Terminal({
@@ -123,12 +124,15 @@ export async function createSession(
     // For glass themes; xterm cannot change this once the terminal is open.
     allowTransparency: true,
     macOptionIsMeta: false,
+    // Links that a program marks as such, as Claude does with its sign-in link. xterm's own way
+    // of opening them does nothing in this window. It only hands over http and https.
+    linkHandler: { activate: openLink },
   });
   const fit = new FitAddon();
   const search = new SearchAddon();
   term.loadAddon(fit);
   term.loadAddon(search);
-  term.loadAddon(new WebLinksAddon((_event, url) => void openUrl(url).catch(reportError)));
+  term.loadAddon(new WebLinksAddon(openLink));
 
   const cwd = options.cwd ?? useWorkspace.getState().roots[0];
   // Tasks and build commands are written for PowerShell on Windows, whichever shell is chosen

@@ -70,6 +70,24 @@ fn tasks_report_exit_codes() {
     assert_eq!(exit, Some(Some(3)));
 }
 
+/// The shape of the line the AI agents are started with, in the login shells of macOS and Linux.
+#[test]
+fn a_program_runs_through_each_login_shell() {
+    for shell in ["/bin/bash", "/bin/zsh"] {
+        if !std::path::Path::new(shell).exists() {
+            continue;
+        }
+        let manager = TerminalManager::default();
+        let line = r#"/usr/bin/env PATH='/nowhere':"$PATH" '/bin/echo' ready-$((40+2))"#;
+        let mut options = options(Some(line));
+        options.shell = Some(shell.into());
+        let (_, receiver) = spawn(&manager, options);
+        let (output, exit) = read_until(&receiver, "");
+        assert!(output.contains("ready-42"), "{shell}: {output:?}");
+        assert_eq!(exit, Some(Some(0)), "{shell}");
+    }
+}
+
 #[test]
 fn output_pauses_until_acknowledged() {
     let manager = TerminalManager::default();

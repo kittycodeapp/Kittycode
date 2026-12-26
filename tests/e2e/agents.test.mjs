@@ -1,7 +1,7 @@
 /** The AI view in the real app, with stand-ins for the providers' programs. */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
@@ -44,6 +44,8 @@ if [ "$1" = auth ]; then
   # The first try is refused, as when the browser page is closed.
   if [ ! -f "$HOME/claude-tried" ]; then touch "$HOME/claude-tried"; exit 1; fi
   touch "$HOME/claude-signed-in"
+  # A marked link, as Claude prints its sign-in address.
+  printf '\\033]8;;https://example.com/signin\\033\\\\Open-the-sign-in-page\\033]8;;\\033\\\\\\n'
   exit 0
 fi
 read line
@@ -67,16 +69,21 @@ case "$2" in *gh.io*) echo "curl: (22) not there" >&2; exit 22 ;; esac
 sleep 11
 cat <<'INSTALLER'
 # As Codex's installer does, unless told not to: it would wait here for an answer.
-if [ "$CODEX_NON_INTERACTIVE" != 1 ]; then printf 'Start Codex now? [y/N] '; read answer; fi
+if [ "$CODEX_NON_INTERACTIVE" != 1 ]; then printf 'Start Codex now? [y/N] '; read answer </dev/tty; fi
+# As Copilot's does when its folder is not on the PATH.
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) printf 'Add it to your PATH? [y/N] '; read answer </dev/tty ;; esac
 mkdir -p "$HOME/.local/bin"
 cp "$HOME/codex.stub" "$HOME/.local/bin/codex"
 chmod +x "$HOME/.local/bin/codex"
 INSTALLER
 `,
     );
-    for (const name of ['claude', 'curl']) await chmod(join(programs, name), 0o755);
-    // The installer runs in a login shell, whose configuration may put the real curl first.
-    await writeFile(join(programs, '.profile'), `PATH="${programs}:$PATH"\n`);
+    // Stands in for the program that opens the browser.
+    await writeFile(join(programs, 'xdg-open'), '#!/bin/sh\necho "$1" >> "$HOME/opened"\n');
+    for (const name of ['claude', 'curl', 'xdg-open']) await chmod(join(programs, name), 0o755);
+    // The installer runs in a login shell, whose configuration may set the PATH anew, as
+    // Debian's does, without the folder the programs are installed into.
+    await writeFile(join(programs, '.profile'), `PATH="${programs}:/usr/bin:/bin"\n`);
     // Only what the test itself needs stays on the PATH: a real agent installed on this machine
     // must not change what the view lists.
     // Not `agent`: only Cursor's program of that name counts, and /usr/bin must stay.
@@ -221,6 +228,39 @@ INSTALLER
     const said = await driver.execute(`return window.__ended`);
     assert.deepEqual(said.slice(said.indexOf('Checking…')), ['Checking…', 'Connected to Claude.']);
     await driver.screenshot(join(output, 'agents-connected.png'));
+  });
+
+  it('opens a link that the program marked', long, async () => {
+    const [x, y] = await driver.waitFor(
+      `const row = [...document.querySelectorAll('.agent-run .xterm-rows > div')]
+         .find((line) => line.textContent.startsWith('Open-the-sign-in-page'));
+       if (!row) return null;
+       const box = row.getBoundingClientRect();
+       return [box.left + 30, box.top + box.height / 2];`,
+      { what: 'the marked link' },
+    );
+    const at = { x: Math.round(x), y: Math.round(y) };
+    // The pointer first rests on the link: xterm looks for one where it moves.
+    await driver.actions([
+      {
+        type: 'pointer',
+        id: 'mouse',
+        actions: [
+          { type: 'pointerMove', duration: 0, x: at.x - 8, y: at.y },
+          { type: 'pointerMove', duration: 60, ...at },
+          { type: 'pause', duration: 300 },
+          { type: 'pointerDown', button: 0 },
+          { type: 'pointerUp', button: 0 },
+        ],
+      },
+    ]);
+    const deadline = Date.now() + 10000;
+    let opened = '';
+    while (!opened && Date.now() < deadline) {
+      opened = await readFile(join(programs, 'opened'), 'utf8').catch(() => '');
+      await new Promise((done) => setTimeout(done, 200));
+    }
+    assert.equal(opened.trim(), 'https://example.com/signin');
   });
 
   it('runs the agent in the open folder and types into it', long, async () => {

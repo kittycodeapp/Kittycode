@@ -10,7 +10,7 @@ import { showView } from '../state/layout';
 import { confirm, notify, reportError } from '../state/ui';
 import { requestTrust, useWorkspace } from '../state/workspace';
 import { closeSession, createSession, useTerminals } from '../terminal/store';
-import { agent, commandLine, enabledIn, type AgentId } from './catalog';
+import { agent, commandLine, enabledIn, type AgentId, installLine } from './catalog';
 
 export type Task = 'work' | 'signIn' | 'install';
 
@@ -186,7 +186,9 @@ export async function install(id: AgentId): Promise<void> {
       `After that you sign in with ${account}.`,
     'Install',
   );
-  if (agreed) await start(id, 'install', command, found.home, command, installEnv);
+  if (!agreed) return;
+  const line = installLine(command, os() === 'windows', found.path);
+  await start(id, 'install', line, found.home, command, installEnv);
 }
 
 /** The command that opens the view exists only while the view does. */
