@@ -1,12 +1,9 @@
 A small, soft, fast code editor: terminal, Git, a debugger, themes with Liquid Glass and Discord
 presence.
 
-## New in 0.5.3
+## New in 0.5.4
 
-- **A new look:** your tabs sit in the title bar, the views are switched from a row above the side
-  bar, and side bar and editor have the same, smaller rounding.
-- **One menu button** on Windows and Linux instead of a row of menus. On a Mac the menu stays at
-  the top of the screen.
+- **On a Mac in full screen** the icon and your tabs start at the left edge again.
 
 From 0.2.0 on, KittyCode offers this update by itself. **From 0.1.0, install it by hand once.**
 

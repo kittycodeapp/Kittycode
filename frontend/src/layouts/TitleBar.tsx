@@ -1,4 +1,6 @@
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { PanelBottom, PanelLeft, Palette, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { executeCommand } from '../commands/registry';
 import { IconButton } from '../components/IconButton';
 import { TabBar } from '../editor/TabBar';
@@ -8,14 +10,30 @@ import { useWorkspace, workspaceName } from '../state/workspace';
 import { MenuBar } from './MenuBar';
 import { WindowControls } from './WindowControls';
 
+/** Full screen on macOS, where the window's buttons are away and need no room. */
+function useFullScreen(mac: boolean): boolean {
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!mac) return;
+    const window = getCurrentWindow();
+    // macOS reports a new size after it has changed this, on the way in and on the way out.
+    const update = () => void window.isFullscreen().then(setFull, () => {});
+    update();
+    const listening = window.onResized(update);
+    return () => void listening.then((stop) => stop());
+  }, [mac]);
+  return full;
+}
+
 export function TitleBar({ mac }: { mac: boolean }) {
+  const fullScreen = useFullScreen(mac);
   const roots = useWorkspace((state) => state.roots);
   const visible = useLayout((state) => state.visible);
   // A panel that fills the window covers the editor, and so its tabs.
   const covered = useLayout((state) => state.visible.panel && state.maximized);
   const group = useTabs((state) => (state.layout.type === 'group' ? state.layout.id : undefined));
   return (
-    <header className={`title-bar${mac ? ' mac' : ''}`} data-tauri-drag-region>
+    <header className={`title-bar${mac && !fullScreen ? ' mac' : ''}`} data-tauri-drag-region>
       <div className="brand" data-tauri-drag-region>
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={18} height={18} />
       </div>

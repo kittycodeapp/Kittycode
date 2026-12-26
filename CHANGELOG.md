@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-26
+
+### Fixed
+
+- macOS: in full screen the title bar no longer keeps room for the three window buttons, which are
+  away there, so the icon and the tabs start at the left edge.
+
 ## [0.5.3] - 2026-12-26
 
 ### Changed
