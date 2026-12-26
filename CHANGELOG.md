@@ -23,6 +23,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 - AI agents: on Linux an installer no longer stops to ask about the `PATH`.
 - Terminal: links that a program marks as such, as Claude's sign-in link, now open in the browser
   when clicked.
+- Source control: committing right after staging no longer asks to stage everything because the
+  status on screen has not caught up yet.
+- Source control: the Enter of Ctrl+Enter no longer goes on to answer the question it opens.
 
 ## [0.5.1] - 2026-12-25
 

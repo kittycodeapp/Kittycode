@@ -69,7 +69,6 @@ export async function discard(entries: GitEntry[]): Promise<void> {
 }
 
 export async function commit(message: string, amend: boolean): Promise<boolean> {
-  const { status } = useGit.getState();
   if (!message.trim()) {
     notify('Enter a commit message.', 'warning');
     return false;
@@ -82,6 +81,9 @@ export async function commit(message: string, amend: boolean): Promise<boolean> 
     );
     if (!ok) return false;
   }
+  // The status on screen can lag behind a change just staged, here or in a terminal.
+  await refreshGit();
+  const { status } = useGit.getState();
   const staged = status?.entries.filter((e) => !e.untracked && e.index !== '.') ?? [];
   if (!staged.length && !amend && !status?.merging) {
     const all = status?.entries ?? [];

@@ -251,7 +251,10 @@ export function GitView() {
           placeholder={`Message (${status.branch ?? 'detached HEAD'})`}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void submit();
+            if (e.key !== 'Enter' || !(e.metaKey || e.ctrlKey)) return;
+            // Or the same Enter goes on to the question this opens, and answers it.
+            e.preventDefault();
+            void submit();
           }}
         />
         <div className="commit-actions">

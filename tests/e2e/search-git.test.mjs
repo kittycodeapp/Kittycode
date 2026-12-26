@@ -78,7 +78,14 @@ describe('search and git', { concurrency: false }, () => {
     await eventually(
       async () => assert.equal(git('log', '-1', '--format=%s'), 'Rename naps to snoozes'),
       'commit',
-    );
+    ).catch(async (error) => {
+      // A dialog or a notification says why; without it this failure cannot be told apart.
+      const said = await driver.execute(
+        `return [...document.querySelectorAll('.dialog, .toast')].map((e) => e.textContent)`,
+      );
+      await driver.screenshot(join(output, 'commit-failed.png'));
+      throw new Error(`${error.message}\nThe window says: ${JSON.stringify(said)}`);
+    });
     await driver.waitFor(`return document.querySelectorAll('.change-row').length === 0`);
   });
 
