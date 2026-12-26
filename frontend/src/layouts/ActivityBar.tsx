@@ -3,7 +3,7 @@ import { executeCommand } from '../commands/registry';
 import { IconButton } from '../components/IconButton';
 import { beginDrag, useDrop } from '../lib/drag';
 import { useGit } from '../git/store';
-import { moveView, toggleView, useLayout, type ViewId } from '../state/layout';
+import { moveView, showView, useLayout, type ViewId } from '../state/layout';
 import { showMenu } from '../state/ui';
 import { useViewShown } from './shown';
 import { VIEWS } from './ViewHost';
@@ -26,14 +26,15 @@ function Item({ id }: { id: ViewId }) {
       aria-pressed={active}
       data-view={id}
       onPointerDown={(e) => beginDrag(e, { kind: 'view', label: title, data: { view: id } })}
-      onClick={() => toggleView(id)}
+      onClick={() => showView(id)}
     >
-      <Icon size={22} strokeWidth={1.6} />
+      <Icon size={18} strokeWidth={1.75} />
       {changes > 0 && <span className="badge">{changes > 99 ? '99+' : changes}</span>}
     </button>
   );
 }
 
+/** The switcher for the side bar's views, at its top. */
 export function ActivityBar() {
   const views = useLayout((state) => state.views.sidebar);
   const shown = useViewShown();
@@ -51,7 +52,7 @@ export function ActivityBar() {
       <div className="spacer" />
       <IconButton
         icon={Settings}
-        size={20}
+        size={18}
         label="Manage"
         onClick={(e) =>
           showMenu(e, [

@@ -11,7 +11,7 @@
   padding: 18px 24px 12px;
 }
 .page > header h1 {
-  font: 600 22px var(--font-brand);
+  font: 600 20px var(--font-brand);
   margin-right: auto;
 }
 .page > header .field {
@@ -47,7 +47,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 11px 12px;
+  padding: 12px;
   border-bottom: 1px solid var(--color-border);
   border-left: 2px solid transparent;
 }

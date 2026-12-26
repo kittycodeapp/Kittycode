@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { Overlays } from '../components/Overlays';
 import { Splitter } from '../components/Splitter';
 import { EditorArea } from '../editor/EditorArea';
-import { ActivityBar } from '../layouts/ActivityBar';
 import { Panel } from '../layouts/Panel';
 import { useSideView } from '../layouts/shown';
 import { SideBar } from '../layouts/SideBar';
@@ -46,13 +45,13 @@ export function App({ mac }: { mac: boolean }) {
   // The agents' programs need more columns than a list of files does.
   const sideWidth = useSideView() === 'agents' ? 'agents' : 'sidebar';
 
+  // On the right the row runs backwards, so the order here is the same for both sides.
   const sidebar = visible.sidebar && (
     <>
-      {sideRight && <Resizer size={sideWidth} vertical sign={-1} />}
       <div className="sidebar-slot" style={{ width: size[sideWidth] }}>
         <SideBar />
       </div>
-      {!sideRight && <Resizer size={sideWidth} vertical sign={1} />}
+      <Resizer size={sideWidth} vertical sign={sideRight ? -1 : 1} />
     </>
   );
   const panelSize = panelRight ? size.panelRight : size.panel;
@@ -61,7 +60,6 @@ export function App({ mac }: { mac: boolean }) {
     <div className="app">
       <TitleBar mac={mac} />
       <div className={`workbench${sideRight ? ' side-right' : ''}`}>
-        <ActivityBar />
         {sidebar}
         <div className={`center${panelRight ? ' panel-right' : ''}`}>
           <div className="center-editor" hidden={visible.panel && maximized}>

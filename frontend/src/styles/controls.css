@@ -184,7 +184,7 @@ input.switch:checked::after {
   min-width: 232px;
   max-height: calc(100vh - 16px);
   overflow: auto;
-  padding: 4px;
+  padding: 5px;
   border-radius: var(--radius);
 }
 .context-menu button {
@@ -192,7 +192,7 @@ input.switch:checked::after {
   align-items: center;
   width: 100%;
   gap: 8px;
-  height: 28px;
+  height: 30px;
   padding: 0 8px 0 10px;
   border-radius: var(--radius-small);
   text-align: left;

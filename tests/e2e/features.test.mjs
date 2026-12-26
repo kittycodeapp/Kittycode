@@ -95,7 +95,7 @@ describe('workbench features', () => {
       folders: [['second', { 'notes/todo.txt': 'water the plants\n' }]],
     });
     driver = app.driver;
-    await driver.waitForSelector('.activity-bar');
+    await driver.waitForSelector('.title-bar');
     await driver.click('.dialog button', 'Trust folder');
   });
   beforeEach(async () => {

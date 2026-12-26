@@ -362,3 +362,9 @@ export async function launch({ port = 4444, folders = [], settings, args, env = 
     },
   };
 }
+
+/** Opens one of the menus: the button shows their names. */
+export async function openMenu(driver, name) {
+  await driver.click('.menu-button button');
+  await driver.click('.menu-title', name);
+}

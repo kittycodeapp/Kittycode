@@ -31,72 +31,63 @@ function itemsOf(index: number): MenuItem[] {
 }
 
 /**
- * File, Edit, View and so on. The buttons never take the keyboard, so that an entry such as
- * Copy still finds the place it is meant for.
+ * One button that shows File, Edit, View and so on beside itself. The buttons never take the
+ * keyboard, so that an entry such as Copy still finds the place it is meant for.
  */
 export function MenuBar() {
   const open = useUi((state) => state.menu?.owner);
   const bar = useRef<HTMLElement>(null);
 
-  const show = (index: number, anchor: Element, returnFocus: HTMLElement | null) => {
-    const { left, bottom } = anchor.getBoundingClientRect();
+  const show = (index: number, returnFocus: HTMLElement | null) => {
+    // The names are laid out while they are hidden, so they can be measured before they show.
+    const names = bar.current!.querySelectorAll('.menu-title');
+    const { left, bottom } = names[index]!.getBoundingClientRect();
     openMenu({
       x: left,
-      y: bottom + 2,
+      y: bottom + 5,
       owner: index,
       returnFocus,
       items: itemsOf(index),
-      onStep: (step) => {
-        const next = (index + step + MENUS.length) % MENUS.length;
-        const button = bar.current?.querySelectorAll('.menu-title')[next];
-        if (button) show(next, button, returnFocus);
-      },
+      onStep: (step) => show((index + step + MENUS.length) % MENUS.length, returnFocus),
     });
   };
   const before = () =>
     useUi.getState().menu?.returnFocus ?? (document.activeElement as HTMLElement | null);
 
   return (
-    <nav ref={bar} className="menu-bar" aria-label="Menu" data-menubar data-tauri-drag-region>
-      {MENUS.map((menu, index) => (
-        <button
-          key={menu.title}
-          className="menu-title"
-          aria-haspopup="menu"
-          aria-expanded={open === index}
-          onMouseDown={(event) => event.preventDefault()}
-          onPointerEnter={(event) => {
-            if (open !== undefined && open !== index) show(index, event.currentTarget, before());
-          }}
-          onClick={(event) => {
-            if (open === index) closeMenu();
-            else show(index, event.currentTarget, before());
-          }}
-        >
-          {menu.title}
-        </button>
-      ))}
-      {/* Where the window is too narrow for the names, one button lists them. */}
-      <span className="menu-compact" onMouseDown={(event) => event.preventDefault()}>
+    <nav
+      ref={bar}
+      className={`menu-bar${open === undefined ? '' : ' open'}`}
+      aria-label="Menu"
+      data-menubar
+    >
+      <span className="menu-button" onMouseDown={(event) => event.preventDefault()}>
         <IconButton
           icon={MenuIcon}
           label="Menu"
-          onClick={() => {
-            const anchor = bar.current!.querySelector('.menu-compact')!;
-            const returnFocus = before();
-            const { left, bottom } = anchor.getBoundingClientRect();
-            openMenu({
-              x: left,
-              y: bottom + 2,
-              returnFocus,
-              items: MENUS.map((menu, index) => ({
-                label: menu.title,
-                run: () => show(index, anchor, returnFocus),
-              })),
-            });
-          }}
+          aria-haspopup="menu"
+          aria-expanded={open !== undefined}
+          onClick={() => (open === undefined ? show(0, before()) : closeMenu())}
         />
       </span>
+      <div className="menu-names">
+        {MENUS.map((menu, index) => (
+          <button
+            key={menu.title}
+            className="menu-title"
+            aria-haspopup="menu"
+            aria-expanded={open === index}
+            onMouseDown={(event) => event.preventDefault()}
+            onPointerEnter={() => {
+              if (open !== undefined && open !== index) show(index, before());
+            }}
+            // The pointer on its way here has already opened it: a click must not shut it.
+            onClick={() => show(index, before())}
+          >
+            {menu.title}
+          </button>
+        ))}
+      </div>
     </nav>
   );
 }

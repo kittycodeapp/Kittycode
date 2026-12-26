@@ -13,7 +13,7 @@ let current: Theme | null = null;
 export const currentTheme = () => current ?? findTheme('glass-pink');
 
 /** Corners stay crisp, whatever a theme asks for. */
-const MAX_RADIUS = 10;
+const MAX_RADIUS = 8;
 
 const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 

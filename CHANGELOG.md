@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-26
+
+### Changed
+
+- A new layout. With one editor its tabs sit in the title bar, the code reaches to the edges, and
+  the views are switched from a row on top of the side bar instead of a bar of its own.
+- Windows and Linux: the menus open from one button beside the icon. macOS keeps the menu at the
+  top of the screen.
+- Clicking the view that is already open no longer hides the side bar. The button in the title bar
+  and *Toggle Side Bar* still do.
+- Corners are a little less rounded again.
+
+### Fixed
+
+- With the side bar on the right, the edge that resizes it is now between it and the editor.
+
 ## [0.5.2] - 2026-12-26
 
 ### Changed

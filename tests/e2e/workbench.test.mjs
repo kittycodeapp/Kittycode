@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
-import { eventually, launch, output } from './harness.mjs';
+import { eventually, launch, output, openMenu } from './harness.mjs';
 import { Key } from './webdriver.mjs';
 
 let app;
@@ -113,10 +113,76 @@ describe('workbench', { concurrency: false }, () => {
   });
 
   it('splits the editor', async () => {
+    // Where the tabs are: with one editor in the title bar, split with their editors.
+    const tabs = `return [document.querySelectorAll('.title-bar .tab').length > 0,
+      document.querySelectorAll('.editor-group .tab-bar').length]`;
+    assert.deepEqual(await driver.execute(tabs), [true, 0]);
     await driver.press(Key.Control, '\\');
     await driver.waitFor(`return document.querySelectorAll('.editor-group').length === 2`);
+    assert.deepEqual(await driver.execute(tabs), [false, 2]);
     await driver.press(Key.Control, 'w');
     await driver.waitFor(`return document.querySelectorAll('.editor-group').length === 1`);
+    assert.deepEqual(await driver.execute(tabs), [true, 0]);
+  });
+
+  it('keeps the tab in use in sight when the window gets narrow', async (t) => {
+    // The rest of the title bar is in the window, with room to take hold of it. On Windows that
+    // includes the window's own three buttons.
+    const titleBarFits = async () =>
+      assert.deepEqual(
+        await driver.execute(`
+          const right = (s) => document.querySelector(s).getBoundingClientRect().right;
+          return {
+            endsInside: right('.title-bar > :last-child') <= innerWidth + 1,
+            freeStrip: right('.title-tabs') - right('.title-tabs .tab-bar') >= 24,
+            search: document.querySelector('.command-center').getBoundingClientRect().width >= 24,
+          };`),
+        { endsInside: true, freeStrip: true, search: true },
+      );
+    for (const file of ['README.md', 'Cargo.toml', '.gitignore', 'Cargo.lock']) {
+      await driver.click('.tree-row', file);
+      await driver.waitFor(
+        `return document.querySelector('.tab.active')?.textContent.includes(arguments[0])`,
+        { args: [file] },
+      );
+      // A second click keeps the tab, or the next file would take its place.
+      await driver.execute(`document.querySelector('.tab.active')
+        .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`);
+    }
+    await titleBarFits();
+    // Back to this afterwards: not every screen has room for a size written down here.
+    const size = await driver.call('GET', '/window/rect');
+    const wide = await driver.execute(`return innerWidth`);
+    const resized = await driver
+      .call('POST', '/window/rect', { width: 760, height: 560 })
+      .then(() => driver.waitFor(`return innerWidth < 800`, { timeout: 5000 }))
+      .catch((error) => error);
+    // The driver on Windows may be unable to size the window. Everywhere else it has to.
+    if (resized !== true) {
+      if (process.platform !== 'win32') throw resized;
+      return t.skip(`this driver does not size the window: ${resized.message}`);
+    }
+    await driver.waitFor(
+      `const strip = document.querySelector('.title-tabs .tabs').getBoundingClientRect();
+       const tabs = document.querySelector('.title-tabs .tabs');
+       const tab = document.querySelector('.title-tabs .tab.active').getBoundingClientRect();
+       return innerWidth < 800 && tabs.scrollWidth > tabs.clientWidth &&
+         tab.left >= strip.left - 1 && tab.right <= strip.right + 1;`,
+      { what: 'the active tab within the narrowed strip' },
+    );
+    await driver.screenshot(join(output, 'narrow.png'));
+    await titleBarFits();
+    await driver.call('POST', '/window/rect', { width: size.width, height: size.height });
+    await driver.waitFor(`return innerWidth === arguments[0]`, { args: [wide] });
+  });
+
+  it('keeps the side bar when its view is clicked again', async () => {
+    await driver.click('.activity-item[data-view="explorer"]');
+    await driver.click('.activity-item[data-view="explorer"]');
+    assert.equal(
+      await driver.execute(`return !!document.querySelector('.sidebar .activity-bar')`),
+      true,
+    );
   });
 
   it('creates a file in the explorer', async () => {
@@ -186,13 +252,13 @@ describe('workbench', { concurrency: false }, () => {
   it('runs commands from the menu bar', async () => {
     const sideBar = `return !!document.querySelector('.sidebar-slot')`;
     for (const shown of [false, true]) {
-      await driver.click('.menu-title', 'View');
+      await openMenu(driver, 'View');
       await driver.click('.context-menu button', 'Toggle Side Bar');
       await driver.waitFor(`return !document.querySelector('.context-menu')`);
       assert.equal(await driver.execute(sideBar), shown);
     }
     // What cannot be done now is greyed out.
-    await driver.click('.menu-title', 'Run');
+    await openMenu(driver, 'Run');
     const stop = `return [...document.querySelectorAll('.context-menu button')]
       .find((b) => b.textContent.includes('Stop Debugging')).disabled`;
     assert.equal(await driver.execute(stop), true);
@@ -207,7 +273,7 @@ describe('workbench', { concurrency: false }, () => {
 
   it('copies and pastes through the Edit menu without losing the place', async () => {
     const choose = async (menu, entry) => {
-      await driver.click('.menu-title', menu);
+      await openMenu(driver, menu);
       await driver.click('.context-menu button', entry);
     };
     const text = () =>
@@ -237,7 +303,7 @@ describe('workbench', { concurrency: false }, () => {
   });
 
   it('keeps the cursor right after the text, however long the line is', async () => {
-    await driver.click('.menu-title', 'File');
+    await openMenu(driver, 'File');
     await driver.click('.context-menu button', 'New File');
     await driver.waitFor(`return document.activeElement?.closest('.monaco-editor') !== null`);
     // A width measured with the wrong font adds up with every letter.
@@ -274,7 +340,7 @@ describe('workbench', { concurrency: false }, () => {
   });
 
   it('says what is running in the About window', async () => {
-    await driver.click('.menu-title', 'Help');
+    await openMenu(driver, 'Help');
     await driver.click('.context-menu button', 'About KittyCode');
     await driver.waitForSelector('.about-window');
     const rows = await driver.execute(

@@ -1,6 +1,6 @@
 /*
- * KittyCode's design language: soft floating cards on a glow. Colors, radius and blur come
- * from the active theme (see the theme.json files under themes); nothing is tied to one theme.
+ * KittyCode's design language: a floating side bar beside flat editors, on a glow. Colors,
+ * radius and blur come from the active theme (see the theme.json files under themes); nothing is tied to one theme.
  */
 :root {
   --font-ui: 'Inter Variable', system-ui, -apple-system, sans-serif;
@@ -8,7 +8,7 @@
   --font-brand: 'Fredoka Variable', var(--font-ui);
   --ui-font-size: 13px;
   --gap: 6px;
-  --radius-small: calc(var(--radius) * 0.6);
+  --radius-small: calc(var(--radius) * 0.75);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 8px 24px rgb(0 0 0 / 0.14);
   --shadow-popup: 0 4px 12px rgb(0 0 0 / 0.22), 0 16px 40px rgb(0 0 0 / 0.28);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);

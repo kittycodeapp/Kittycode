@@ -58,7 +58,7 @@ describe('tasks', () => {
   before(async () => {
     app = await launch();
     driver = app.driver;
-    await driver.waitForSelector('.activity-bar');
+    await driver.waitForSelector('.title-bar');
     await driver.click('.dialog button', 'Browse without trust');
     await mkdir(inProject('.kittycode'));
     await writeFile(

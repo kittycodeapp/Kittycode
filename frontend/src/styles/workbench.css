@@ -9,42 +9,47 @@
   align-items: center;
   height: 40px;
   padding-left: 10px;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
+  border-bottom: 1px solid var(--color-border);
 }
 /* Room for the macOS traffic lights of the overlay title bar. */
 .title-bar.mac {
   padding-left: 82px;
 }
-/* The two ends share what the search field leaves, which keeps it in the middle. */
-.title-start,
-.title-end {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  align-self: stretch;
-  min-width: max-content;
-}
-.title-start {
-  gap: 8px;
-}
-.title-end {
-  justify-content: flex-end;
-}
 .brand {
   display: flex;
-  align-items: center;
-  gap: 7px;
-  font: 600 15px var(--font-brand);
-  letter-spacing: 0.01em;
+  flex-shrink: 0;
 }
-.brand img,
-.brand span {
+.brand img {
   pointer-events: none;
 }
+
+/* The menus' names lie over the tabs while a menu is open. */
 .menu-bar {
+  position: relative;
   display: flex;
-  align-items: center;
+  flex-shrink: 0;
+}
+.menu-button {
+  display: flex;
+}
+.menu-names {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  z-index: 7;
+  display: flex;
+  padding: 3px;
+  transform: translateY(-50%);
+  visibility: hidden;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popup);
+}
+.menu-bar.open .menu-names {
+  visibility: visible;
 }
 .menu-title {
   padding: 3px 9px;
@@ -57,17 +62,29 @@
   background: var(--color-hover);
   color: var(--color-text);
 }
-.menu-compact {
-  display: none;
+
+/* The free end of the strip stays, so that a window full of tabs can still be moved. */
+.title-tabs {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding-right: 28px;
+}
+.title-tabs .tab-bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: none;
 }
 .command-center {
   display: flex;
-  flex: 0 1 460px;
+  flex: 0 0 200px;
   align-items: center;
-  justify-content: center;
   gap: 7px;
-  min-width: 90px;
-  height: 27px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: var(--radius-small);
   border: 1px solid var(--color-border);
   background: var(--color-input);
@@ -75,17 +92,26 @@
   overflow: hidden;
   white-space: nowrap;
 }
+.command-center svg {
+  flex-shrink: 0;
+}
+.command-center span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .command-center:hover {
   color: var(--color-text);
   border-color: var(--color-accent);
 }
 .title-actions {
   display: flex;
+  flex-shrink: 0;
   gap: 2px;
-  margin-right: 10px;
+  margin-right: 8px;
 }
 .window-controls {
   display: flex;
+  flex-shrink: 0;
   align-self: stretch;
 }
 .window-controls button {
@@ -111,28 +137,27 @@
   flex: 1;
   display: flex;
   min-height: 0;
-  padding: 0 var(--gap) var(--gap) 0;
 }
 .workbench.side-right {
   flex-direction: row-reverse;
-  padding: 0 0 var(--gap) var(--gap);
 }
 
+/* The switcher for the side bar's views. It wraps where the side bar is narrow. */
 .activity-bar {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  width: 48px;
-  padding: 2px 0;
+  gap: 2px;
+  padding: 5px 6px;
   flex-shrink: 0;
+  border-bottom: 1px solid var(--color-border);
 }
 .activity-item {
   position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 30px;
   border-radius: var(--radius-small);
   color: var(--color-text-muted);
   transition:
@@ -161,8 +186,8 @@
 }
 .activity-item .badge {
   position: absolute;
-  right: -1px;
-  bottom: 0;
+  right: -2px;
+  bottom: -2px;
 }
 
 .sidebar-slot,
@@ -172,12 +197,21 @@
   min-height: 0;
   flex-shrink: 0;
 }
-.sidebar,
-.panel,
-.editor-group {
+/* The side bar floats; the editor and the panel reach to the edges, apart by lines only. */
+.sidebar-slot {
+  padding: 6px 0 6px 6px;
+}
+.side-right .sidebar-slot {
+  padding: 6px 6px 6px 0;
+}
+.sidebar {
   border-radius: var(--radius);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow);
+}
+.sidebar,
+.panel,
+.editor-group {
   overflow: hidden;
 }
 .sidebar,
@@ -258,6 +292,14 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  border-left: 1px solid var(--color-border);
+}
+.side-right .center {
+  border-left: 0;
+  border-right: 1px solid var(--color-border);
+}
+.workbench > .center:first-child {
+  border: 0;
 }
 .center.panel-right {
   flex-direction: row;
@@ -308,17 +350,45 @@
 .splitter.active::after {
   opacity: 0.8;
 }
+/* Between editors and the panel the splitter is the line itself. It is grabbed beside it too. */
+.center .splitter.vertical {
+  width: 1px;
+  background: var(--color-border);
+}
+.center .splitter.horizontal {
+  height: 1px;
+  background: var(--color-border);
+}
+.center .splitter::before {
+  content: '';
+  position: absolute;
+}
+.center .splitter.vertical::before {
+  inset: 0 -3px;
+}
+.center .splitter.horizontal::before {
+  inset: -3px 0;
+}
+.center .splitter.vertical::after {
+  inset: 0 -1px;
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+.center .splitter.horizontal::after {
+  inset: -1px 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+}
 
 .status-bar {
   display: flex;
   align-items: center;
-  height: 24px;
+  height: 22px;
   padding: 0 10px;
   gap: 2px;
   flex-shrink: 0;
-  /* A quiet tint of the theme's status color, so that the bar frames the window without
-     shouting. Debugging is the one state that fills it. */
-  background: color-mix(in srgb, var(--color-status-bar) 12%, transparent);
   color: var(--color-text-muted);
   border-top: 1px solid var(--color-border);
   font-size: 0.9em;
@@ -346,17 +416,18 @@
   outline-color: currentcolor;
 }
 
-/* All menus fit beside the window controls down to about here; below, one button holds them. */
-@media (max-width: 820px) {
-  .menu-title {
+/* Where the window is narrow, the search field is only its icon. */
+@media (max-width: 1000px) {
+  .command-center {
+    flex-basis: 30px;
+    justify-content: center;
+    padding: 0;
+  }
+  .command-center span {
     display: none;
   }
-  .menu-compact {
-    display: inline-flex;
-  }
-}
-@media (max-width: 900px) {
-  .brand span {
+  /* The View menu and the tabs' own menus split the editor too. */
+  .title-tabs .view-actions {
     display: none;
   }
 }

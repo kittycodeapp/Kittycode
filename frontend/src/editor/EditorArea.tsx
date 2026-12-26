@@ -1,117 +1,20 @@
 /** The editor area: a tree of split groups, each with its own tabs. */
-import { Columns2, Rows2, X } from 'lucide-react';
 import { useRef } from 'react';
 import { DebugToolbar } from '../debug/DebugToolbar';
-import { FileIcon } from '../components/FileIcon';
 import { ExtensionPage } from '../extensions/ExtensionPage';
-import { IconButton } from '../components/IconButton';
 import { Splitter } from '../components/Splitter';
 import { KeybindingsEditor } from '../settings/KeybindingsEditor';
 import { SettingsEditor } from '../settings/SettingsEditor';
 import { useSetting } from '../settings/store';
-import { beginDrag, useDrop, type DragPayload, type Point } from '../lib/drag';
-import { showMenu } from '../state/ui';
-import { openFile, requestCloseTab, resolveConflict } from './actions';
+import { useDrop, type DragPayload, type Point } from '../lib/drag';
+import { resolveConflict } from './actions';
 import { Breadcrumbs } from './Breadcrumbs';
 import { CodeEditor } from './CodeEditor';
 import { DiffEditor } from './DiffEditor';
 import { getDocument, useDocuments } from './documents';
-import {
-  activateTab,
-  moveTab,
-  pinTab,
-  setSplitSizes,
-  splitGroup,
-  useTabs,
-  type Group,
-  type LayoutNode,
-  type Tab,
-} from './tabs';
+import { dropOnTabBar, TabBar } from './TabBar';
+import { setSplitSizes, splitGroup, useTabs, type Group, type LayoutNode, type Tab } from './tabs';
 import { Welcome } from './Welcome';
-
-function EditorTab({ group, tab, index }: { group: Group; tab: Tab; index: number }) {
-  const active = group.active === tab.id;
-  const dirty = useDocuments((s) => !!(tab.docKey && s.dirty[tab.docKey]));
-  const conflict = useDocuments((s) => !!(tab.docKey && s.conflicts[tab.docKey]));
-  const drop = useDrop({
-    accepts: ['tab', 'file'],
-    drop: (drag, point) => dropOnTabBar(drag, group.id, indexAt(point)),
-  });
-  const element = useRef<HTMLDivElement | null>(null);
-  const indexAt = (point: Point) => {
-    const box = element.current!.getBoundingClientRect();
-    return point.x > box.left + box.width / 2 ? index + 1 : index;
-  };
-  const close = () => void requestCloseTab(group.id, tab.id);
-  return (
-    <div
-      ref={(el) => {
-        element.current = el;
-        drop(el);
-      }}
-      role="tab"
-      aria-selected={active}
-      title={tab.path ?? tab.title}
-      data-tab={tab.title}
-      className={`tab${active ? ' active' : ''}${tab.preview ? ' preview' : ''}${
-        dirty ? ' dirty' : ''
-      }${conflict ? ' conflict' : ''}`}
-      onPointerDown={(e) => {
-        if (e.button === 0) activateTab(group.id, tab.id);
-        beginDrag(e, { kind: 'tab', label: tab.title, data: { group: group.id, tab: tab.id } });
-      }}
-      onDoubleClick={() => pinTab(group.id, tab.id)}
-      onAuxClick={(e) => e.button === 1 && close()}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        showMenu(e, [
-          { label: 'Close', run: close },
-          {
-            label: 'Close Others',
-            run: () => {
-              for (const other of group.tabs)
-                if (other.id !== tab.id) void requestCloseTab(group.id, other.id);
-            },
-          },
-          { label: '', separator: true },
-          {
-            label: 'Split Right',
-            run: () => {
-              activateTab(group.id, tab.id);
-              splitGroup('row', group.id);
-            },
-          },
-          {
-            label: 'Split Down',
-            run: () => {
-              activateTab(group.id, tab.id);
-              splitGroup('column', group.id);
-            },
-          },
-        ]);
-      }}
-    >
-      {tab.path && <FileIcon path={tab.path} />}
-      <span className="tab-title">{tab.title}</span>
-      <button
-        className="tab-close"
-        aria-label={`Close ${tab.title}`}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          close();
-        }}
-      >
-        <X size={14} />
-      </button>
-    </div>
-  );
-}
-
-function dropOnTabBar(drag: DragPayload, groupId: string, index: number) {
-  if (drag.kind === 'tab') moveTab(drag.data.group!, drag.data.tab!, groupId, index);
-  else if (drag.kind === 'file') void openFile(drag.data.path!, { groupId });
-}
 
 /** Dropping near the right or lower edge of an editor splits it. */
 function dropOnContent(element: Element, drag: DragPayload, groupId: string, point: Point) {
@@ -161,10 +64,6 @@ function EditorGroup({ groupId }: { groupId: string }) {
   const focused = useTabs((s) => s.activeGroup === groupId);
   const single = useTabs((s) => s.layout.type === 'group');
   const breadcrumbs = useSetting<boolean>('workbench.breadcrumbs');
-  const bar = useDrop({
-    accepts: ['tab', 'file'],
-    drop: (drag) => dropOnTabBar(drag, groupId, Number.MAX_SAFE_INTEGER),
-  });
   const contentElement = useRef<HTMLDivElement | null>(null);
   const content = useDrop({
     accepts: ['tab', 'file'],
@@ -180,27 +79,7 @@ function EditorGroup({ groupId }: { groupId: string }) {
         if (useTabs.getState().activeGroup !== groupId) useTabs.setState({ activeGroup: groupId });
       }}
     >
-      {group.tabs.length > 0 && (
-        <div className="tab-bar">
-          <div className="tabs" role="tablist" ref={bar}>
-            {group.tabs.map((t, i) => (
-              <EditorTab key={t.id} group={group} tab={t} index={i} />
-            ))}
-          </div>
-          <div className="view-actions">
-            <IconButton
-              icon={Columns2}
-              label="Split right"
-              onClick={() => splitGroup('row', groupId)}
-            />
-            <IconButton
-              icon={Rows2}
-              label="Split down"
-              onClick={() => splitGroup('column', groupId)}
-            />
-          </div>
-        </div>
-      )}
+      {!single && <TabBar groupId={groupId} />}
       {breadcrumbs && tab?.kind === 'file' && tab.path && <Breadcrumbs path={tab.path} />}
       {tab?.docKey && <ConflictBar docKey={tab.docKey} />}
       <div
@@ -264,7 +143,7 @@ function Node({ node }: { node: LayoutNode }) {
 export function EditorArea() {
   const layout = useTabs((s) => s.layout);
   return (
-    <main className="editor-area">
+    <main className={`editor-area${layout.type === 'group' ? ' single' : ''}`}>
       <DebugToolbar />
       <Node node={layout} />
     </main>

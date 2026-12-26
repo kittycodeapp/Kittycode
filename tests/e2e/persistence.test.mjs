@@ -42,7 +42,7 @@ describe('saving, moving and coming back', () => {
   before(async () => {
     app = await launch();
     driver = app.driver;
-    await driver.waitForSelector('.activity-bar');
+    await driver.waitForSelector('.title-bar');
     await driver.click('.dialog button', 'Trust folder');
   });
   after(async () => {

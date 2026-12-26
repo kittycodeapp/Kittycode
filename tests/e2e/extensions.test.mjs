@@ -95,7 +95,7 @@ describe('extensions', () => {
     assert.deepEqual(received.splice(0), ['/ready']);
     app = await launch();
     driver = app.driver;
-    await driver.waitForSelector('.activity-bar');
+    await driver.waitForSelector('.title-bar');
     const outside = dirname(app.project);
     await writeFile(join(outside, 'outside.txt'), 'not part of the project');
     await symlink(join(outside, 'outside.txt'), join(app.project, 'link.txt'));

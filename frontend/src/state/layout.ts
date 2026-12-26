@@ -57,7 +57,7 @@ export function isViewVisible(view: ViewId): boolean {
   return state.visible[container] && state.active[container] === view;
 }
 
-/** Activity bar behaviour: clicking the active view's icon hides the container. */
+/** For a view's shortcut: asked for again while it shows, its container hides. */
 export function toggleView(view: ViewId): void {
   if (isViewVisible(view)) toggleContainer(containerOf(view), false);
   else showView(view);

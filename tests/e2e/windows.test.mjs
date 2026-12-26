@@ -40,7 +40,7 @@ describe('several windows', () => {
   before(async () => {
     app = await launch();
     driver = app.driver;
-    await driver.waitForSelector('.activity-bar');
+    await driver.waitForSelector('.title-bar');
     await driver.click('.dialog button', 'Browse without trust');
     await driver.execute(
       `const invoke = window.__TAURI_INTERNALS__.invoke;
@@ -61,7 +61,7 @@ describe('several windows', () => {
       await new Promise((r) => setTimeout(r, 200));
     }
     await driver.switchTo(second);
-    await driver.waitForSelector('.activity-bar');
+    await driver.waitForSelector('.title-bar');
   });
   after(async () => {
     await app?.close();

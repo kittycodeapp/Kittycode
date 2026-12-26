@@ -1,11 +1,12 @@
 A small, soft, fast code editor: terminal, Git, a debugger, themes with Liquid Glass and Discord
 presence.
 
-## New in 0.5.2
+## New in 0.5.3
 
-- **AI agents, easier to connect:** one *Connect* button installs and signs in, the view says
-  what is going on, and Claude, ChatGPT and Cursor show when you are connected.
-- **No more empty box** while an installer downloads without saying anything.
+- **A new look:** your tabs sit in the title bar, the code reaches to the edges and the views are
+  switched from a row above the side bar.
+- **One menu button** on Windows and Linux instead of a row of menus. On a Mac the menu stays at
+  the top of the screen.
 
 From 0.2.0 on, KittyCode offers this update by itself. **From 0.1.0, install it by hand once.**
 
