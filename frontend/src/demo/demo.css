@@ -1,4 +1,5 @@
-/* A browser tab has no traffic lights to make room for. */
-.title-bar.mac {
+/* A browser tab has no traffic lights to make room for. The application's styles load later, so
+   this has to be the more specific rule. */
+.app .title-bar.mac {
   padding-left: 10px;
 }
