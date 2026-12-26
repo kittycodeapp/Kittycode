@@ -1,5 +1,5 @@
 /*
- * KittyCode's design language: a floating side bar beside flat editors, on a glow. Colors,
+ * KittyCode's design language: the side bar and the editor as two cards on a glow. Colors,
  * radius and blur come from the active theme (see the theme.json files under themes); nothing is tied to one theme.
  */
 :root {
@@ -93,7 +93,7 @@ mark {
 kbd {
   font: 0.85em var(--font-ui);
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius-small);
   border: 1px solid var(--color-border);
   background: var(--color-input);
   color: var(--color-text-muted);

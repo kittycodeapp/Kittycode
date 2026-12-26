@@ -93,7 +93,7 @@
   min-width: 0;
   height: 20px;
   padding: 0 5px;
-  border-radius: 5px;
+  border-radius: var(--radius-small);
   border: 1px solid var(--color-accent);
   background: var(--color-input);
   outline: none;
@@ -365,7 +365,7 @@ svg.turned {
   margin-left: auto;
   max-width: 45%;
   padding: 0 6px;
-  border-radius: 5px;
+  border-radius: var(--radius-small);
   background: var(--color-accent-soft);
   font-size: 0.85em;
 }

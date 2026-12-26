@@ -120,7 +120,7 @@
   flex-direction: column;
   gap: 7px;
   padding: 7px 5px;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 .preview-side i {
   height: 4px;

@@ -9,13 +9,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 
 ### Changed
 
-- A new layout. With one editor its tabs sit in the title bar, the code reaches to the edges, and
-  the views are switched from a row on top of the side bar instead of a bar of its own.
+- A new layout. With one editor its tabs sit in the title bar, and the views are switched from a
+  row on top of the side bar instead of a bar of its own.
+- The side bar and the editor are two cards of one shape, with the same rounding and the same gap
+  around each.
 - Windows and Linux: the menus open from one button beside the icon. macOS keeps the menu at the
   top of the screen.
 - Clicking the view that is already open no longer hides the side bar. The button in the title bar
   and *Toggle Side Bar* still do.
-- Corners are a little less rounded again.
+- Corners are less rounded again.
 
 ### Fixed
 

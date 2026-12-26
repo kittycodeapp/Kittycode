@@ -3,8 +3,8 @@ presence.
 
 ## New in 0.5.3
 
-- **A new look:** your tabs sit in the title bar, the code reaches to the edges and the views are
-  switched from a row above the side bar.
+- **A new look:** your tabs sit in the title bar, the views are switched from a row above the side
+  bar, and side bar and editor have the same, smaller rounding.
 - **One menu button** on Windows and Linux instead of a row of menus. On a Mac the menu stays at
   the top of the screen.
 

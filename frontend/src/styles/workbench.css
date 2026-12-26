@@ -178,7 +178,7 @@
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: 5px;
+  border-radius: var(--radius-small);
   background: var(--color-accent);
   color: var(--color-accent-text);
   font-size: 10px;
@@ -197,16 +197,17 @@
   min-height: 0;
   flex-shrink: 0;
 }
-/* The side bar floats; the editor and the panel reach to the edges, apart by lines only. */
+/* Two cards of one shape, the same gap around each: the side bar, and the editor with the panel. */
 .sidebar-slot {
   padding: 6px 0 6px 6px;
 }
 .side-right .sidebar-slot {
   padding: 6px 6px 6px 0;
 }
-.sidebar {
-  border-radius: var(--radius);
+.sidebar,
+.center {
   border: 1px solid var(--color-border);
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
 .sidebar,
@@ -223,6 +224,8 @@
 }
 .sidebar {
   background: var(--color-sidebar);
+  /* Or the side bar shows through its own rim, and it differs in color from the editor's. */
+  background-clip: padding-box;
 }
 .panel {
   background: var(--color-panel);
@@ -292,14 +295,15 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border-left: 1px solid var(--color-border);
+  margin: var(--gap) var(--gap) var(--gap) 0;
+  overflow: hidden;
 }
 .side-right .center {
-  border-left: 0;
-  border-right: 1px solid var(--color-border);
+  margin: var(--gap) 0 var(--gap) var(--gap);
 }
+/* Without the side bar there is nothing beside it to keep the gap. */
 .workbench > .center:first-child {
-  border: 0;
+  margin: var(--gap);
 }
 .center.panel-right {
   flex-direction: row;
