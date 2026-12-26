@@ -84,17 +84,16 @@ fn status_arguments(id: &str) -> Option<&'static [&'static str]> {
     match id {
         "claude" => Some(&["auth", "status"]),
         "codex" => Some(&["login", "status"]),
+        "cursor" => Some(&["status", "--format", "json"]),
         _ => None,
     }
 }
 
 fn read_status(id: &str, code: Option<i32>, output: &str) -> Option<bool> {
     match id {
-        // Claude prints JSON.
-        "claude" => serde_json::from_str::<serde_json::Value>(output)
-            .ok()?
-            .get("loggedIn")?
-            .as_bool(),
+        // Claude and Cursor print JSON.
+        "claude" => flag(output, "loggedIn"),
+        "cursor" => flag(output, "isAuthenticated"),
         // Codex answers with its exit code.
         "codex" => match code? {
             0 => Some(true),
@@ -103,6 +102,13 @@ fn read_status(id: &str, code: Option<i32>, output: &str) -> Option<bool> {
         },
         _ => None,
     }
+}
+
+fn flag(json: &str, name: &str) -> Option<bool> {
+    serde_json::from_str::<serde_json::Value>(json)
+        .ok()?
+        .get(name)?
+        .as_bool()
 }
 
 /// Runs a program to its end and returns its exit code and what it printed.
@@ -240,10 +246,16 @@ mod tests {
             Some(true)
         );
         assert_eq!(read_status("claude", Some(0), "Welcome!"), None);
+        assert_eq!(
+            read_status("cursor", Some(0), r#"{"isAuthenticated": false}"#),
+            Some(false)
+        );
+        assert_eq!(read_status("cursor", Some(0), "Not logged in"), None);
         assert_eq!(read_status("codex", Some(0), ""), Some(true));
         assert_eq!(read_status("codex", Some(1), ""), Some(false));
         assert_eq!(read_status("codex", Some(2), ""), None);
         assert_eq!(status_arguments("copilot"), None);
+        assert_eq!(status_arguments("antigravity"), None);
     }
 
     #[cfg(unix)]

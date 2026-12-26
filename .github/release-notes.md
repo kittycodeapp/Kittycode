@@ -4,7 +4,7 @@ presence.
 ## New in 0.5.2
 
 - **AI agents, easier to connect:** one *Connect* button installs and signs in, the view says
-  what is going on, and Claude and ChatGPT show when you are connected.
+  what is going on, and Claude, ChatGPT and Cursor show when you are connected.
 - **No more empty box** while an installer downloads without saying anything.
 
 From 0.2.0 on, KittyCode offers this update by itself. **From 0.1.0, install it by hand once.**

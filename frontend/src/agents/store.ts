@@ -99,6 +99,7 @@ async function start(
   command: string,
   cwd: string,
   echo: string,
+  env: Record<string, string> = {},
 ): Promise<void> {
   const { found } = useAgents.getState();
   if (!found || starting.has(id)) return;
@@ -123,7 +124,7 @@ async function start(
     onOutput: () => heard.set(id, Date.now()),
     cwd,
     title: agent(id).name,
-    env: { PATH: found.path },
+    env: { ...env, PATH: found.path },
     onExit: (code) => (started ? finish(code) : (ended = { code })),
   }).finally(() => starting.delete(id));
   // It could not be started; that has been reported.
@@ -152,7 +153,7 @@ export async function signIn(id: AgentId): Promise<void> {
   const { found } = useAgents.getState();
   const program = found?.programs[id];
   const args = agent(id).signIn;
-  if (!program || !args) return;
+  if (!program) return;
   // Not in the project's folder: signing in has no business with its files.
   const line = commandLine(program, args, os() === 'windows', found.path);
   await start(id, 'signIn', line, found.home, [fileName(program), ...args].join(' '));
@@ -171,21 +172,21 @@ async function installed(id: AgentId, session: string): Promise<void> {
   await detect(true);
   // Unless the person has stopped or replaced it meanwhile.
   if (useAgents.getState().runs[id]?.session !== session) return;
-  if (useAgents.getState().found?.programs[id] && agent(id).signIn) await signIn(id);
+  if (useAgents.getState().found?.programs[id]) await signIn(id);
 }
 
 export async function install(id: AgentId): Promise<void> {
   const { found } = useAgents.getState();
   if (!found) return;
-  const { name, program, install: commands, account, signIn: signsIn } = agent(id);
+  const { name, program, install: commands, installEnv, account } = agent(id);
   const command = os() === 'windows' ? commands.windows : commands.unix;
   const agreed = await confirm(
     `Install ${name}?`,
-    `This runs the installer of ${program} in a terminal:\n\n${command}` +
-      (signsIn ? `\n\nAfter that you sign in with ${account}.` : ''),
+    `This runs the installer of ${program} in a terminal:\n\n${command}\n\n` +
+      `After that you sign in with ${account}.`,
     'Install',
   );
-  if (agreed) await start(id, 'install', command, found.home, command);
+  if (agreed) await start(id, 'install', command, found.home, command, installEnv);
 }
 
 /** The command that opens the view exists only while the view does. */

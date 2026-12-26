@@ -2,7 +2,7 @@
  * The agents the view offers. Each is the provider's own command-line program: it signs in with
  * the provider and talks to it, and KittyCode only runs it in a terminal. The commands are the
  * providers' (checked in December 2026). Installing, signing in and working start only when the
- * person clicks; showing the list also asks Claude and Codex whether they are signed in.
+ * person clicks; showing the list also asks Claude, Codex and Cursor whether they are signed in.
  */
 import { siClaude, siCursor, siGithubcopilot, siGooglegemini, type SimpleIcon } from 'simple-icons';
 
@@ -21,10 +21,12 @@ export interface Agent {
   program: string;
   /** `null` where there is no logo to use. */
   icon: SimpleIcon | null;
-  /** Arguments that sign in; `null` where the program asks by itself at its first start. */
-  signIn: string[] | null;
+  /** Arguments that sign in. */
+  signIn: string[];
   account: string;
   install: { unix: string; windows: string };
+  /** What the installer is given in its environment. */
+  installEnv?: Record<string, string>;
 }
 
 export const AGENTS: Agent[] = [
@@ -51,6 +53,9 @@ export const AGENTS: Agent[] = [
       unix: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh',
       windows: 'irm https://chatgpt.com/codex/install.ps1 | iex',
     },
+    // Without it the installer ends by asking whether to start Codex, and waits for the answer:
+    // the sign-in would not follow.
+    installEnv: { CODEX_NON_INTERACTIVE: '1' },
   },
   {
     id: 'copilot',
@@ -81,7 +86,7 @@ export const AGENTS: Agent[] = [
     name: 'Gemini',
     program: 'Antigravity CLI by Google',
     icon: siGooglegemini,
-    signIn: null,
+    signIn: ['login'],
     account: 'your Google account',
     install: {
       unix: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',

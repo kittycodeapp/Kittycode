@@ -72,9 +72,7 @@ function Row({ of }: { of: Agent }) {
       )}
       {program && !running && !asking && connected !== true && (
         <div className="agent-more">
-          {!of.signIn ? (
-            <span className="muted">Asks you to sign in when it first starts.</span>
-          ) : needsSignIn ? (
+          {needsSignIn ? (
             <span className="muted">Not connected yet.</span>
           ) : (
             <button className="text-button" onClick={() => void signIn(of.id)}>
@@ -178,7 +176,7 @@ function Ended({ of, run }: { of: Agent; run: Run }) {
   return (
     <div className="agent-ended" role="status">
       <span>{message}</span>
-      {run.task === 'install' && program && of.signIn ? (
+      {run.task === 'install' && program ? (
         <button className="button small primary" onClick={() => void signIn(of.id)}>
           Sign in
         </button>

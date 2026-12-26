@@ -11,12 +11,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), versions fol
 
 - AI agents: one *Connect* button installs a missing program and then signs in. A status strip
   says what is going on from the first moment, and the command is the terminal's first line.
-- AI agents: Claude and ChatGPT are shown as connected when their program says so.
+- AI agents: Claude, ChatGPT and Cursor are shown as connected when their program says so.
+- AI agents: *Connect* for Gemini now signs in with `agy login`.
 
 ### Fixed
 
 - AI agents: the view no longer shows an empty box while an installer downloads without saying
   anything.
+- AI agents: installing ChatGPT no longer stops at the question whether to start Codex, so the
+  sign-in follows by itself.
 
 ## [0.5.1] - 2026-12-25
 

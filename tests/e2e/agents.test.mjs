@@ -66,6 +66,8 @@ if [ "$1" = login ]; then echo "stand-in signs in to codex"; touch "$HOME/codex-
 case "$2" in *gh.io*) echo "curl: (22) not there" >&2; exit 22 ;; esac
 sleep 11
 cat <<'INSTALLER'
+# As Codex's installer does, unless told not to: it would wait here for an answer.
+if [ "$CODEX_NON_INTERACTIVE" != 1 ]; then printf 'Start Codex now? [y/N] '; read answer; fi
 mkdir -p "$HOME/.local/bin"
 cp "$HOME/codex.stub" "$HOME/.local/bin/codex"
 chmod +x "$HOME/.local/bin/codex"

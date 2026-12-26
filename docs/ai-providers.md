@@ -17,8 +17,8 @@ Antigravity CLI.
 - *Connect* installs a missing program and then signs in. A status strip says what runs, because
   an installer can stay silent for minutes.
 - Whether you are connected is what the program itself says (`claude auth status`,
-  `codex login status`, run in your home folder when the list is shown). The others have no such
-  command, so the view does not claim it for them.
+  `codex login status`, `agent status --format json`, run in your home folder when the list is
+  shown). Copilot and Antigravity have no such command, so the view does not claim it for them.
 - Working in a folder asks for workspace trust first.
 - An installer is the provider's command (`frontend/src/agents/catalog.ts`). It is shown, and runs
   only when confirmed.
