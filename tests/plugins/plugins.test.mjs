@@ -48,7 +48,8 @@ describe('the starter plugins', () => {
     it(`${plugin} follows the rules and registers what it declares`, async () => {
       const { errors, warnings, manifest } = await check(join(root, plugin));
       assert.deepEqual([errors, warnings], [[], []]);
-      for (const { command } of manifest.contributes.commands)
+      // A plugin without code, which only switches something on, declares no commands.
+      for (const { command } of manifest.contributes?.commands ?? [])
         await run(plugin, command.slice(plugin.length + 1));
     });
 
@@ -204,7 +205,7 @@ describe('packing', () => {
   });
 
   it('reads plugin folders as they are', async () => {
-    const files = await readPlugin(join(root, own[0]));
+    const files = await readPlugin(join(root, 'kittycode.case-converter'));
     assert.deepEqual(Object.keys(files).sort(), ['extension.json', 'main.js']);
   });
 });
